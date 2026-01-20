@@ -1,0 +1,317 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ doc.title }} - DocuFlow{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-8">
+    <div class="flex items-center justify-between">
+        <a href="{% url 'document_list' %}"
+            class="text-gray-400 hover:text-gray-600 flex items-center gap-2 text-sm font-bold transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+            </svg>
+            Баргаштан ба рӯйхат
+        </a>
+        <div class="flex gap-3">
+            <a href="{{ doc.file.url }}" download
+                class="bg-white border border-gray-200 text-gray-600 px-4 py-2 rounded-lg text-sm font-bold hover:bg-gray-50 shadow-sm transition-all flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                </svg>
+                Зеркашӣ
+            </a>
+            {% if can_sign %}
+            <button onclick="document.getElementById('reject-modal').showModal()"
+                class="bg-white border border-red-200 text-red-600 px-6 py-2 rounded-lg text-sm font-bold hover:bg-red-50 shadow-sm transition-all active:scale-95">Имзо
+                нашуд</button>
+            <button onclick="document.getElementById('sign-modal').showModal()"
+                class="bg-blue-600 text-white px-6 py-2 rounded-lg text-sm font-bold hover:bg-blue-700 shadow-xl shadow-blue-100 transition-all active:scale-95">Тасдиқ
+                ва Имзо</button>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Workflow Progress Bar -->
+    <div class="bg-white rounded-3xl border border-gray-100 shadow-sm p-8">
+        <h3 class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-10">Марҳилаҳои иҷро (Workflow)</h3>
+        <div class="flex items-center justify-between w-full relative">
+            <div class="absolute top-4 left-0 w-full h-0.5 bg-gray-50 -z-0"></div>
+
+            <!-- 1. Равзанаи ягона -->
+            <div class="flex flex-col items-center gap-3 z-10 bg-white px-2">
+                <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold 
+                    {% if doc.status == 'REJECTED' %}bg-red-100 text-red-600
+                    {% elif doc.status == 'SINGLE_WINDOW' %}bg-blue-600 text-white shadow-lg shadow-blue-100
+                    {% else %}bg-green-100 text-green-600{% endif %}">1</div>
+                <span
+                    class="text-[9px] font-bold uppercase tracking-tighter {% if doc.status == 'SINGLE_WINDOW' %}text-blue-600{% else %}text-gray-400{% endif %}">Равзана</span>
+            </div>
+
+            <!-- 2. Муҳандис -->
+            <div class="flex flex-col items-center gap-3 z-10 bg-white px-2">
+                <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold 
+                    {% if doc.status == 'REJECTED' %}bg-red-100 text-red-600
+                    {% elif doc.status == 'PENDING_ENGINEER' %}bg-blue-600 text-white shadow-lg shadow-blue-100
+                    {% elif doc.status == 'SINGLE_WINDOW' %}bg-gray-100 text-gray-400
+                    {% else %}bg-green-100 text-green-600{% endif %}">2</div>
+                <span
+                    class="text-[9px] font-bold uppercase tracking-tighter {% if doc.status == 'PENDING_ENGINEER' %}text-blue-600{% else %}text-gray-400{% endif %}">Муҳандис</span>
+            </div>
+
+            <!-- 3. Мудир -->
+            <div class="flex flex-col items-center gap-3 z-10 bg-white px-2">
+                <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold 
+                    {% if doc.status == 'REJECTED' %}bg-red-100 text-red-600
+                    {% elif doc.status == 'PENDING_MANAGER' %}bg-blue-600 text-white shadow-lg shadow-blue-100
+                    {% elif doc.status == 'SINGLE_WINDOW' or doc.status == 'PENDING_ENGINEER' %}bg-gray-100 text-gray-400
+                    {% else %}bg-green-100 text-green-600{% endif %}">3</div>
+                <span
+                    class="text-[9px] font-bold uppercase tracking-tighter {% if doc.status == 'PENDING_MANAGER' %}text-blue-600{% else %}text-gray-400{% endif %}">Мудир</span>
+            </div>
+
+            <!-- 4. Муовин -->
+            <div class="flex flex-col items-center gap-3 z-10 bg-white px-2">
+                <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold 
+                    {% if doc.status == 'REJECTED' %}bg-red-100 text-red-600
+                    {% elif doc.status == 'PENDING_DEPUTY' %}bg-blue-600 text-white shadow-lg shadow-blue-100
+                    {% elif doc.status == 'APPROVED' or doc.status == 'ARCHIVED' or doc.status == 'PENDING_DIRECTOR' %}bg-green-100 text-green-600
+                    {% else %}bg-gray-100 text-gray-400{% endif %}">4</div>
+                <span
+                    class="text-[9px] font-bold uppercase tracking-tighter {% if doc.status == 'PENDING_DEPUTY' %}text-blue-600{% else %}text-gray-400{% endif %}">Муовин</span>
+            </div>
+
+            <!-- 5. Директор -->
+            <div class="flex flex-col items-center gap-3 z-10 bg-white px-2">
+                <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold 
+                    {% if doc.status == 'REJECTED' %}bg-red-100 text-red-600
+                    {% elif doc.status == 'PENDING_DIRECTOR' %}bg-blue-600 text-white shadow-lg shadow-blue-100
+                    {% elif doc.status == 'APPROVED' or doc.status == 'ARCHIVED' %}bg-green-100 text-green-600
+                    {% else %}bg-gray-100 text-gray-400{% endif %}">5</div>
+                <span
+                    class="text-[9px] font-bold uppercase tracking-tighter {% if doc.status == 'PENDING_DIRECTOR' %}text-blue-600{% else %}text-gray-400{% endif %}">Директор</span>
+            </div>
+
+            {% if doc.status == 'REJECTED' %}
+            <!-- 6. РАД ШУД -->
+            <div class="flex flex-col items-center gap-3 z-10 bg-white px-2">
+                <div
+                    class="w-8 h-8 rounded-full bg-red-500 text-white shadow-lg shadow-red-100 flex items-center justify-center text-xs font-bold">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
+                        </path>
+                    </svg>
+                </div>
+                <span class="text-[9px] font-bold uppercase tracking-tighter text-red-500">Рад шуд</span>
+            </div>
+            {% else %}
+            <!-- 6. Архив -->
+            <div class="flex flex-col items-center gap-3 z-10 bg-white px-2">
+                <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold 
+                    {% if doc.status == 'APPROVED' or doc.status == 'ARCHIVED' %}bg-green-500 text-white shadow-lg
+                    {% else %}bg-gray-100 text-gray-400{% endif %}">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd"
+                            d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                            clip-rule="evenodd"></path>
+                    </svg>
+                </div>
+                <span
+                    class="text-[9px] font-bold uppercase tracking-tighter {% if doc.status == 'APPROVED' or doc.status == 'ARCHIVED' %}text-green-600{% else %}text-gray-400{% endif %}">Архив</span>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <!-- Main Info -->
+        <div class="md:col-span-2 space-y-8">
+            <div class="bg-white rounded-3xl border border-gray-100 shadow-sm p-8">
+                <div class="flex items-center justify-between mb-8">
+                    <h2 class="text-xl font-bold text-gray-900">{{ doc.title }}</h2>
+                    <span
+                        class="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest {% if doc.priority == 'HIGH' %}bg-red-50 text-red-500{% else %}bg-blue-50 text-blue-500{% endif %}">
+                        {{ doc.get_priority_display }}
+                    </span>
+                </div>
+
+                <!-- File Preview Placeholder -->
+                <div
+                    class="aspect-[1.4/1] bg-gray-50 rounded-2xl border-2 border-dashed border-gray-200 flex flex-col items-center justify-center group hover:border-blue-400 transition-all cursor-pointer overflow-hidden relative">
+                    {% if doc.file %}
+                    <div class="flex flex-col items-center gap-4">
+                        <div class="p-4 bg-white rounded-2xl shadow-sm">
+                            <svg class="w-12 h-12 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path
+                                    d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z">
+                                </path>
+                            </svg>
+                        </div>
+                        <span class="text-xs font-bold text-gray-400 uppercase tracking-widest">Пешнамоиш дастрас
+                            нест</span>
+                        <a href="{{ doc.file.url }}" target="_blank"
+                            class="mt-4 text-blue-600 font-bold hover:underline">Дидани файли аслӣ</a>
+                    </div>
+                    {% else %}
+                    <p class="text-gray-400 font-medium italic">Ҳуҷҷат файл надорад</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-gray-100 shadow-sm p-8 relative">
+                <h3 class="text-lg font-bold text-gray-900 mb-6">Сабти имзоҳо</h3>
+
+                <!-- QR Code exactly on the right as per user request -->
+                <div class="absolute top-8 right-8 flex flex-col items-center gap-2">
+                    <div class="p-2 bg-white rounded-xl border border-gray-100 shadow-sm">
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=80x80&data={{ request.build_absolute_uri }}"
+                            alt="QR Code" class="w-20 h-20">
+                    </div>
+                    <span class="text-[8px] font-bold text-gray-400 uppercase tracking-widest">Барои сканер</span>
+                </div>
+                <div class="space-y-6">
+                    {% for sig in signatures %}
+                    <div class="flex gap-4 relative">
+                        {% if not forloop.last %}
+                        <div class="absolute left-5 top-10 w-0.5 h-10 bg-gray-50"></div>
+                        {% endif %}
+                        <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center text-blue-600">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd"
+                                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                                    clip-rule="evenodd"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="font-bold text-gray-900 text-sm">{{ sig.user.display_name }}</p>
+                            <p class="text-xs text-gray-400">{{ sig.user.get_role_display }}</p>
+                            {% if sig.comment %}
+                            <p
+                                class="mt-2 text-sm text-gray-600 bg-gray-50 p-3 rounded-xl border border-gray-100 italic">
+                                "{{ sig.comment }}"
+                            </p>
+                            {% endif %}
+                            <p class="mt-2 text-[10px] text-gray-300 font-bold uppercase">{{ sig.signed_at|date:"d.m.Y
+                                H:i" }}</p>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-gray-400 text-sm italic">То ҳол ягон имзо гузошта нашудааст.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Info -->
+        <div class="space-y-6">
+            <div class="bg-white rounded-3xl border border-gray-100 shadow-sm p-6">
+                <h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4">Тафсилот</h3>
+                <div class="space-y-4">
+                    <div>
+                        <p class="text-xs text-gray-400 mb-1">Рақами ҳуҷҷат</p>
+                        <p class="font-bold text-gray-900 text-sm">№ {{ doc.id }}-B2026</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-400 mb-1">Фиристанда</p>
+                        <p class="font-bold text-gray-900 text-sm">{{ doc.sender|default:"ЧДММ 'ТехноТаҷ'" }}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-400 mb-1">Санаи воридшавӣ</p>
+                        <p class="font-bold text-gray-900 text-sm">{{ doc.created_at|date:"d.m.Y, H:i" }}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-400 mb-1">Ҳолати ҷорӣ</p>
+                        <span
+                            class="inline-block bg-orange-50 text-orange-600 px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-widest">
+                            {{ doc.get_status_display }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Metadata / QR Placeholder -->
+            <div
+                class="bg-blue-600 rounded-3xl p-6 text-white overflow-hidden relative group cursor-pointer shadow-xl shadow-blue-100">
+                <div class="relative z-10">
+                    <h4 class="font-bold mb-2">Назорати электронӣ</h4>
+                    <p class="text-xs text-white/70 mb-4 leading-relaxed">Ин ҳуҷҷат аз ҷониби системаи DocuFlow ҳифз
+                        карда мешавад ва дорои имзои электронии тасдиқшуда мебошад.</p>
+                    <div class="w-20 h-20 bg-white rounded-xl p-2 flex items-center justify-center">
+                        <div class="grid grid-cols-4 gap-1 w-full h-full">
+                            {% for i in "1234567890123456" %}
+                            <div
+                                class="bg-blue-900/10 rounded-sm {% if forloop.counter|divisibleby:3 %}bg-blue-900{% endif %}">
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                <!-- Decorative element -->
+                <div
+                    class="absolute -right-10 -bottom-10 w-40 h-40 bg-white/10 rounded-full blur-3xl group-hover:bg-white/20 transition-all">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for Signing -->
+<dialog id="sign-modal" class="modal">
+    <div class="modal-box rounded-3xl bg-white p-8">
+        <h3 class="font-bold text-xl text-gray-900 mb-4 text-blue-600">Тасдиқ ва Имзо</h3>
+        <p class="text-gray-500 mb-6 font-medium">Оё шумо мутмаин ҳастед, ки мехоҳед ин ҳуҷҷатро имзо ва ба марҳилаи
+            баъдӣ гузаронед?</p>
+
+        <form action="{% url 'sign_document' doc.pk %}" method="post">
+            {% csrf_token %}
+            <div class="mb-6">
+                <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Шарҳи иловагӣ
+                    (истёрӣ)</label>
+                <textarea name="comment"
+                    class="w-full bg-gray-50 border border-gray-100 rounded-2xl p-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all font-medium"
+                    rows="3" placeholder="Шарҳи худро нависед..."></textarea>
+            </div>
+            <div class="flex gap-4">
+                <button type="submit"
+                    class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-2xl transition-all shadow-lg shadow-blue-50">Тасдиқ
+                    ва Имзо</button>
+                <button type="button" onclick="document.getElementById('sign-modal').close()"
+                    class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold py-4 rounded-2xl transition-all">Лағв</button>
+            </div>
+        </form>
+    </div>
+    <form method="dialog" class="modal-backdrop bg-gray-900/40 backdrop-blur-sm">
+        <button>close</button>
+    </form>
+</dialog>
+
+<!-- Modal for Rejection -->
+<dialog id="reject-modal" class="modal">
+    <div class="modal-box rounded-3xl bg-white p-8 border-t-4 border-red-500">
+        <h3 class="font-bold text-xl text-red-600 mb-4">Рад кардани ҳуҷҷат</h3>
+        <p class="text-gray-500 mb-6 font-medium">Оё шумо мутмаин ҳастед, ки мехоҳед ин ҳуҷҷатро рад кунед? Ин ҳуҷҷат ба
+            марҳилаҳои баъдӣ намеравад.</p>
+
+        <form action="{% url 'reject_document' doc.pk %}" method="post">
+            {% csrf_token %}
+            <div class="mb-6">
+                <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Сабаби рад кардан
+                    (ҳатмӣ)</label>
+                <textarea name="comment" required
+                    class="w-full bg-gray-50 border border-red-100 rounded-2xl p-4 text-sm focus:outline-none focus:ring-2 focus:ring-red-500 transition-all font-medium"
+                    rows="3" placeholder="Сабаби рад кардани ҳуҷҷатро нависед..."></textarea>
+            </div>
+            <div class="flex gap-4">
+                <button type="submit"
+                    class="flex-1 bg-red-500 hover:bg-red-600 text-white font-bold py-4 rounded-2xl transition-all shadow-lg shadow-red-50">Ҳуҷҷат
+                    рад шавад</button>
+                <button type="button" onclick="document.getElementById('reject-modal').close()"
+                    class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold py-4 rounded-2xl transition-all">Лағв</button>
+            </div>
+        </form>
+    </div>
+    <form method="dialog" class="modal-backdrop bg-gray-900/40 backdrop-blur-sm">
+        <button>close</button>
+    </form>
+</dialog>
+{% endblock %}

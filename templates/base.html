@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="tg" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}DocuFlow{% endblock %}</title>
+
+    {% load static %}
+    <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+
+    <!-- HTMX -->
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+
+    <!-- Temporary Tailwind CDN + DaisyUI for instant visualization -->
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.7.2/dist/full.min.css" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1e40af', // Indigo-like
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body class="bg-gray-50 text-gray-900">
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        {% include 'partials/sidebar.html' %}
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Header -->
+            {% include 'partials/header.html' %}
+
+            <!-- Page Content -->
+            <main class="flex-1 overflow-y-auto p-6 relative" id="main-content">
+                {% if messages %}
+                <div class="fixed top-6 right-6 z-[100] space-y-3 pointer-events-none">
+                    {% for message in messages %}
+                    <div class="pointer-events-auto animate-bounce-short">
+                        <div
+                            class="{% if message.tags == 'error' %}bg-red-600{% else %}bg-green-600{% endif %} text-white px-6 py-3 rounded-2xl shadow-2xl flex items-center gap-3 min-w-[300px]">
+                            {% if message.tags == 'error' %}
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            {% else %}
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            {% endif %}
+                            <span class="text-sm font-bold">{{ message }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <script>
+                    setTimeout(() => {
+                        const toasts = document.querySelectorAll('.animate-bounce-short');
+                        toasts.forEach(t => t.style.display = 'none');
+                    }, 5000);
+                </script>
+                {% endif %}
+
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+
+    <script>
+        document.body.addEventListener('htmx:configRequest', (event) => {
+            event.detail.headers['X-CSRFToken'] = '{{ csrf_token }}';
+        });
+    </script>
+</body>
+
+</html>

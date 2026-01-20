@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="tg">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Воридот - DocuFlow</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-50 flex items-center justify-center h-screen">
+    <div class="max-w-md w-full bg-white p-10 rounded-3xl shadow-xl border border-gray-100">
+        <div class="text-center mb-10">
+            <div class="inline-block bg-blue-600 p-3 rounded-2xl mb-4 shadow-lg">
+                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                    </path>
+                </svg>
+            </div>
+            <h1 class="text-3xl font-extrabold text-gray-900 tracking-tight">DocuFlow</h1>
+            <p class="text-gray-400 mt-2 text-sm font-medium">Системаи идоракунии ҳуҷҷатҳо</p>
+        </div>
+
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            <div>
+                <label for="id_username"
+                    class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Номи корбар</label>
+                <input type="text" name="username" id="id_username" required
+                    class="block w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white focus:outline-none transition-all placeholder-gray-300"
+                    placeholder="admin">
+            </div>
+            <div>
+                <label for="id_password"
+                    class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Парол</label>
+                <input type="password" name="password" id="id_password" required
+                    class="block w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white focus:outline-none transition-all"
+                    placeholder="••••••••">
+            </div>
+
+            {% if form.errors %}
+            <p class="text-red-500 text-xs font-bold mt-2">Номи корбар ё парол нодуруст аст.</p>
+            {% endif %}
+
+            <button type="submit"
+                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-200 transition-all active:scale-[0.98] transform mt-4">
+                Ворид шудан
+            </button>
+        </form>
+
+        <div class="mt-10 text-center">
+            <p class="text-xs text-gray-400">© 2026 Платформаи дохилии идоракунии ҳуҷҷатҳо</p>
+        </div>
+    </div>
+</body>
+
+</html>

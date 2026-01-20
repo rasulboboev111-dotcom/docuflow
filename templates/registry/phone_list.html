@@ -1,0 +1,213 @@
+{% extends 'base.html' %}
+
+{% block title %}Реестри телефонҳои мобилӣ - DocuFlow{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <!-- Top Bar -->
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Реестри телефонҳои мобилӣ</h1>
+            <p class="text-gray-500 mt-1">Системаи идоракунии таҷҳизони корпоративӣ дар ҷараёни кори лаборатория.</p>
+        </div>
+        <div class="flex gap-4">
+            <button
+                class="bg-white border border-gray-200 text-gray-600 px-5 py-2.5 rounded-lg flex items-center gap-2 font-semibold shadow-sm hover:bg-gray-50 transition-all">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                </svg>
+                <span>Экспорт</span>
+            </button>
+            <button
+                class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg flex items-center gap-2 font-semibold shadow-sm transition-all active:scale-95">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 4v16m8-8H4"></path>
+                </svg>
+                <span>Иловаи таҷҳизот</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+            <div class="flex items-center justify-between">
+                <h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest">Ҳамаи таҷҳизот</h3>
+                <svg class="w-5 h-5 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
+                    <path
+                        d="M7 3a1 1 0 000 2h6a1 1 0 100-2H7zM4 7a1 1 0 011-1h10a1 1 0 110 2H5a1 1 0 01-1-1zM2 11a2 2 0 012-2h12a2 2 0 012 2v4a2 2 0 01-2 2H4a2 2 0 01-2-2v-4z">
+                    </path>
+                </svg>
+            </div>
+            <div class="mt-4 flex items-baseline gap-2">
+                <span class="text-2xl font-bold text-gray-900">{{ total_count }}</span>
+                <span class="text-xs font-bold text-green-500">+{{ growth }}% нисбат ба моҳи гузашта</span>
+            </div>
+        </div>
+        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+            <div class="flex items-center justify-between">
+                <h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest">Дар ҳолати фаол</h3>
+                <svg class="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd"
+                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                        clip-rule="evenodd"></path>
+                </svg>
+            </div>
+            <div class="mt-4 flex items-baseline gap-2">
+                <span class="text-2xl font-bold text-gray-900">{{ active_count }}</span>
+                <span class="text-xs font-bold text-gray-400">{{ active_percent }}% аз миқдори умумӣ</span>
+            </div>
+        </div>
+        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+            <div class="flex items-center justify-between">
+                <h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest">Интизори таъмир</h3>
+                <svg class="w-5 h-5 text-orange-500" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd"
+                        d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z"
+                        clip-rule="evenodd"></path>
+                </svg>
+            </div>
+            <div class="mt-4 flex items-baseline gap-2">
+                <span class="text-2xl font-bold text-gray-900">{{ repair_count }}</span>
+                <span class="text-xs font-bold text-red-500">+{{ new_repair_count }} нав дар ин ҳафта</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table Section -->
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+        <div class="p-6 border-b border-gray-50 flex items-center justify-between">
+            <h2 class="text-lg font-bold text-gray-900">Рӯйхати таҷҳизот <span
+                    class="text-gray-400 text-sm font-normal ml-2">{{ total_count }} адад</span></h2>
+            <div class="flex gap-2">
+                <select
+                    class="bg-gray-50 border border-gray-200 rounded-lg text-xs font-bold text-gray-500 px-3 py-2 outline-none">
+                    <option>Ҳамаи ҳолатҳо</option>
+                    <option>Фаол</option>
+                    <option>Дар таъмир</option>
+                </select>
+            </div>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-gray-50 text-[10px] uppercase tracking-widest text-gray-400 font-bold">
+                        <th class="px-6 py-4">Таҷҳизот</th>
+                        <th class="px-6 py-4">Корбар</th>
+                        <th class="px-6 py-4">Рақами телефон</th>
+                        <th class="px-6 py-4">Ҳолат</th>
+                        <th class="px-6 py-4">Амалҳо</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-50 text-sm">
+                    {% for phone in phones %}
+                    <tr class="hover:bg-gray-50/50 transition-colors">
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center">
+                                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor"
+                                        viewBox="0 0 24 24">
+                                        <path
+                                            d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z">
+                                        </path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="font-bold text-gray-700">{{ phone.device_name }}</p>
+                                    <p class="text-[10px] text-gray-400 uppercase tracking-tighter">SN: {{
+                                        phone.serial_number }}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4">
+                            {% if phone.user %}
+                            <div class="flex items-center gap-2">
+                                <div
+                                    class="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center text-[10px] font-bold text-blue-600">
+                                    {{ phone.user.username|first|upper }}
+                                </div>
+                                <span class="text-gray-600">{{ phone.user.get_full_name|default:phone.user.username
+                                    }}</span>
+                            </div>
+                            {% else %}
+                            <span class="text-gray-400 italic">Тақсим нашудааст</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 font-medium text-gray-500">{{ phone.phone_number }}</td>
+                        <td class="px-6 py-4">
+                            {% if phone.status == 'ACTIVE' %}
+                            <span
+                                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-green-50 text-[10px] font-bold text-green-600 uppercase tracking-wider">
+                                <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+                                Фаол
+                            </span>
+                            {% elif phone.status == 'REPAIR' %}
+                            <span
+                                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-orange-50 text-[10px] font-bold text-orange-600 uppercase tracking-wider">
+                                <span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span>
+                                Дар таъмир
+                            </span>
+                            {% else %}
+                            <span
+                                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gray-50 text-[10px] font-bold text-gray-500 uppercase tracking-wider">
+                                <span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span>
+                                Ғайрифаол
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="flex gap-2 text-gray-400">
+                                <button class="hover:text-blue-600 transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path
+                                            d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z">
+                                        </path>
+                                    </svg>
+                                </button>
+                                <button class="hover:text-red-600 transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path
+                                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+                                        </path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="px-6 py-20 text-center text-gray-400">
+                            Ягон таҷҳизот ёфт нашуд.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="px-6 py-4 bg-gray-50 border-t border-gray-100 flex items-center justify-between">
+            <span class="text-xs text-gray-400">Намоиши 1-10 аз {{ total_count }} таҷҳизот</span>
+            <div class="flex items-center gap-2">
+                <button
+                    class="w-8 h-8 flex items-center justify-center rounded bg-white border border-gray-100 text-gray-400 hover:text-blue-600">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd"
+                            d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+                            clip-rule="evenodd"></path>
+                    </svg>
+                </button>
+                <span class="px-3 py-1 bg-blue-600 text-white rounded text-xs font-bold">1</span>
+                <span class="px-3 py-1 text-gray-400 text-xs font-bold">2</span>
+                <span class="px-3 py-1 text-gray-400 text-xs font-bold">3</span>
+                <button
+                    class="w-8 h-8 flex items-center justify-center rounded bg-white border border-gray-100 text-gray-400 hover:text-blue-600">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd"
+                            d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                            clip-rule="evenodd"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

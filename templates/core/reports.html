@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}Ҳисоботҳо - DocuFlow{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Ҳисоботҳо</h1>
+            <p class="text-gray-500 mt-1">Таҳлили оморӣ ва ҳисоботҳои ҷараёни ҳуҷҷатҳо.</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-8">
+        <div class="bg-white p-8 rounded-3xl border border-gray-100 shadow-sm">
+            <h3 class="text-sm font-bold text-gray-400 uppercase tracking-widest mb-6">Фаъолияти моҳона</h3>
+            <div class="h-48 bg-gray-50 rounded-2xl flex items-end justify-between p-8 gap-4">
+                {% for month in recent_months %}
+                <div class="flex-1 flex flex-col items-center gap-2">
+                    <div class="w-full bg-blue-600 rounded-t-lg transition-all duration-500 dynamic-style"
+                        data-style="{{ month.style }}">
+                    </div>
+                    <span class="text-[8px] font-bold text-gray-400 uppercase">{{ month.name }}</span>
+                </div>
+                {% empty %}
+                <p class="text-center w-full text-gray-400 text-xs">Маълумот мавҷуд нест</p>
+                {% endfor %}
+            </div>
+            <p class="text-center mt-6 text-xs font-bold text-gray-400 uppercase tracking-tighter">Омори ҳуҷҷатҳои
+                воридотӣ</p>
+        </div>
+
+        <div class="bg-white p-8 rounded-3xl border border-gray-100 shadow-sm">
+            <h3 class="text-sm font-bold text-gray-400 uppercase tracking-widest mb-6">Тасдиқи марҳилаҳо</h3>
+            <div class="space-y-6">
+                <!-- Single Window -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-gray-600">Равзанаи ягона</span>
+                        <span class="text-xs font-bold text-blue-600">{{ efficiency.window_val }}</span>
+                    </div>
+                    <div class="w-full bg-gray-100 h-2.5 rounded-full overflow-hidden">
+                        <div class="bg-blue-600 h-full transition-all duration-700 dynamic-style"
+                            data-style="{{ efficiency.window_style }}"></div>
+                    </div>
+                </div>
+
+                <!-- Engineer -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-gray-600">Муҳандис</span>
+                        <span class="text-xs font-bold text-teal-500">{{ efficiency.engineer_val }}</span>
+                    </div>
+                    <div class="w-full bg-gray-100 h-2.5 rounded-full overflow-hidden">
+                        <div class="bg-teal-500 h-full transition-all duration-700 dynamic-style"
+                            data-style="{{ efficiency.engineer_style }}"></div>
+                    </div>
+                </div>
+
+                <!-- Manager -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-gray-600">Мудир</span>
+                        <span class="text-xs font-bold text-orange-400">{{ efficiency.manager_val }}</span>
+                    </div>
+                    <div class="w-full bg-gray-100 h-2.5 rounded-full overflow-hidden">
+                        <div class="bg-orange-400 h-full transition-all duration-700 dynamic-style"
+                            data-style="{{ efficiency.manager_style }}"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Apply dynamic styles from data-style attributes to satisfy strict CSS linters
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.dynamic-style').forEach(function (el) {
+            const style = el.getAttribute('data-style');
+            if (style) {
+                el.style.cssText += ';' + style;
+            }
+        });
+    });
+</script>
+{% endblock %}

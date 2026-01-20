@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}Назорати иҷро - DocuFlow{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <!-- Top Bar -->
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Назорати иҷро</h1>
+            <p class="text-gray-500 mt-1">Мониторинги ҷараёни ҳуҷҷатҳо ва назорати мӯҳлати иҷрои супоришҳо.</p>
+        </div>
+        <div class="flex gap-4">
+            <button
+                class="bg-white border border-gray-200 text-gray-600 px-5 py-2.5 rounded-lg flex items-center gap-2 font-semibold shadow-sm hover:bg-gray-50 transition-all">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                </svg>
+                <span>Ҳисобот</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Analytics Summary -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+            <h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest">Дар интизорӣ</h3>
+            <p class="mt-4 text-3xl font-extrabold text-blue-600">{{ total_count }}</p>
+            <p class="text-[10px] text-gray-400 mt-2 font-bold uppercase tracking-tighter">Ҳуҷҷатҳои фаол</p>
+        </div>
+        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+            <h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest">Дермонда</h3>
+            <p class="mt-4 text-3xl font-extrabold text-red-500">2</p>
+            <p class="text-[10px] text-gray-400 mt-2 font-bold uppercase tracking-tighter">Мӯҳлат гузаштааст</p>
+        </div>
+        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+            <h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest">Суръати миёна</h3>
+            <p class="mt-4 text-3xl font-extrabold text-gray-800">1.4 рўз</p>
+            <p class="text-[10px] text-gray-400 mt-2 font-bold uppercase tracking-tighter">Барои як марҳила</p>
+        </div>
+        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+            <h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest">Саманокӣ</h3>
+            <p class="mt-4 text-3xl font-extrabold text-green-500">94%</p>
+            <p class="text-[10px] text-gray-400 mt-2 font-bold uppercase tracking-tighter">Иҷрои саривақтӣ</p>
+        </div>
+    </div>
+
+    <!-- Pending Tasks Table -->
+    <div class="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
+        <div class="p-6 border-b border-gray-50 flex items-center justify-between">
+            <h2 class="text-lg font-bold text-gray-900">Ҳуҷҷатҳо дар ҳоли иҷро</h2>
+            <div class="flex gap-2">
+                <select
+                    class="bg-gray-50 border border-gray-100 rounded-lg text-[10px] font-bold text-gray-500 px-3 py-2 outline-none uppercase tracking-widest">
+                    <option>Ҳамаи марҳилаҳо</option>
+                    <option>Муҳандис</option>
+                    <option>Мудир</option>
+                    <option>Директор</option>
+                </select>
+            </div>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-gray-50 text-[10px] uppercase tracking-widest text-gray-400 font-bold">
+                        <th class="px-6 py-4">Ҳуҷҷат</th>
+                        <th class="px-6 py-4">Марҳилаи ҷорӣ</th>
+                        <th class="px-6 py-4 text-right">Вақти интизорӣ</th>
+                        <th class="px-6 py-4 text-right">Мӯҳлати иҷро</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-50 text-sm">
+                    {% for doc in documents %}
+                    <tr class="hover:bg-gray-50/50 transition-colors cursor-pointer"
+                        onclick="window.location='{% url 'document_detail' doc.pk %}';">
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded bg-gray-100 flex items-center justify-center text-blue-600">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path
+                                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                                        </path>
+                                    </svg>
+                                </div>
+                                <span class="font-bold text-gray-700">{{ doc.title }}</span>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <span
+                                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-orange-50 text-[10px] font-bold text-orange-600 uppercase tracking-widest">
+                                {{ doc.get_status_display }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-right font-medium text-gray-500 italic">{{ doc.updated_at|timesince }}
+                        </td>
+                        <td class="px-6 py-4 text-right">
+                            <span
+                                class="text-[10px] font-bold text-green-600 bg-green-50 px-2 py-0.5 rounded uppercase tracking-tighter">Дар
+                                мӯҳлат</span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="px-6 py-20 text-center text-gray-400 text-sm italic">Ҳеҷ ҳуҷҷати фаол дар
+                            интизорӣ нест.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('', views.document_list, name='document_list'),
+    path('create/', views.create_document, name='create_document'),
+    path('archive/', views.archive_list, name='archive_list'),
+    path('<int:pk>/', views.document_detail, name='document_detail'),
+    path('<int:pk>/sign/', views.sign_document, name='sign_document'),
+    path('<int:pk>/reject/', views.reject_document, name='reject_document'),
+    path('<int:pk>/delete/', views.delete_document, name='delete_document'),
+]

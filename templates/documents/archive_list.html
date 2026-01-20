@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+
+{% block title %}Архиви ҳуҷҷатҳо - DocuFlow{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <!-- Top Bar -->
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Архиви ҳуҷҷатҳо</h1>
+            <p class="text-gray-500 mt-1">Системаи идоракунии ҳуҷҷатҳои корпоративӣ ва ҷараёни кори лаборатория.</p>
+        </div>
+        <div class="flex gap-4">
+            <button
+                class="bg-white border border-gray-200 text-gray-600 px-5 py-2.5 rounded-lg flex items-center gap-2 font-semibold shadow-sm hover:bg-gray-50 transition-all">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                        d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z">
+                    </path>
+                </svg>
+                <span>Филтр</span>
+            </button>
+            <button
+                class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg flex items-center gap-2 font-semibold shadow-sm transition-all active:scale-95">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                </svg>
+                <span>Экспорт</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Table Section -->
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-gray-50 text-[10px] uppercase tracking-widest text-gray-400 font-bold">
+                        <th class="px-6 py-4">Номи файл</th>
+                        <th class="px-6 py-4">Навъи ҳуҷҷат</th>
+                        <th class="px-6 py-4">Санаи архиватсия</th>
+                        <th class="px-6 py-4 text-right">Амалҳо</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-50 text-sm">
+                    {% for doc in documents %}
+                    <tr class="hover:bg-gray-50/50 transition-colors">
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <!-- File Icon based on extension -->
+                                <div class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0
+                                    {% if '.pdf' in doc.file.name|lower %}bg-red-50 text-red-500
+                                    {% elif '.doc' in doc.file.name|lower %}bg-blue-50 text-blue-500
+                                    {% elif '.xls' in doc.file.name|lower %}bg-green-50 text-green-500
+                                    {% else %}bg-gray-50 text-gray-500{% endif %}">
+                                    {% if '.pdf' in doc.file.name|lower %}
+                                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                                        <path
+                                            d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9v-2h2v2zm0-4H9V7h2v5z" />
+                                    </svg>
+                                    {% elif '.doc' in doc.file.name|lower %}
+                                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                                        <path
+                                            d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z" />
+                                    </svg>
+                                    {% else %}
+                                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                                        <path
+                                            d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9l-7-7zm0 1.5L18.5 9H13V3.5zM17 19H7v-2h10v2zm0-4H7v-2h10v2zm0-4H7V9h10v2z" />
+                                    </svg>
+                                    {% endif %}
+                                </div>
+                                <div class="overflow-hidden">
+                                    <p class="font-bold text-gray-700 truncate max-w-xs">{{ doc.title }}</p>
+                                    <p class="text-[10px] text-gray-400 uppercase tracking-tighter">{{
+                                        doc.file.size|filesizeformat|default:"2.4 MB" }}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4">
+                            {% if doc.doc_type == 'PROTOCOL' %}
+                            <span class="text-blue-600 font-bold text-xs">Протокол</span>
+                            {% elif doc.doc_type == 'INTERNAL' %}
+                            <span class="text-purple-600 font-bold text-xs">Дохилӣ</span>
+                            {% else %}
+                            <span class="text-gray-600 font-bold text-xs">{{ doc.get_doc_type_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 text-gray-500 font-medium">
+                            {{ doc.updated_at|date:"d.m.Y, H:i" }}
+                        </td>
+                        <td class="px-6 py-4 text-right">
+                            <div class="flex justify-end gap-3 text-gray-400">
+                                <a href="{% url 'document_detail' doc.pk %}"
+                                    class="hover:text-blue-600 transition-colors">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                    </svg>
+                                </a>
+                                <a href="{{ doc.file.url }}" download class="hover:text-blue-600 transition-colors">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1M12 4v12m0 0l-4-4m4 4l4-4" />
+                                    </svg>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="px-6 py-20 text-center text-gray-400">
+                            Архив холӣ аст.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="px-6 py-4 bg-gray-50 border-t border-gray-100 flex items-center justify-between">
+            <span class="text-xs text-gray-400">Намоиши 1-{{ documents|length }} аз {{ total_count }} ҳуҷҷат</span>
+            <div class="flex items-center gap-2">
+                <button
+                    class="w-8 h-8 flex items-center justify-center rounded bg-white border border-gray-100 text-gray-400 hover:text-blue-600">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd"
+                            d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+                            clip-rule="evenodd"></path>
+                    </svg>
+                </button>
+                <span class="px-3 py-1 bg-blue-600 text-white rounded text-xs font-bold">1</span>
+                <button
+                    class="w-8 h-8 flex items-center justify-center rounded bg-white border border-gray-100 text-gray-400 hover:text-blue-600">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd"
+                            d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                            clip-rule="evenodd"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer Copyright (from image) -->
+    <div
+        class="pt-10 flex items-center justify-between text-[10px] text-gray-400 font-medium border-t border-gray-100 uppercase tracking-widest">
+        <p>© 2026 Платформаи дохилии идоракунии ҳуҷҷатҳо. Ҳамаи ҳуқуқҳо ҳифз шудаанд.</p>
+        <div class="flex gap-6">
+            <a href="#" class="hover:text-blue-600 transition-colors">Ҳолати система</a>
+            <a href="#" class="hover:text-blue-600 transition-colors">Дастури корбар</a>
+            <a href="#" class="hover:text-blue-600 transition-colors">Дастгирӣ</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
