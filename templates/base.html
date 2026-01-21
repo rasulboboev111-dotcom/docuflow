@@ -4,9 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}DocuFlow{% endblock %}</title>
-
-    {% load static %}
+    <title>{% block title %}DocuFlow{% endblock %}</title> {% load static %}
     <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
 
     <!-- HTMX -->
@@ -47,6 +45,43 @@
         /* Prevent scrollbar flashing in dark mode */
         .dark body {
             background-color: #121212;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 20px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        .dark ::-webkit-scrollbar-thumb {
+            background: #334155;
+        }
+
+        .dark ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        /* Firefox */
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 transparent;
+        }
+
+        .dark * {
+            scrollbar-color: #334155 transparent;
         }
     </style>
 
@@ -93,9 +128,7 @@
                         toasts.forEach(t => t.style.display = 'none');
                     }, 5000);
                 </script>
-                {% endif %}
-
-                {% block content %}{% endblock %}
+                {% endif %} {% block content %}{% endblock %}
             </main>
         </div>
     </div>
@@ -104,6 +137,23 @@
         document.body.addEventListener('htmx:configRequest', (event) => {
             event.detail.headers['X-CSRFToken'] = '{{ csrf_token }}';
         });
+
+        function confirmDelete(event, url, title) {
+            event.preventDefault();
+            event.stopPropagation();
+            if (confirm(`Оё шумо мутмаин ҳастед, ки ҳуҷҷати "${title}"-ро нест кардан мехоҳед?`)) {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = url;
+                const csrfInput = document.createElement('input');
+                csrfInput.type = 'hidden';
+                csrfInput.name = 'csrfmiddlewaretoken';
+                csrfInput.value = '{{ csrf_token }}';
+                form.appendChild(csrfInput);
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
     </script>
 </body>
 

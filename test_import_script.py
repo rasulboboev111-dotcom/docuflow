@@ -28,20 +28,24 @@ def test_import():
     ws = wb.active
     ws.title = "Registry Export"
 
-    # Header (Row 1) - mimicking export format
+    # Header (Row 1) - Shuffled order to test robustness
+    # Original: "№ Рақами протокол", "Санаи хулоса", "Номи ташкилот" ...
+    # New Test Order: "Номи ташкилот", "№ Рақами протокол", "Миқдор" ...
+    
     headers = [
-        "№ Рақами протокол", "Санаи хулоса", "Номи ташкилот", "Номгӯи маҳсулот", 
-        "Миқдор", "Ҳуҷҷатҳои асосӣ", "Истеҳсолкунанда", "Маблағ", "ЛО", 
+        "Номи ташкилот", "№ Рақами протокол", "Миқдор", "Номгӯи маҳсулот", 
+        "Санаи хулоса", "Ҳуҷҷатҳои асосӣ", "Истеҳсолкунанда", "Маблағ", "ЛО", 
         "Модел", "Параметрҳои ГОСТ", "БРЕНД: Самсунг", "БРЕНД: Apple", 
         "БРЕНД: Хитой", "Эзоҳ"
     ]
     ws.append(headers)
 
-    # Data (Row 2)
+    # Data (Row 2) must match the shuffled header order
+    # Org, Protocol, Qty, Product, Date...
     data = [
-        "IMP-PROTO-001", "2024-01-20", "Import Corp", "Imported Phone", 
-        5, "Invoice #999", "China FC", 1200.50, "Paid", 
-        "Model X", "ISO 9001", "-", "iPhone 15", "-", "Imported via Script"
+        "Shuffled Corp", "IMP-SHUFFLE-999", 50, "Shuffled Device", 
+        "2024-05-20", "Basis Doc 123", "Germany", 5000.00, "Unpaid", 
+        "Model Z", "ISO 9002", "-", "-", "Huawei", "Imported via Shuffled Script"
     ]
     ws.append(data)
 
@@ -51,7 +55,7 @@ def test_import():
     excel_file.seek(0)
     
     # Create File Object
-    file_obj = SimpleUploadedFile("test_import.xlsx", excel_file.read(), content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    file_obj = SimpleUploadedFile("test_import_shuffled.xlsx", excel_file.read(), content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     
     # Create Request
     factory = RequestFactory()
@@ -64,17 +68,39 @@ def test_import():
     setattr(request, '_messages', messages)
     
     # Execute View
-    print("Executing import view...")
+    print("Executing import view with SHUFFLED columns...")
     response = import_phones(request)
     print(f"Response status code: {response.status_code}")
     
     # Verify creation
-    last_phone = MobilePhone.objects.filter(protocol_number="IMP-PROTO-001").first()
+    last_phone = MobilePhone.objects.filter(protocol_number="IMP-SHUFFLE-999").first()
     if last_phone:
         print(f"SUCCESS: Found imported phone: {last_phone.device_name} (ID: {last_phone.id})")
-        print(f"  Company: {last_phone.company_name}")
-        print(f"  Quantity: {last_phone.quantity}")
-        print(f"  Fee: {last_phone.lab_fee}")
+        print(f"  Company: {last_phone.company_name} (Expected: Shuffled Corp)")
+        print(f"  Quantity: {last_phone.quantity} (Expected: 50)")
+        
+        # Test Deletion
+        print(f"Testing deletion for ID: {last_phone.id}...")
+        from registry.views import phone_delete
+        
+        # Create Delete Request
+        req_factory = RequestFactory()
+        del_request = req_factory.post(f'/registry/phones/{last_phone.id}/delete/')
+        del_request.user = admin_user
+        
+        # Add messages support
+        setattr(del_request, 'session', 'session')
+        setattr(del_request, '_messages', FallbackStorage(del_request))
+        
+        # Execute Delete
+        del_response = phone_delete(del_request, pk=last_phone.id)
+        print(f"Delete response code: {del_response.status_code}")
+        
+        # Verify Deletion
+        if not MobilePhone.objects.filter(pk=last_phone.id).exists():
+            print("SUCCESS: Phone deleted successfully.")
+        else:
+            print("FAILURE: Phone still exists after delete.")
     else:
         print("FAILURE: Imported phone not found.")
 

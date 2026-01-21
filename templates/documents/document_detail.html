@@ -1,8 +1,4 @@
-{% extends 'base.html' %}
-
-{% block title %}{{ doc.title }} - DocuFlow{% endblock %}
-
-{% block content %}
+{% extends 'base.html' %} {% block title %}{{ doc.title }} - DocuFlow{% endblock %} {% block content %}
 <div class="max-w-4xl mx-auto space-y-8">
     <div class="flex items-center justify-between">
         <a href="{% url 'document_list' %}"
@@ -44,8 +40,7 @@
             <!-- 1. Равзанаи ягона -->
             <div class="flex flex-col items-center gap-3 z-10 bg-white dark:bg-[#1a1a1a] px-2 transition-colors">
                 <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold 
-                    {% if doc.status == 'REJECTED' %}bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400
-                    {% elif doc.status == 'SINGLE_WINDOW' %}bg-blue-600 text-white shadow-lg shadow-blue-100 dark:shadow-blue-900/20
+                    {% if doc.status == 'REJECTED' %}bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 {% elif doc.status == 'SINGLE_WINDOW' %}bg-blue-600 text-white shadow-lg shadow-blue-100 dark:shadow-blue-900/20
                     {% else %}bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400{% endif %}">1</div>
                 <span
                     class="text-[9px] font-bold uppercase tracking-tighter transition-colors {% if doc.status == 'SINGLE_WINDOW' %}text-blue-600 dark:text-blue-400{% else %}text-gray-400 dark:text-gray-500{% endif %}">Равзана</span>
@@ -54,10 +49,8 @@
             <!-- 2. Муҳандис -->
             <div class="flex flex-col items-center gap-3 z-10 bg-white dark:bg-[#1a1a1a] px-2 transition-colors">
                 <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold 
-                    {% if doc.status == 'REJECTED' %}bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400
-                    {% elif doc.status == 'PENDING_ENGINEER' %}bg-blue-600 text-white shadow-lg shadow-blue-100 dark:shadow-blue-900/20
-                    {% elif doc.status == 'SINGLE_WINDOW' %}bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500
-                    {% else %}bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400{% endif %}">2</div>
+                    {% if doc.status == 'REJECTED' %}bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 {% elif doc.status == 'PENDING_ENGINEER' %}bg-blue-600 text-white shadow-lg shadow-blue-100 dark:shadow-blue-900/20
+                    {% elif doc.status == 'SINGLE_WINDOW' %}bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500 {% else %}bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400{% endif %}">2</div>
                 <span
                     class="text-[9px] font-bold uppercase tracking-tighter transition-colors {% if doc.status == 'PENDING_ENGINEER' %}text-blue-600 dark:text-blue-400{% else %}text-gray-400 dark:text-gray-500{% endif %}">Муҳандис</span>
             </div>
@@ -65,10 +58,8 @@
             <!-- 3. Мудир -->
             <div class="flex flex-col items-center gap-3 z-10 bg-white dark:bg-[#1a1a1a] px-2 transition-colors">
                 <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold 
-                    {% if doc.status == 'REJECTED' %}bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400
-                    {% elif doc.status == 'PENDING_MANAGER' %}bg-blue-600 text-white shadow-lg shadow-blue-100 dark:shadow-blue-900/20
-                    {% elif doc.status == 'SINGLE_WINDOW' or doc.status == 'PENDING_ENGINEER' %}bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500
-                    {% else %}bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400{% endif %}">3</div>
+                    {% if doc.status == 'REJECTED' %}bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 {% elif doc.status == 'PENDING_MANAGER' %}bg-blue-600 text-white shadow-lg shadow-blue-100 dark:shadow-blue-900/20
+                    {% elif doc.status == 'SINGLE_WINDOW' or doc.status == 'PENDING_ENGINEER' %}bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500 {% else %}bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400{% endif %}">3</div>
                 <span
                     class="text-[9px] font-bold uppercase tracking-tighter transition-colors {% if doc.status == 'PENDING_MANAGER' %}text-blue-600 dark:text-blue-400{% else %}text-gray-400 dark:text-gray-500{% endif %}">Мудир</span>
             </div>
@@ -76,10 +67,8 @@
             <!-- 4. Муовин -->
             <div class="flex flex-col items-center gap-3 z-10 bg-white dark:bg-[#1a1a1a] px-2 transition-colors">
                 <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold 
-                    {% if doc.status == 'REJECTED' %}bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400
-                    {% elif doc.status == 'PENDING_DEPUTY' %}bg-blue-600 text-white shadow-lg shadow-blue-100 dark:shadow-blue-900/20
-                    {% elif doc.status == 'APPROVED' or doc.status == 'ARCHIVED' or doc.status == 'PENDING_DIRECTOR' %}bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400
-                    {% else %}bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500{% endif %}">4</div>
+                    {% if doc.status == 'REJECTED' %}bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 {% elif doc.status == 'PENDING_DEPUTY' %}bg-blue-600 text-white shadow-lg shadow-blue-100 dark:shadow-blue-900/20
+                    {% elif doc.status == 'APPROVED' or doc.status == 'ARCHIVED' or doc.status == 'PENDING_DIRECTOR' %}bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 {% else %}bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500{% endif %}">4</div>
                 <span
                     class="text-[9px] font-bold uppercase tracking-tighter transition-colors {% if doc.status == 'PENDING_DEPUTY' %}text-blue-600 dark:text-blue-400{% else %}text-gray-400 dark:text-gray-500{% endif %}">Муовин</span>
             </div>
@@ -87,10 +76,8 @@
             <!-- 5. Директор -->
             <div class="flex flex-col items-center gap-3 z-10 bg-white dark:bg-[#1a1a1a] px-2 transition-colors">
                 <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold 
-                    {% if doc.status == 'REJECTED' %}bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400
-                    {% elif doc.status == 'PENDING_DIRECTOR' %}bg-blue-600 text-white shadow-lg shadow-blue-100 dark:shadow-blue-900/20
-                    {% elif doc.status == 'APPROVED' or doc.status == 'ARCHIVED' %}bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400
-                    {% else %}bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500{% endif %}">5</div>
+                    {% if doc.status == 'REJECTED' %}bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 {% elif doc.status == 'PENDING_DIRECTOR' %}bg-blue-600 text-white shadow-lg shadow-blue-100 dark:shadow-blue-900/20
+                    {% elif doc.status == 'APPROVED' or doc.status == 'ARCHIVED' %}bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 {% else %}bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500{% endif %}">5</div>
                 <span
                     class="text-[9px] font-bold uppercase tracking-tighter transition-colors {% if doc.status == 'PENDING_DIRECTOR' %}text-blue-600 dark:text-blue-400{% else %}text-gray-400 dark:text-gray-500{% endif %}">Директор</span>
             </div>
@@ -114,8 +101,7 @@
             <div class="flex flex-col items-center gap-3 z-10 bg-white dark:bg-[#1a1a1a] px-2 transition-colors">
                 <div
                     class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold 
-                    {% if doc.status == 'APPROVED' or doc.status == 'ARCHIVED' %}bg-green-500 text-white shadow-lg dark:shadow-green-900/20
-                    {% else %}bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500{% endif %} transition-colors">
+                    {% if doc.status == 'APPROVED' or doc.status == 'ARCHIVED' %}bg-green-500 text-white shadow-lg dark:shadow-green-900/20 {% else %}bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500{% endif %} transition-colors">
                     <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                         <path fill-rule="evenodd"
                             d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
@@ -201,8 +187,7 @@
                             </svg>
                         </div>
                         <div>
-                            <p class="font-bold text-gray-900 dark:text-gray-200 text-sm transition-colors">{{ sig.user.display_name }}</p>
-                            <p class="text-xs text-gray-400 dark:text-gray-500 transition-colors">{{ sig.user.get_role_display }}</p>
+                            <p class="font-bold text-gray-900 dark:text-gray-200 text-sm transition-colors">{{ sig.user.display_name }}</p> <p class="text-xs text-gray-400 dark:text-gray-500 transition-colors">{{ sig.user.get_role_display }}</p>
                             {% if sig.comment %}
                             <p
                                 class="mt-2 text-sm text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-800/50 p-3 rounded-xl border border-gray-100 dark:border-gray-700 italic transition-colors">
@@ -290,8 +275,7 @@
             мехоҳед ин ҳуҷҷатро имзо ва ба марҳилаи
             баъдӣ гузаронед?</p>
 
-        <form action="{% url 'sign_document' doc.pk %}" method="post">
-            {% csrf_token %}
+        <form action="{% url 'sign_document' doc.pk %}" method="post"> {% csrf_token %}
             <div class="mb-6">
                 <label
                     class="block text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-2 transition-colors">Шарҳи
@@ -323,8 +307,7 @@
             мехоҳед ин ҳуҷҷатро рад кунед? Ин ҳуҷҷат ба
             марҳилаҳои баъдӣ намеравад.</p>
 
-        <form action="{% url 'reject_document' doc.pk %}" method="post">
-            {% csrf_token %}
+        <form action="{% url 'reject_document' doc.pk %}" method="post"> {% csrf_token %}
             <div class="mb-6">
                 <label
                     class="block text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-2 transition-colors">Сабаби

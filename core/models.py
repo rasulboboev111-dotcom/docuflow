@@ -4,6 +4,7 @@ from django.utils.translation import gettext_lazy as _
 
 class User(AbstractUser):
     class Role(models.TextChoices):
+        ADMIN = 'ADMIN', _('Администратор')
         DIRECTOR = 'DIRECTOR', _('Директор')
         DEPUTY = 'DEPUTY', _('Муовини директор')
         MANAGER = 'MANAGER', _('Мудири лаборатория')
@@ -16,6 +17,13 @@ class User(AbstractUser):
         default=Role.ENGINEER,
         verbose_name=_('Нақш')
     )
+    
+    # Granular Permissions
+    can_upload = models.BooleanField(default=False, verbose_name=_('Ҳуқуқи боргузорӣ'))
+    can_view_all = models.BooleanField(default=False, verbose_name=_('Дидани ҳама ҳуҷҷатҳо'))
+    can_delete = models.BooleanField(default=False, verbose_name=_('Ҳуқуқи нест кардан'))
+    can_view_registry = models.BooleanField(default=False, verbose_name=_('Дидани рӯйхати таҷҳизот'))
+
     phone_number = models.CharField(max_length=20, blank=True, null=True, verbose_name=_('Рақами телефон'))
     avatar = models.ImageField(upload_to='avatars/', blank=True, null=True, verbose_name=_('Аватар'))
 

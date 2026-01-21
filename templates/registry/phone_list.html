@@ -1,8 +1,4 @@
-{% extends 'base.html' %}
-
-{% block title %}Реестри телефонҳои мобилӣ - DocuFlow{% endblock %}
-
-{% block content %}
+{% extends 'base.html' %} {% block title %}Реестри телефонҳои мобилӣ - DocuFlow{% endblock %} {% block content %}
 <div class="space-y-8">
     <!-- Top Bar -->
     <div class="flex items-center justify-between">
@@ -176,29 +172,14 @@
                                 </div>
                             </div>
                         </td>
-                        <td class="px-6 py-4 text-gray-500 dark:text-gray-400 whitespace-nowrap">{{
-                            phone.protocol_number|default:"-" }}</td>
-                        <td class="px-6 py-4 text-gray-500 dark:text-gray-400 whitespace-nowrap">{{
-                            phone.conclusion_date|date:"d.m.Y"|default:"-" }}</td>
-                        <td class="px-6 py-4 text-gray-700 dark:text-gray-300 font-medium">{{
-                            phone.company_name|default:"-" }}</td>
-                        <td class="px-6 py-4 text-gray-500 dark:text-gray-400 max-w-xs truncate">{{
-                            phone.product_names|default:"-" }}</td>
-                        <td class="px-6 py-4 font-bold text-gray-900 dark:text-white">{{ phone.quantity }}</td>
-                        <td class="px-6 py-4 text-gray-500 dark:text-gray-400 max-w-xs truncate">{{
-                            phone.basis_documents|default:"-" }}</td>
-                        <td class="px-6 py-4 text-gray-500 dark:text-gray-400">{{ phone.manufacturer|default:"-" }}</td>
-                        <td class="px-6 py-4 font-bold text-blue-600 dark:text-blue-400">{{ phone.lab_fee|default:"0.00"
-                            }}</td>
-                        <td class="px-6 py-4 text-gray-500 dark:text-gray-400">{{ phone.lo_status|default:"-" }}</td>
-                        <td class="px-6 py-4 text-gray-500 dark:text-gray-400 whitespace-nowrap">{{
-                            phone.device_model|default:"-" }}</td>
-                        <td class="px-6 py-4 text-gray-500 dark:text-gray-400 max-w-xs truncate">{{
-                            phone.gost_parameters|default:"-" }}</td>
-                        <td class="px-6 py-4 text-gray-500 dark:text-gray-400">{{ phone.brand_samsung|default:"-" }}
+                        <td class="px-6 py-4 text-gray-500 dark:text-gray-400 whitespace-nowrap">{{ phone.protocol_number|default:"-" }}</td> <td class="px-6 py-4 text-gray-500 dark:text-gray-400 whitespace-nowrap">{{ phone.conclusion_date|date:"d.m.Y"|default:"-" }}</td>
+                        <td class="px-6 py-4 text-gray-700 dark:text-gray-300 font-medium">{{ phone.company_name|default:"-" }}</td> <td class="px-6 py-4 text-gray-500 dark:text-gray-400 max-w-xs truncate">{{ phone.product_names|default:"-" }}</td>
+                        <td class="px-6 py-4 font-bold text-gray-900 dark:text-white">{{ phone.quantity }}</td> <td class="px-6 py-4 text-gray-500 dark:text-gray-400 max-w-xs truncate">{{ phone.basis_documents|default:"-" }}</td>
+                        <td class="px-6 py-4 text-gray-500 dark:text-gray-400">{{ phone.manufacturer|default:"-" }}</td> <td class="px-6 py-4 font-bold text-blue-600 dark:text-blue-400">{{ phone.lab_fee|default:"0.00" }}</td>
+                        <td class="px-6 py-4 text-gray-500 dark:text-gray-400">{{ phone.lo_status|default:"-" }}</td> <td class="px-6 py-4 text-gray-500 dark:text-gray-400 whitespace-nowrap">{{ phone.device_model|default:"-" }}</td>
+                        <td class="px-6 py-4 text-gray-500 dark:text-gray-400 max-w-xs truncate">{{ phone.gost_parameters|default:"-" }}</td> <td class="px-6 py-4 text-gray-500 dark:text-gray-400">{{ phone.brand_samsung|default:"-" }}
                         </td>
-                        <td class="px-6 py-4 text-gray-500 dark:text-gray-400">{{ phone.brand_apple|default:"-" }}</td>
-                        <td class="px-6 py-4 text-gray-500 dark:text-gray-400">{{ phone.brand_china|default:"-" }}</td>
+                        <td class="px-6 py-4 text-gray-500 dark:text-gray-400">{{ phone.brand_apple|default:"-" }}</td> <td class="px-6 py-4 text-gray-500 dark:text-gray-400">{{ phone.brand_china|default:"-" }}</td>
                         <td class="px-6 py-4 text-gray-400 dark:text-gray-500 italic">{{ phone.notes|default:"" }}</td>
 
                         <td class="px-6 py-4 sticky right-0 z-10 bg-white dark:bg-[#1a1a1a]/90">
@@ -210,13 +191,19 @@
                                         </path>
                                     </svg>
                                 </button>
-                                <button class="hover:text-red-600 dark:hover:text-red-400 transition-colors">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path
-                                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
-                                        </path>
-                                    </svg>
-                                </button>
+                                <form method="post" action="{% url 'phone_delete' phone.pk %}"
+                                    onsubmit="return confirm('Шумо мутмаин ҳастед, ки ин таҷҳизотро нест кардан мехоҳед?');"
+                                    class="inline">
+                                    {% csrf_token %}
+                                    <button type="submit"
+                                        class="hover:text-red-600 dark:hover:text-red-400 transition-colors">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path
+                                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+                                            </path>
+                                        </svg>
+                                    </button>
+                                </form>
                             </div>
                         </td>
                     </tr>

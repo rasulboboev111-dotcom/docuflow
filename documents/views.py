@@ -5,6 +5,7 @@ from .models import Document, Signature
 from .forms import DocumentCreateForm
 from django.utils import timezone
 from django.contrib import messages
+from core.models import User
 
 @login_required
 def archive_list(request):
@@ -36,8 +37,9 @@ def archive_list(request):
 @login_required
 def create_document(request):
     from core.models import User
-    if request.user.role != User.Role.REGISTRATOR and not request.user.is_superuser:
-        messages.error(request, 'Танҳо "Равзанаи ягона" ҳуқуқи ворид кардани ҳуҷҷатҳоро дорад.')
+    # Permission check: ADMIN, Registrator or users with can_upload=True
+    if not (request.user.role in [User.Role.ADMIN, User.Role.REGISTRATOR] or request.user.can_upload or request.user.is_superuser):
+        messages.error(request, 'Шумо ҳуқуқи ворид кардани ҳуҷҷатҳоро надоред.')
         return redirect('document_list')
         
     if request.method == 'POST':
@@ -63,9 +65,8 @@ def document_list(request):
     else:
         documents = Document.objects.filter(doc_type=doc_type)
 
-    # [NEW] Visibility Rules: Strict Stage Access
-    if not request.user.is_superuser:
-        from core.models import User
+    # [NEW] Visibility Rules: Admin/Superuser or can_view_all sees everything
+    if not (request.user.is_superuser or request.user.role == User.Role.ADMIN or request.user.can_view_all):
         user = request.user
         
         if user.role == User.Role.REGISTRATOR:
@@ -203,8 +204,8 @@ def delete_document(request, pk):
     doc = get_object_or_404(Document, pk=pk)
     from core.models import User
     
-    # Permission check: Only Registrator or Superuser
-    if request.user.role != User.Role.REGISTRATOR and not request.user.is_superuser:
+    # Permission check: ADMIN, DIRECTOR, DEPUTY or users with can_delete=True
+    if not (request.user.role in [User.Role.ADMIN, User.Role.DIRECTOR, User.Role.DEPUTY] or request.user.can_delete or request.user.is_superuser):
         messages.error(request, 'Шумо ҳуқуқи нест кардани ҳуҷҷатҳоро надоред.')
         return redirect('document_list')
 

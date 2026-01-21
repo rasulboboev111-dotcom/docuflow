@@ -1,0 +1,114 @@
+{% extends 'base.html' %} {% block title %}Таҳрири корбар - DocuFlow{% endblock %} {% block content %}
+<div class="max-w-2xl mx-auto space-y-8">
+    <!-- Breadcrumbs -->
+    <nav class="flex text-sm text-gray-500 dark:text-gray-400 gap-2">
+        <a href="{% url 'user_list' %}" class="hover:text-blue-600">Корбарон</a>
+        <span>/</span>
+        <span class="text-gray-900 dark:text-white font-bold">Таҳрири корбар</span>
+    </nav>
+
+    <div
+        class="bg-white dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden transition-colors">
+        <div class="p-8 border-b border-gray-50 dark:border-gray-800">
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Таҳрири маълумотҳои корбар</h1>
+            <p class="text-gray-500 dark:text-gray-400 mt-1">Шумо метавонед логин, парол ва ҳуқуқҳои @{{ user_to_edit.username }}-ро иваз кунед.</p>
+        </div>
+
+        <form method="post" class="p-8 space-y-6">
+            {% csrf_token %}
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Login -->
+                <div class="space-y-2">
+                    <label class="text-xs font-bold text-gray-400 uppercase tracking-widest">Логин (Username)</label>
+                    <input type="text" name="username" value="{{ user_to_edit.username }}" required
+                        class="w-full bg-gray-50 dark:bg-gray-800 border-none rounded-xl px-4 py-3 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 transition-all font-medium">
+                </div>
+
+                <!-- Password -->
+                <div class="space-y-2">
+                    <label class="text-xs font-bold text-gray-400 uppercase tracking-widest">Пароли нав (холӣ гузоред,
+                        агар иваз намекунед)</label>
+                    <input type="password" name="password"
+                        class="w-full bg-gray-50 dark:bg-gray-800 border-none rounded-xl px-4 py-3 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 transition-all font-medium">
+                </div>
+
+                <!-- First Name -->
+                <div class="space-y-2">
+                    <label class="text-xs font-bold text-gray-400 uppercase tracking-widest">Ном</label>
+                    <input type="text" name="first_name" value="{{ user_to_edit.first_name }}"
+                        class="w-full bg-gray-50 dark:bg-gray-800 border-none rounded-xl px-4 py-3 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 transition-all font-medium">
+                </div>
+
+                <!-- Last Name -->
+                <div class="space-y-2">
+                    <label class="text-xs font-bold text-gray-400 uppercase tracking-widest">Насаб</label>
+                    <input type="text" name="last_name" value="{{ user_to_edit.last_name }}"
+                        class="w-full bg-gray-50 dark:bg-gray-800 border-none rounded-xl px-4 py-3 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 transition-all font-medium">
+                </div>
+            </div>
+
+            {% if user.role == 'ADMIN' or user.is_superuser %}
+            <div class="pt-6 border-t border-gray-50 dark:border-gray-800 space-y-6">
+                <!-- Role -->
+                <div class="space-y-2">
+                    <label class="text-xs font-bold text-gray-400 uppercase tracking-widest">Нақши корбар</label>
+                    <select name="role"
+                        class="w-full bg-gray-50 dark:bg-gray-800 border-none rounded-xl px-4 py-3 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 transition-all font-medium">
+                        {% for r_code, r_name in roles %}
+                        <option value="{{ r_code }}" {% if user_to_edit.role == r_code %}selected{% endif %}>{{ r_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Permissions -->
+                <div class="space-y-4">
+                    <label class="text-xs font-bold text-gray-400 uppercase tracking-widest">Ҳуқуқҳои иловагӣ</label>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <label
+                            class="flex items-center gap-3 p-4 bg-gray-50 dark:bg-gray-800 rounded-xl cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                            <input type="checkbox" name="can_upload" {% if user_to_edit.can_upload %}checked{% endif %}
+                                class="w-5 h-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                            <span class="text-sm font-bold text-gray-700 dark:text-gray-300">Боргузорӣ</span>
+                        </label>
+
+                        <label
+                            class="flex items-center gap-3 p-4 bg-gray-50 dark:bg-gray-800 rounded-xl cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                            <input type="checkbox" name="can_view_all" {% if user_to_edit.can_view_all %}checked{% endif %} class="w-5 h-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                            <span class="text-sm font-bold text-gray-700 dark:text-gray-300">Дидани ҳама</span>
+                        </label>
+
+                        <label
+                            class="flex items-center gap-3 p-4 bg-gray-50 dark:bg-gray-800 rounded-xl cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                            <input type="checkbox" name="can_delete" {% if user_to_edit.can_delete %}checked{% endif %}
+                                class="w-5 h-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                            <span class="text-sm font-bold text-gray-700 dark:text-gray-300">Нест кардан</span>
+                        </label>
+
+                        <label
+                            class="flex items-center gap-3 p-4 bg-gray-50 dark:bg-gray-800 rounded-xl cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                            <input type="checkbox" name="can_view_registry" {% if user_to_edit.can_view_registry %}checked{% endif %}
+                                class="w-5 h-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                            <span class="text-sm font-bold text-gray-700 dark:text-gray-300">Рӯйхати таҷҳизот</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="flex gap-4 pt-6">
+                <button type="submit"
+                    class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow-lg shadow-blue-500/20 transition-all active:scale-[0.98]">
+                    Захира кардани тағйирот
+                </button>
+                <a href="{% url 'user_list' %}"
+                    class="px-8 py-3 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 font-bold rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors text-center">
+                    Бекор кардан
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,6 +1,11 @@
 import json
-from django.shortcuts import render
+from django.shortcuts import render, get_object_or_404, redirect
+from django.utils import timezone
+from datetime import timedelta
+from django.db.models import Q
 from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from django.http import HttpResponseForbidden
 from core.models import User
 from documents.models import Document
 from registry.models import MobilePhone
@@ -17,17 +22,12 @@ def _get_global_stats():
 
 @login_required
 def dashboard(request):
-    from django.utils import timezone
-    from datetime import timedelta
-    from django.db.models import Q
-    from core.models import User
-    
     user = request.user
     today = timezone.now().date()
     three_days_ago = timezone.now() - timedelta(days=3)
     
     # 1. Action Needed (Pending for this specific user role)
-    if user.is_superuser:
+    if user.is_superuser or user.role == User.Role.ADMIN:
         ui_pending_query = ~Q(status__in=[Document.Status.APPROVED, Document.Status.ARCHIVED, Document.Status.REJECTED])
     else:
         if user.role == User.Role.REGISTRATOR:
@@ -136,9 +136,8 @@ def monitoring_list(request):
     # Documents that are pending at some stage
     pending_docs = Document.objects.exclude(status__in=[Document.Status.APPROVED, Document.Status.ARCHIVED, Document.Status.REJECTED])
 
-    # [NEW] Visibility Rules: Strict Stage Access
-    if not request.user.is_superuser:
-        from core.models import User
+    # [NEW] Visibility Rules: Admin/Superuser or can_view_all sees everything
+    if not (request.user.is_superuser or request.user.role == User.Role.ADMIN or request.user.can_view_all):
         user = request.user
         
         if user.role == User.Role.REGISTRATOR:
@@ -158,8 +157,8 @@ def monitoring_list(request):
     search_query = request.GET.get('q', '')
     if search_query:
         pending_docs = pending_docs.filter(
-            models.Q(title__icontains=search_query) | 
-            models.Q(sender__icontains=search_query)
+            Q(title__icontains=search_query) | 
+            Q(sender__icontains=search_query)
         )
             
     return render(request, 'core/monitoring.html', {
@@ -265,6 +264,7 @@ def reports_list(request):
 def roles_list(request):
     roles_data = [
         {
+            'name': 'Директор',
             'permissions': 'Имзои электронӣ, Тасдиқи ниҳоии протокол, Архивкунонии система',
             'icon': 'indigo'
         },
@@ -285,3 +285,129 @@ def roles_list(request):
         },
     ]
     return render(request, 'core/roles_list.html', {'roles': roles_data, 'stats': _get_global_stats()})
+
+@login_required
+def user_list(request):
+    if not (request.user.role == User.Role.ADMIN or request.user.is_superuser):
+        return HttpResponseForbidden("Шумо ҳуқуқи дастрасӣ ба ин саҳифаро надоред.")
+    
+    users = User.objects.all().order_by('role', 'username')
+    return render(request, 'core/user_list.html', {
+        'users': users,
+        'stats': _get_global_stats()
+    })
+
+@login_required
+def user_edit(request, pk):
+    if not (request.user.role == User.Role.ADMIN or request.user.is_superuser):
+        # Allow users to edit their own profile if needed, but the requirement says Admin manages users.
+        # "админ ҳамчунин метавонад логин ва пароли худро иваз кунад"
+        if request.user.pk != pk:
+            return HttpResponseForbidden("Шумо ҳуқуқи таҳрири ин корбарро надоред.")
+    
+    user_to_edit = get_object_or_404(User, pk=pk)
+    
+    if request.method == 'POST':
+        username = request.POST.get('username')
+        first_name = request.POST.get('first_name')
+        last_name = request.POST.get('last_name')
+        role = request.POST.get('role')
+        password = request.POST.get('password')
+        
+        can_upload = request.POST.get('can_upload') == 'on'
+        can_view_all = request.POST.get('can_view_all') == 'on'
+        can_delete = request.POST.get('can_delete') == 'on'
+        can_view_registry = request.POST.get('can_view_registry') == 'on'
+        
+        user_to_edit.username = username
+        user_to_edit.first_name = first_name
+        user_to_edit.last_name = last_name
+        
+        # Only admin/superuser can change roles and permissions
+        if request.user.role == User.Role.ADMIN or request.user.is_superuser:
+            if role:
+                user_to_edit.role = role
+            user_to_edit.can_upload = can_upload
+            user_to_edit.can_view_all = can_view_all
+            user_to_edit.can_delete = can_delete
+            user_to_edit.can_view_registry = can_view_registry
+        
+        if password:
+            user_to_edit.set_password(password)
+            
+        user_to_edit.save()
+        messages.success(request, f'Маълумотҳои корбари "{user_to_edit.username}" бомуваффақият нав карда шуданд.')
+        
+        if request.user.role == User.Role.ADMIN or request.user.is_superuser:
+            return redirect('user_list')
+        else:
+            return redirect('dashboard')
+
+    return render(request, 'core/user_edit.html', {
+        'user_to_edit': user_to_edit,
+        'roles': User.Role.choices,
+        'stats': _get_global_stats()
+    })
+
+@login_required
+def user_create(request):
+    if not (request.user.role == User.Role.ADMIN or request.user.is_superuser):
+        return HttpResponseForbidden("Шумо ҳуқуқи илова кардани корбарро надоред.")
+    
+    if request.method == 'POST':
+        username = request.POST.get('username')
+        password = request.POST.get('password')
+        first_name = request.POST.get('first_name', '')
+        last_name = request.POST.get('last_name', '')
+        role = request.POST.get('role', User.Role.ENGINEER)
+        
+        can_upload = request.POST.get('can_upload') == 'on'
+        can_view_all = request.POST.get('can_view_all') == 'on'
+        can_delete = request.POST.get('can_delete') == 'on'
+        can_view_registry = request.POST.get('can_view_registry') == 'on'
+        
+        if not username or not password:
+            messages.error(request, 'Логин ва парол ҳатмӣ аст.')
+            return redirect('user_create')
+        
+        if User.objects.filter(username=username).exists():
+            messages.error(request, f'Корбар бо логини "{username}" аллакай мавҷуд аст.')
+            return redirect('user_create')
+        
+        new_user = User.objects.create_user(
+            username=username,
+            password=password,
+            first_name=first_name,
+            last_name=last_name,
+            role=role,
+            can_upload=can_upload,
+            can_view_all=can_view_all,
+            can_delete=can_delete,
+            can_view_registry=can_view_registry
+        )
+        messages.success(request, f'Корбари нав "{new_user.username}" бомуваффақият илова шуд.')
+        return redirect('user_list')
+    
+    return render(request, 'core/user_create.html', {
+        'roles': User.Role.choices,
+        'stats': _get_global_stats()
+    })
+
+@login_required
+def user_delete(request, pk):
+    if not (request.user.role == User.Role.ADMIN or request.user.is_superuser):
+        return HttpResponseForbidden("Шумо ҳуқуқи нест кардани корбарро надоред.")
+    
+    user_to_delete = get_object_or_404(User, pk=pk)
+    
+    if user_to_delete.pk == request.user.pk:
+        messages.error(request, "Шумо наметавонед худро нест кунед.")
+        return redirect('user_list')
+    
+    if request.method == 'POST':
+        username = user_to_delete.username
+        user_to_delete.delete()
+        messages.success(request, f'Корбар "{username}" бомуваффақият нест карда шуд.')
+        return redirect('user_list')
+        
+    return redirect('user_list')

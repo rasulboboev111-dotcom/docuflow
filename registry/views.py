@@ -7,12 +7,14 @@ from django.contrib.auth.decorators import login_required
 from .models import MobilePhone
 from .forms import MobilePhoneForm
 from django.db.models import Count
-from django.http import HttpResponse
+from django.http import HttpResponse, HttpResponseForbidden
 import openpyxl
 from openpyxl.styles import Font, Alignment, PatternFill, Border, Side
 
 @login_required
 def phone_list(request):
+    if not (request.user.can_view_registry or request.user.role == 'ADMIN' or request.user.is_superuser):
+        return HttpResponseForbidden("Шумо ҳуқуқи дидани рӯйхати таҷҳизотро надоред.")
     from django.utils import timezone
     from datetime import timedelta
     from django.db import models
@@ -66,6 +68,8 @@ def phone_list(request):
 
 @login_required
 def export_phones(request):
+    if not (request.user.can_view_registry or request.user.role == 'ADMIN' or request.user.is_superuser):
+        return HttpResponseForbidden("Шумо ҳуқуқи содироти маълумотро надоред.")
     response = HttpResponse(
         content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     )
@@ -132,6 +136,8 @@ def export_phones(request):
 
 @login_required
 def phone_create(request):
+    if not (request.user.can_view_registry or request.user.role == 'ADMIN' or request.user.is_superuser):
+        return HttpResponseForbidden("Шумо ҳуқуқи илова кардани таҷҳизотро надоред.")
     if request.method == 'POST':
         form = MobilePhoneForm(request.POST)
         if form.is_valid():
@@ -145,6 +151,8 @@ def phone_create(request):
 
 @login_required
 def import_phones(request):
+    if not (request.user.can_view_registry or request.user.role == 'ADMIN' or request.user.is_superuser):
+        return HttpResponseForbidden("Шумо ҳуқуқи боркунии таҷҳизотро надоред.")
     if request.method == 'POST' and request.FILES.get('excel_file'):
         excel_file = request.FILES['excel_file']
         
@@ -155,67 +163,126 @@ def import_phones(request):
             imported_count = 0
             
             with transaction.atomic():
+                # Read headers from the first row
+                headers = [cell.value for cell in ws[1]]
+                
+                def normalize_header(text):
+                    if not text:
+                        return ""
+                    text = str(text).lower().strip()
+                    # Normalization map for common Tajik distinctions that might be inconsistent
+                    replacements = {
+                        'ӯ': 'у', 'ū': 'u',
+                        'ҳ': 'х', 'h': 'x',
+                        'қ': 'к', 'q': 'k',
+                        'ҷ': 'ч', 'j': 'ch',
+                        'ё': 'е',
+                    }
+                    for old, new in replacements.items():
+                        text = text.replace(old, new)
+                    return text
+
+                # Map expected headers to column indices
+                header_index_map = {}
+                for idx, h in enumerate(headers):
+                    if h:
+                        header_index_map[normalize_header(h)] = idx
+                
+                # Define aliases for each field (Tajik, Russian, English keywords)
+                # This ensures we find the column even if named slightly differently
+                field_aliases = {
+                    'protocol': ['№ рақами протокол', 'рақами протокол', 'протокол', 'protocol', 'protocol number', 'no'],
+                    'date': ['санаи хулоса', 'сана', 'date', 'conclusion date'],
+                    'company': ['номи ташкилот', 'ташкилот', 'company', 'company name', 'organizaion', 'customer'],
+                    'product': ['номгӯи маҳсулот', 'маҳсулот', 'product', 'product name', 'name', 'device'],
+                    'quantity': ['миқдор', 'quantity', 'count', 'qty', 'amount'],
+                    'docs': ['ҳуҷҷатҳои асосӣ', 'ҳуҷҷатҳо', 'documents', 'basis documents', 'basis'],
+                    'manufacturer': ['истеҳсолкунанда', 'manufacturer', 'factory'],
+                    'fee': ['маблағ', 'lab fee', 'fee', 'price', 'cost'],
+                    'lo': ['ло', 'lo', 'lo status'],
+                    'model': ['модел', 'model', 'device model'],
+                    'gost': ['параметрҳои гост', 'гост', 'gost', 'gost parameters'],
+                    'samsung': ['бренд: самсунг', 'самсунг', 'samsung', 'brand: samsung'],
+                    'apple': ['бренд: apple', 'apple', 'brand: apple'],
+                    'china': ['бренд: хитой', 'хитой', 'china', 'brand: china'],
+                    'notes': ['эзоҳ', 'notes', 'comment', 'remark']
+                }
+
+                # Helper to find value using any alias
+                def get_val_robust(row, field_key):
+                    aliases = field_aliases.get(field_key, [])
+                    for alias in aliases:
+                        idx = header_index_map.get(alias)
+                        if idx is not None and idx < len(row):
+                            return row[idx]
+                    return None
+
                 # Skip header row (start from row 2)
                 for row in ws.iter_rows(min_row=2, values_only=True):
-                    # Check if row is empty (based on first few columns)
-                    if not row[0] and not row[1] and not row[2]:
+                    # Check if row is empty (based on first few key columns)
+                    val_protocol = get_val_robust(row, 'protocol')
+                    val_org = get_val_robust(row, 'company')
+                    val_product = get_val_robust(row, 'product')
+                    
+                    if not val_protocol and not val_org and not val_product:
                         continue
                         
-                    # Extract data based on export expectation (15 columns)
-                    # "№ Рақами протокол", "Санаи хулоса", "Номи ташкилот", "Номгӯи маҳсулот", ...
-                    
-                    protocol_number = str(row[0]) if row[0] is not None else None
+                    # Extract data using helper
+                    protocol_number = str(val_protocol) if val_protocol is not None else None
                     
                     # Handle Date parsing
-                    raw_date = row[1]
+                    raw_date = get_val_robust(row, 'date')
                     conclusion_date = None
                     if isinstance(raw_date, datetime.datetime):
                         conclusion_date = raw_date.date()
                     elif isinstance(raw_date, datetime.date):
                         conclusion_date = raw_date
+                    elif isinstance(raw_date, str):
+                        # Try simple parsing? omitted for safety to prevent crash, simple string might fail validation if strictly DateField
+                        pass
                     
-                    company_name = str(row[2]) if row[2] is not None else None
-                    product_names = str(row[3]) if row[3] is not None else None
+                    company_name = str(get_val_robust(row, 'company')) if get_val_robust(row, 'company') is not None else None
+                    product_names = str(get_val_robust(row, 'product')) if get_val_robust(row, 'product') is not None else None
                     
                     # Quantity
                     try:
-                        quantity = int(row[4]) if row[4] is not None else 1
+                        q_val = get_val_robust(row, 'quantity')
+                        quantity = int(q_val) if q_val is not None else 1
                     except (ValueError, TypeError):
                         quantity = 1
                         
-                    basis_documents = str(row[5]) if row[5] is not None else None
-                    manufacturer = str(row[6]) if row[6] is not None else None
+                    basis_documents = str(get_val_robust(row, 'docs')) if get_val_robust(row, 'docs') is not None else None
+                    manufacturer = str(get_val_robust(row, 'manufacturer')) if get_val_robust(row, 'manufacturer') is not None else None
                     
                     # Lab Fee
                     try:
-                        lab_fee = float(row[7]) if row[7] is not None else 0.0
+                        fee_val = get_val_robust(row, 'fee')
+                        lab_fee = float(fee_val) if fee_val is not None else 0.0
                     except (ValueError, TypeError):
                         lab_fee = 0.0
                         
-                    lo_status = str(row[8]) if row[8] is not None else None
-                    device_model = str(row[9]) if row[9] is not None else None
-                    gost_parameters = str(row[10]) if row[10] is not None else None
-                    brand_samsung = str(row[11]) if row[11] is not None else None
-                    brand_apple = str(row[12]) if row[12] is not None else None
-                    brand_china = str(row[13]) if row[13] is not None else None
-                    notes = str(row[14]) if row[14] is not None else None
+                    lo_status = str(get_val_robust(row, 'lo')) if get_val_robust(row, 'lo') is not None else None
+                    device_model = str(get_val_robust(row, 'model')) if get_val_robust(row, 'model') is not None else None
+                    gost_parameters = str(get_val_robust(row, 'gost')) if get_val_robust(row, 'gost') is not None else None
+                    brand_samsung = str(get_val_robust(row, 'samsung')) if get_val_robust(row, 'samsung') is not None else None
+                    brand_apple = str(get_val_robust(row, 'apple')) if get_val_robust(row, 'apple') is not None else None
+                    brand_china = str(get_val_robust(row, 'china')) if get_val_robust(row, 'china') is not None else None
+                    notes = str(get_val_robust(row, 'notes')) if get_val_robust(row, 'notes') is not None else None
                     
                     # Generate/Infer required fields for MobilePhone
-                    # Device name is mandatory, we can map 'product_names' or 'device_model' to it, or combine
+                    # Device name is mandatory
                     device_name = device_model if device_model else (product_names if product_names else "Unknown Device")
                     
-                    # Serial number must be unique. If not in excel, generate one or try to use protocol
-                    # Assuming checking uniqueness or letting it fail?
-                    # Let's generate a temporary one if missing to avoid crude crashes
+                    # Serial number
                     import uuid
                     serial_number = f"IMP-{uuid.uuid4().hex[:8].upper()}"
                     
                     # Create Object
                     MobilePhone.objects.create(
                         device_name=device_name[:255],
-                        serial_number=serial_number, # TODO: User might want to map this from excel? Export didn't have it distinct from "product details"
-                        user=request.user, # Assign to current admin/user
-                        phone_number='', # Not in export/import template
+                        serial_number=serial_number,
+                        user=request.user, 
+                        phone_number='', 
                         status='ACTIVE',
                         
                         protocol_number=protocol_number,
@@ -243,3 +310,16 @@ def import_phones(request):
             messages.error(request, f'Хатогӣ ҳангоми боркунӣ: {str(e)}')
             
     return render(request, 'registry/import_form.html')
+
+
+@login_required
+def phone_delete(request, pk):
+    if not (request.user.can_view_registry or request.user.role == 'ADMIN' or request.user.is_superuser):
+        return HttpResponseForbidden("Шумо ҳуқуқи нест кардани таҷҳизотро надоред.")
+    phone = get_object_or_404(MobilePhone, pk=pk)
+    if request.method == 'POST':
+        phone.delete()
+        messages.success(request, 'Таҷҳизот муваффақона нест карда шуд.')
+        return redirect('phone_list')
+    # If not POST, just redirect back (safety)
+    return redirect('phone_list')
