@@ -11,6 +11,11 @@ from core.models import User
 def archive_list(request):
     documents = Document.objects.filter(status=Document.Status.ARCHIVED) | Document.objects.filter(status=Document.Status.APPROVED)
     
+    # Type Filter
+    doc_type = request.GET.get('type')
+    if doc_type:
+        documents = documents.filter(doc_type=doc_type)
+
     # Search
     search_query = request.GET.get('q', '')
     if search_query:
@@ -38,7 +43,7 @@ def archive_list(request):
 def create_document(request):
     from core.models import User
     # Permission check: ADMIN, Registrator or users with can_upload=True
-    if not (request.user.role in [User.Role.ADMIN, User.Role.REGISTRATOR] or request.user.can_upload or request.user.is_superuser):
+    if not (request.user.role in [User.Role.ADMIN, User.Role.REGISTRATOR, User.Role.ENGINEER, User.Role.MANAGER] or request.user.can_upload or request.user.is_superuser):
         messages.error(request, 'Шумо ҳуқуқи ворид кардани ҳуҷҷатҳоро надоред.')
         return redirect('document_list')
         
