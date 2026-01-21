@@ -9,9 +9,18 @@ from django.contrib import messages
 @login_required
 def archive_list(request):
     documents = Document.objects.filter(status=Document.Status.ARCHIVED) | Document.objects.filter(status=Document.Status.APPROVED)
+    
+    stats = {
+        'total_incoming': Document.objects.filter(doc_type=Document.DocType.INCOMING).count(),
+        'pending': Document.objects.exclude(status__in=[Document.Status.APPROVED, Document.Status.ARCHIVED, Document.Status.REJECTED]).count(),
+        'approved': Document.objects.filter(status__in=[Document.Status.APPROVED, Document.Status.ARCHIVED]).count(),
+        'rejected': Document.objects.filter(status=Document.Status.REJECTED).count(),
+    }
+    
     return render(request, 'documents/archive_list.html', {
         'documents': documents,
-        'total_count': documents.count()
+        'total_count': documents.count(),
+        'stats': stats
     })
 
 @login_required
@@ -44,6 +53,35 @@ def document_list(request):
     else:
         documents = Document.objects.filter(doc_type=doc_type)
 
+    # [NEW] Visibility Rules: Strict Stage Access
+    if not request.user.is_superuser:
+        from core.models import User
+        user = request.user
+        
+        if user.role == User.Role.REGISTRATOR:
+            # Registrator sees their workspace + Finalized/Rejected docs
+            documents = documents.filter(status__in=[
+                Document.Status.SINGLE_WINDOW, 
+                Document.Status.APPROVED, 
+                Document.Status.ARCHIVED, 
+                Document.Status.REJECTED
+            ])
+        elif user.role == User.Role.ENGINEER:
+            documents = documents.filter(status=Document.Status.PENDING_ENGINEER)
+        elif user.role == User.Role.MANAGER:
+            documents = documents.filter(status=Document.Status.PENDING_MANAGER)
+        elif user.role == User.Role.DEPUTY:
+            documents = documents.filter(status=Document.Status.PENDING_DEPUTY)
+        elif user.role == User.Role.DIRECTOR:
+            # Director sees pending + history of approved
+            documents = documents.filter(status__in=[
+                Document.Status.PENDING_DIRECTOR, 
+                Document.Status.APPROVED, 
+                Document.Status.ARCHIVED
+            ])
+        else:
+            documents = documents.none()
+
     # 2. Search filter
     if search_query:
         documents = documents.filter(
@@ -69,7 +107,7 @@ def document_list(request):
     stats = {
         'total_incoming': Document.objects.filter(doc_type=Document.DocType.INCOMING).count(),
         'pending': Document.objects.exclude(status__in=[Document.Status.APPROVED, Document.Status.ARCHIVED, Document.Status.REJECTED]).count(),
-        'approved': Document.objects.filter(status=Document.Status.APPROVED).count(),
+        'approved': Document.objects.filter(status__in=[Document.Status.APPROVED, Document.Status.ARCHIVED]).count(),
         'rejected': Document.objects.filter(status=Document.Status.REJECTED).count(),
     }
     

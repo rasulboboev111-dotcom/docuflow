@@ -1,0 +1,46 @@
+<script>
+    // Handle Dashboard Drop Zone specifically
+    const dashboardDropZone = document.querySelector('div[onclick*="upload-modal"]');
+
+    if (dashboardDropZone) {
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dashboardDropZone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+            }, false);
+        });
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dashboardDropZone.addEventListener(eventName, () => {
+                dashboardDropZone.classList.add('border-blue-500', 'bg-blue-100/50', 'dark:bg-blue-900/30');
+            }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dashboardDropZone.addEventListener(eventName, () => {
+                dashboardDropZone.classList.remove('border-blue-500', 'bg-blue-100/50', 'dark:bg-blue-900/30');
+            }, false);
+        });
+
+        dashboardDropZone.addEventListener('drop', (e) => {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+
+            // Open modal
+            const modal = document.getElementById('upload-modal');
+            if (modal) {
+                modal.showModal();
+                // Pass files to the modal's input handler
+                // We need to wait for modal to open/render or just call the handler directly if it's available in scope
+                // The partial has the logic. We need to access the modal's file input.
+                const fileInput = document.getElementById('file-input');
+                if (fileInput && files.length > 0) {
+                    fileInput.files = files;
+                    if (typeof handleFiles === 'function') {
+                        handleFiles(files);
+                    }
+                }
+            }
+        }, false);
+    }
+</script>

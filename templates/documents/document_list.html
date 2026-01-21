@@ -6,409 +6,389 @@
 <div class="space-y-6">
     <!-- Breadcrumbs & Search -->
     <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2 text-sm text-gray-400 font-medium">
+        <div class="flex items-center gap-2 text-sm text-gray-400 dark:text-gray-500 font-medium transition-colors">
             <span>Ҳуҷҷатҳо</span>
             <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path d="M9 5l7 7-7 7"></path>
             </svg>
-            <span class="text-gray-900">Гардиш</span>
+            <span class="text-gray-900 dark:text-white transition-colors">Гардиш</span>
         </div>
         <form method="get" class="relative w-64">
             <input type="hidden" name="type" value="{{ current_type }}">
             <input type="hidden" name="date" value="{{ current_date }}">
             <input type="text" name="q" value="{{ search_query }}" placeholder="Ҷустуҷӯи ҳуҷҷат..."
-                class="w-full bg-gray-100 border-none rounded-xl py-2 pl-10 text-xs focus:ring-2 focus:ring-blue-500 transition-all outline-none">
-            <svg class="w-4 h-4 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor"
-                viewBox="0 0 24 24">
+                class="w-full bg-gray-100 dark:bg-gray-800 border-none rounded-xl py-2 pl-10 text-xs focus:ring-2 focus:ring-blue-500 dark:text-gray-200 transition-all outline-none placeholder-gray-400 dark:placeholder-gray-500">
+            <svg class="w-4 h-4 text-gray-400 dark:text-gray-500 absolute left-3 top-2.5" fill="none"
+                stroke="currentColor" viewBox="0 0 24 24">
                 <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
             </svg>
         </form>
     </div>
 
-    <!-- Header Section -->
-    <div class="flex items-center justify-between">
-        <div>
-            <h1 class="text-3xl font-bold text-gray-900">Гардиши ҳуҷҷатҳо</h1>
-            <p class="text-gray-500 mt-1 text-sm">Идоракунии ҷараёни ҳуҷҷатҳои воридотӣ, содиротӣ ва дохилӣ.</p>
-        </div>
-        {% if user.role == 'REGISTRATOR' or user.is_superuser %}
-        <button onclick="document.getElementById('upload-modal').showModal()"
-            class="bg-teal-700 hover:bg-teal-800 text-white px-5 py-3 rounded-xl flex items-center gap-2 font-bold shadow-lg shadow-teal-50 transition-all active:scale-95">
-            <div class="bg-white/20 p-1 rounded-md">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path d="M12 4v16m8-8H4"></path>
-                </svg>
-            </div>
-            <span>Бақайдгирии ҳуҷҷат</span>
-        </button>
-        {% endif %}
-    </div>
+</div>
 
-    <!-- Content Card -->
-    <div class="bg-white rounded-[32px] border border-gray-100 shadow-sm overflow-hidden">
-        <!-- Tabs & Filters -->
-        <div class="px-8 py-4 border-b border-gray-50 flex items-center justify-between">
-            <div class="flex gap-8">
-                <a href="?type=INCOMING&date={{ current_date }}&q={{ search_query }}"
-                    class="flex items-center gap-2 py-4 border-b-2 {% if current_type == 'INCOMING' %}border-blue-600 text-blue-600{% else %}border-transparent text-gray-400{% endif %} font-bold text-sm transition-all">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path d="M16 17l-4 4m0 0l-4-4m4 4V3"></path>
-                    </svg>
-                    <span>Воридотӣ</span>
-                </a>
-                <a href="?type=OUTGOING&date={{ current_date }}&q={{ search_query }}"
-                    class="flex items-center gap-2 py-4 border-b-2 {% if current_type == 'OUTGOING' %}border-blue-600 text-blue-600{% else %}border-transparent text-gray-400{% endif %} font-bold text-sm transition-all">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path d="M8 7l4-4m0 0l4 4m-4-4v18"></path>
-                    </svg>
-                    <span>Содиротӣ</span>
-                </a>
-                <a href="?type=INTERNAL&date={{ current_date }}&q={{ search_query }}"
-                    class="flex items-center gap-2 py-4 border-b-2 {% if current_type == 'INTERNAL' %}border-blue-600 text-blue-600{% else %}border-transparent text-gray-400{% endif %} font-bold text-sm transition-all">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
-                    </svg>
-                    <span>Дохилӣ</span>
-                </a>
-                <a href="?type=PROTOCOL&date={{ current_date }}&q={{ search_query }}"
-                    class="flex items-center gap-2 py-4 border-b-2 {% if current_type == 'PROTOCOL' %}border-blue-600 text-blue-600{% else %}border-transparent text-gray-400{% endif %} font-bold text-sm transition-all">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
-                        </path>
-                    </svg>
-                    <span>Протоколҳо</span>
-                </a>
-                <a href="?type=REJECTED&date={{ current_date }}&q={{ search_query }}"
-                    class="flex items-center gap-2 py-4 border-b-2 {% if current_type == 'REJECTED' %}border-red-600 text-red-600{% else %}border-transparent text-gray-400{% endif %} font-bold text-sm transition-all">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
-                        </path>
-                    </svg>
-                    <span>Радшуда</span>
-                </a>
-            </div>
-            <div class="flex gap-2">
-                <div class="join bg-gray-50 rounded-xl overflow-hidden">
-                    <a href="?type={{ current_type }}&date=today&q={{ search_query }}"
-                        class="join-item px-4 py-2 text-[10px] font-bold uppercase tracking-widest transition-all {% if current_date == 'today' %}bg-blue-600 text-white{% else %}text-gray-500 hover:bg-gray-100{% endif %}">
-                        Имрӯз
-                    </a>
-                    <a href="?type={{ current_type }}&date=week&q={{ search_query }}"
-                        class="join-item px-4 py-2 text-[10px] font-bold uppercase tracking-widest transition-all {% if current_date == 'week' %}bg-blue-600 text-white{% else %}text-gray-500 hover:bg-gray-100{% endif %}">
-                        Ҳафта
-                    </a>
-                    <a href="?type={{ current_type }}&date=month&q={{ search_query }}"
-                        class="join-item px-4 py-2 text-[10px] font-bold uppercase tracking-widest transition-all {% if current_date == 'month' %}bg-blue-600 text-white{% else %}text-gray-500 hover:bg-gray-100{% endif %}">
-                        Моҳ
-                    </a>
-                    <a href="?type={{ current_type }}&date=all&q={{ search_query }}"
-                        class="join-item px-4 py-2 text-[10px] font-bold uppercase tracking-widest transition-all {% if current_date == 'all' or not current_date %}bg-blue-600 text-white{% else %}text-gray-500 hover:bg-gray-100{% endif %}">
-                        Ҳама
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <!-- Table -->
-        <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-                <thead>
-                    <tr class="bg-gray-50/50 text-[10px] uppercase tracking-widest text-gray-400 font-bold">
-                        <th class="px-8 py-4">Рақами бақайдгирӣ</th>
-                        <th class="px-8 py-4">Мавзӯъ</th>
-                        <th class="px-8 py-4">Ирсолкунанда</th>
-                        <th class="px-8 py-4">Санаи эҷод</th>
-                        <th class="px-8 py-4">Статус</th>
-                        <th class="px-8 py-4">Амалҳо</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-50 text-sm">
-                    {% for doc in documents %}
-                    <tr class="hover:bg-gray-50/20 transition-all cursor-pointer group"
-                        data-url="{% url 'document_detail' doc.pk %}" onclick="navigateTo(this.dataset.url);">
-                        <td class="px-8 py-6 font-bold text-blue-600 text-xs">№ {{ doc.id }}-B</td>
-                        <td class="px-8 py-6">
-                            <div>
-                                <p class="font-bold text-gray-900 text-sm">{{ doc.title }}</p>
-                                <p class="text-[10px] text-gray-400 mt-1 uppercase tracking-tighter">Приоритет:
-                                    <span
-                                        class="{% if doc.priority == 'HIGH' or doc.priority == 'URGENT' %}text-red-500{% elif doc.priority == 'NORMAL' %}text-blue-500{% else %}text-gray-500{% endif %} font-bold">
-                                        {{ doc.get_priority_display }}
-                                    </span>
-                                </p>
-                            </div>
-                        </td>
-                        <td class="px-8 py-6">
-                            <div class="flex items-center gap-2">
-                                <div
-                                    class="w-7 h-7 rounded-lg bg-gray-100 flex items-center justify-center text-[9px] font-bold text-gray-400 uppercase">
-                                    {{ doc.sender|slice:":2"|default:"ТТ" }}
-                                </div>
-                                <span class="font-medium text-gray-600 text-xs">{{ doc.sender|default:"ЧДММ 'ТехноТаҷ'"
-                                    }}</span>
-                            </div>
-                        </td>
-                        <td class="px-8 py-6 text-gray-500 text-xs font-medium">{{ doc.created_at|date:"d.m.Y" }}</td>
-                        <td class="px-8 py-6">
-                            {% if doc.status == 'APPROVED' %}
-                            <div class="bg-green-50 px-3 py-1.5 rounded-lg flex flex-col items-center">
-                                <span
-                                    class="text-[10px] font-bold text-green-600 uppercase tracking-tighter">Имзо</span>
-                                <span class="text-[10px] font-bold text-green-600 uppercase tracking-tighter">шуд</span>
-                            </div>
-                            {% elif doc.status == 'REJECTED' %}
-                            <span class="text-[10px] font-bold text-red-500 uppercase">Рад шуд</span>
-                            {% elif 'PENDING' in doc.status %}
-                            <div class="bg-orange-50 px-3 py-1.5 rounded-lg flex flex-col items-center">
-                                <span
-                                    class="text-[10px] font-bold text-orange-400 uppercase tracking-tighter">Дар</span>
-                                <span class="text-[10px] font-bold text-orange-400 uppercase tracking-tighter">назди {{
-                                    doc.get_status_display|slice:"8:" }}</span>
-                            </div>
-                            {% else %}
-                            <div class="bg-blue-50 px-3 py-1.5 rounded-lg flex flex-col items-center">
-                                <span class="text-[10px] font-bold text-blue-400 uppercase tracking-tighter">Дар</span>
-                                <span
-                                    class="text-[10px] font-bold text-blue-400 uppercase tracking-tighter">баррасӣ</span>
-                            </div>
-                            {% endif %}
-                        </td>
-                        <td class="px-8 py-6">
-                            <div
-                                class="flex items-center gap-2 text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity">
-                                <a href="{% url 'document_detail' doc.pk %}" title="Дидан"
-                                    class="p-1.5 hover:bg-gray-100 rounded-lg transition-colors">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                        <path
-                                            d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                    </svg>
-                                </a>
-                                <a href="{{ doc.file.url }}" download title="Зеркашӣ"
-                                    class="p-1.5 hover:bg-gray-100 rounded-lg transition-colors"
-                                    onclick="event.stopPropagation();">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-                                    </svg>
-                                </a>
-                                {% if user.role == 'REGISTRATOR' or user.is_superuser %}
-                                <button type="button" title="Нест кардан"
-                                    class="p-1.5 hover:bg-red-50 text-gray-400 hover:text-red-600 rounded-lg transition-colors"
-                                    data-url="{% url 'delete_document' doc.pk %}" data-title="{{ doc.title|escapejs }}"
-                                    onclick="confirmDelete(event, this.dataset.url, this.dataset.title);">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
-                                        </path>
-                                    </svg>
-                                </button>
-                                {% endif %}
-                            </div>
-                        </td>
-                    </tr>
-                    {% empty %}
-                    <tr>
-                        <td colspan="6" class="px-8 py-20 text-center text-gray-400 text-sm italic">Ягон ҳуҷҷат ёфт
-                            нашуд.</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-
-        <!-- Pagination -->
-        <div class="px-8 py-6 border-t border-gray-50 flex items-center justify-between">
-            <span class="text-xs text-gray-400 font-medium">Нишон додани 1 то {{ documents|length }} аз {{ total_count
-                }} ҳуҷҷат</span>
-            <div class="flex items-center gap-1">
-                <button
-                    class="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-100 text-gray-400 hover:bg-gray-50"><svg
-                        class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path d="M15 19l-7-7 7-7"></path>
-                    </svg></button>
-                <button
-                    class="w-8 h-8 flex items-center justify-center rounded-lg bg-blue-600 text-white font-bold text-xs">1</button>
-                <button
-                    class="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-100 text-gray-500 font-bold text-xs hover:bg-gray-50 transition-all">2</button>
-                <button
-                    class="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-100 text-gray-500 font-bold text-xs hover:bg-gray-50 transition-all">3</button>
-                <span class="px-2 text-gray-300">...</span>
-                <button
-                    class="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-100 text-gray-500 font-bold text-xs hover:bg-gray-50 transition-all">30</button>
-                <button
-                    class="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-100 text-gray-400 hover:bg-gray-50"><svg
-                        class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path d="M9 5l7 7-7 7"></path>
-                    </svg></button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Stats Cards Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <div class="bg-white p-6 rounded-[32px] border border-gray-100 shadow-sm flex items-center gap-6">
-            <div class="w-14 h-14 rounded-2xl bg-blue-50 flex items-center justify-center shrink-0">
-                <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path
+<!-- Stats Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+    <!-- Total Incoming -->
+    <div
+        class="bg-white dark:bg-[#1a1a1a] p-6 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm flex flex-col justify-between transition-colors">
+        <div class="flex items-center justify-between">
+            <div class="bg-indigo-50 dark:bg-indigo-900/20 p-2.5 rounded-xl">
+                <svg class="w-6 h-6 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor"
+                    viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10">
                     </path>
                 </svg>
             </div>
-            <div>
-                <p class="text-[9px] font-extrabold text-gray-400 uppercase tracking-widest">Ҳамагӣ воридотӣ</p>
-                <p class="text-2xl font-black text-gray-900 mt-1">{{ stats.total_incoming|default:"1,240" }}</p>
-            </div>
+            <span
+                class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/20 px-2 py-0.5 rounded uppercase tracking-tighter">Умумӣ</span>
         </div>
-        <div class="bg-white p-6 rounded-[32px] border border-gray-100 shadow-sm flex items-center gap-6">
-            <div class="w-14 h-14 rounded-2xl bg-orange-50 flex items-center justify-center shrink-0">
-                <svg class="w-6 h-6 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path
-                        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4">
+        <div class="mt-4">
+            <div class="text-3xl font-extrabold text-gray-900 dark:text-white">{{ stats.total_incoming|default:"0" }}
+            </div>
+            <div class="text-sm font-bold text-gray-400 dark:text-gray-500 mt-1 uppercase tracking-widest">Ҳамагӣ
+                воридотӣ</div>
+        </div>
+    </div>
+
+    <!-- In Review -->
+    <div
+        class="bg-white dark:bg-[#1a1a1a] p-6 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm flex flex-col justify-between transition-colors">
+        <div class="flex items-center justify-between">
+            <div class="bg-blue-50 dark:bg-blue-900/20 p-2.5 rounded-xl">
+                <svg class="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor"
+                    viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
                     </path>
                 </svg>
             </div>
-            <div>
-                <p class="text-[9px] font-extrabold text-gray-400 uppercase tracking-widest">Дар баррасӣ</p>
-                <p class="text-2xl font-black text-gray-900 mt-1">{{ stats.pending|default:"18" }}</p>
+            <span
+                class="text-[10px] font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 px-2 py-0.5 rounded uppercase tracking-tighter">Нав</span>
+        </div>
+        <div class="mt-4">
+            <div class="text-3xl font-extrabold text-gray-900 dark:text-white">{{ stats.pending|default:"0" }}</div>
+            <div class="text-sm font-bold text-gray-400 dark:text-gray-500 mt-1 uppercase tracking-widest">Дар баррасӣ
             </div>
         </div>
-        <div class="bg-white p-6 rounded-[32px] border border-gray-100 shadow-sm flex items-center gap-6">
-            <div class="w-14 h-14 rounded-2xl bg-teal-50 flex items-center justify-center shrink-0">
-                <svg class="w-6 h-6 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+    </div>
+
+    <!-- Approved -->
+    <div
+        class="bg-white dark:bg-[#1a1a1a] p-6 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm flex flex-col justify-between transition-colors">
+        <div class="flex items-center justify-between">
+            <div class="bg-green-50 dark:bg-green-900/20 p-2.5 rounded-xl">
+                <svg class="w-6 h-6 text-green-600 dark:text-green-400" fill="none" stroke="currentColor"
+                    viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
                 </svg>
             </div>
-            <div>
-                <p class="text-[9px] font-extrabold text-gray-400 uppercase tracking-widest">Имзошуда</p>
-                <p class="text-2xl font-black text-gray-900 mt-1">{{ stats.approved|default:"856" }}</p>
+            <span
+                class="text-[10px] font-bold text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 px-2 py-0.5 rounded uppercase tracking-tighter">Иҷро
+                шуд</span>
+        </div>
+        <div class="mt-4">
+            <div class="text-3xl font-extrabold text-gray-900 dark:text-white">{{ stats.approved|default:"0" }}</div>
+            <div class="text-sm font-bold text-gray-400 dark:text-gray-500 mt-1 uppercase tracking-widest">Имзошуда
             </div>
         </div>
-        <div class="bg-white p-6 rounded-[32px] border border-gray-100 shadow-sm flex items-center gap-6">
-            <div class="w-14 h-14 rounded-2xl bg-red-50 flex items-center justify-center shrink-0">
-                <svg class="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+    </div>
+
+    <!-- Rejected -->
+    <div
+        class="bg-white dark:bg-[#1a1a1a] p-6 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm flex flex-col justify-between transition-colors">
+        <div class="flex items-center justify-between">
+            <div class="bg-red-50 dark:bg-red-900/20 p-2.5 rounded-xl">
+                <svg class="w-6 h-6 text-red-600 dark:text-red-400" fill="none" stroke="currentColor"
+                    viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
+                    </path>
                 </svg>
             </div>
-            <div>
-                <p class="text-[9px] font-extrabold text-gray-400 uppercase tracking-widest">Радшуда</p>
-                <p class="text-2xl font-black text-gray-900 mt-1">{{ stats.rejected|default:"42" }}</p>
-            </div>
+            <span
+                class="text-[10px] font-bold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 px-2 py-0.5 rounded uppercase tracking-tighter">Рад
+                шуд</span>
+        </div>
+        <div class="mt-4">
+            <div class="text-3xl font-extrabold text-gray-900 dark:text-white">{{ stats.rejected|default:"0" }}</div>
+            <div class="text-sm font-bold text-gray-400 dark:text-gray-500 mt-1 uppercase tracking-widest">Радшуда</div>
         </div>
     </div>
 </div>
 
-<!-- Upload Modal -->
-<dialog id="upload-modal" class="modal">
-    <div class="modal-box bg-white rounded-[32px] p-8 max-w-lg">
-        <div class="flex items-center justify-between mb-8">
-            <h3 class="font-black text-2xl text-gray-900">Бақайдгирии ҳуҷҷат</h3>
-            <button onclick="document.getElementById('upload-modal').close()"
-                class="p-2 hover:bg-gray-100 rounded-lg transition-colors"><svg class="w-6 h-6 text-gray-400"
-                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path d="M6 18L18 6M6 6l12 12"></path>
+<!-- Content Card -->
+<div
+    class="bg-white dark:bg-[#1a1a1a] rounded-[32px] border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden transition-colors">
+    <!-- Tabs & Filters -->
+    <div class="px-8 py-4 border-b border-gray-50 dark:border-gray-800 flex items-center justify-between">
+        <div class="flex gap-8">
+            <a href="?type=INCOMING&date={{ current_date }}&q={{ search_query }}"
+                class="flex items-center gap-2 py-4 border-b-2 {% if current_type == 'INCOMING' %}border-blue-600 text-blue-600 dark:text-blue-400 dark:border-blue-400{% else %}border-transparent text-gray-400 dark:text-gray-500{% endif %} font-bold text-sm transition-all hover:text-blue-500">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path d="M16 17l-4 4m0 0l-4-4m4 4V3"></path>
+                </svg>
+                <span>Воридотӣ</span>
+            </a>
+            <a href="?type=OUTGOING&date={{ current_date }}&q={{ search_query }}"
+                class="flex items-center gap-2 py-4 border-b-2 {% if current_type == 'OUTGOING' %}border-blue-600 text-blue-600 dark:text-blue-400 dark:border-blue-400{% else %}border-transparent text-gray-400 dark:text-gray-500{% endif %} font-bold text-sm transition-all hover:text-blue-500">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path d="M8 7l4-4m0 0l4 4m-4-4v18"></path>
+                </svg>
+                <span>Содиротӣ</span>
+            </a>
+            <a href="?type=INTERNAL&date={{ current_date }}&q={{ search_query }}"
+                class="flex items-center gap-2 py-4 border-b-2 {% if current_type == 'INTERNAL' %}border-blue-600 text-blue-600 dark:text-blue-400 dark:border-blue-400{% else %}border-transparent text-gray-400 dark:text-gray-500{% endif %} font-bold text-sm transition-all hover:text-blue-500">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
+                </svg>
+                <span>Дохилӣ</span>
+            </a>
+            <a href="?type=PROTOCOL&date={{ current_date }}&q={{ search_query }}"
+                class="flex items-center gap-2 py-4 border-b-2 {% if current_type == 'PROTOCOL' %}border-blue-600 text-blue-600 dark:text-blue-400 dark:border-blue-400{% else %}border-transparent text-gray-400 dark:text-gray-500{% endif %} font-bold text-sm transition-all hover:text-blue-500">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                    </path>
+                </svg>
+                <span>Протоколҳо</span>
+            </a>
+            <a href="?type=REJECTED&date={{ current_date }}&q={{ search_query }}"
+                class="flex items-center gap-2 py-4 border-b-2 {% if current_type == 'REJECTED' %}border-red-600 text-red-600 dark:text-red-400 dark:border-red-400{% else %}border-transparent text-gray-400 dark:text-gray-500{% endif %} font-bold text-sm transition-all hover:text-red-500">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
+                    </path>
+                </svg>
+                <span>Радшуда</span>
+            </a>
+        </div>
+        <div class="flex gap-2">
+            <div class="join bg-gray-50 dark:bg-gray-800 rounded-xl overflow-hidden transition-colors">
+                <a href="?type={{ current_type }}&date=today&q={{ search_query }}"
+                    class="join-item px-4 py-2 text-[10px] font-bold uppercase tracking-widest transition-all {% if current_date == 'today' %}bg-blue-600 text-white{% else %}text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700{% endif %}">
+                    Имрӯз
+                </a>
+                <a href="?type={{ current_type }}&date=week&q={{ search_query }}"
+                    class="join-item px-4 py-2 text-[10px] font-bold uppercase tracking-widest transition-all {% if current_date == 'week' %}bg-blue-600 text-white{% else %}text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700{% endif %}">
+                    Ҳафта
+                </a>
+                <a href="?type={{ current_type }}&date=month&q={{ search_query }}"
+                    class="join-item px-4 py-2 text-[10px] font-bold uppercase tracking-widest transition-all {% if current_date == 'month' %}bg-blue-600 text-white{% else %}text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700{% endif %}">
+                    Моҳ
+                </a>
+                <a href="?type={{ current_type }}&date=all&q={{ search_query }}"
+                    class="join-item px-4 py-2 text-[10px] font-bold uppercase tracking-widest transition-all {% if current_date == 'all' or not current_date %}bg-blue-600 text-white{% else %}text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700{% endif %}">
+                    Ҳама
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr
+                    class="bg-gray-50/50 dark:bg-gray-800/50 text-[10px] uppercase tracking-widest text-gray-400 dark:text-gray-500 font-bold transition-colors">
+                    <th class="px-8 py-4">Рақами бақайдгирӣ</th>
+                    <th class="px-8 py-4">Мавзӯъ</th>
+                    <th class="px-8 py-4">Ирсолкунанда</th>
+                    <th class="px-8 py-4">Санаи эҷод</th>
+                    <th class="px-8 py-4">Статус</th>
+                    <th class="px-8 py-4 text-right">Амалҳо</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-50 dark:divide-gray-800 text-sm">
+                {% for doc in documents %}
+                {% url 'document_detail' doc.pk as detail_url %}
+                <tr class="hover:bg-gray-50/20 dark:hover:bg-gray-800/20 transition-all cursor-pointer group"
+                    onclick="window.location.href='{{ detail_url }}';">
+                    <td class="px-8 py-6 font-bold text-blue-600 dark:text-blue-400 text-xs transition-colors">№ {{ doc.id }}-B</td>
+                    <td class="px-8 py-6">
+                        <div>
+                            <p class="font-bold text-gray-900 dark:text-gray-200 text-sm transition-colors">{{ doc.title }}</p>
+                            <p
+                                class="text-[10px] text-gray-400 dark:text-gray-500 mt-1 uppercase tracking-tighter transition-colors">
+                                Приоритет:
+                                <span
+                                    class="{% if doc.priority == 'HIGH' or doc.priority == 'URGENT' %}text-red-500 dark:text-red-400{% elif doc.priority == 'NORMAL' %}text-blue-500 dark:text-blue-400{% else %}text-gray-500 dark:text-gray-500{% endif %} font-bold">
+                                    {{ doc.get_priority_display }}
+                                </span>
+                            </p>
+                        </div>
+                    </td>
+                    <td class="px-8 py-6">
+                        <div class="flex items-center gap-2">
+                            <div
+                                class="w-7 h-7 rounded-lg bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-[9px] font-bold text-gray-400 dark:text-gray-500 uppercase transition-colors transition-colors">
+                                {{ doc.sender|slice:":2"|default:"ТТ" }}
+                            </div>
+                            <span class="font-medium text-gray-600 dark:text-gray-400 text-xs transition-colors">{{ doc.sender|default:"ЧДММ 'ТехноТаҷ'" }}</span>
+                        </div>
+                    </td>
+                    <td class="px-8 py-6 text-gray-500 dark:text-gray-400 text-xs font-medium transition-colors">{{ doc.created_at|date:"d.m.Y" }}</td>
+                    <td class="px-8 py-6">
+                        {% if doc.status == 'APPROVED' %}
+                        <div
+                            class="bg-green-50 dark:bg-green-900/20 px-3 py-1.5 rounded-lg flex flex-col items-center transition-colors">
+                            <span
+                                class="text-[10px] font-bold text-green-600 dark:text-green-400 uppercase tracking-tighter">Имзо</span>
+                            <span
+                                class="text-[10px] font-bold text-green-600 dark:text-green-400 uppercase tracking-tighter">шуд</span>
+                        </div>
+                        {% elif doc.status == 'REJECTED' %}
+                        <span
+                            class="text-[10px] font-bold text-red-500 dark:text-red-400 uppercase transition-colors">Рад
+                            шуд</span>
+                        {% elif 'PENDING' in doc.status %}
+                        <div
+                            class="bg-orange-50 dark:bg-orange-900/20 px-3 py-1.5 rounded-lg flex flex-col items-center transition-colors">
+                            <span class="text-[10px] font-bold text-orange-400 uppercase tracking-tighter">Дар</span>
+                            <span class="text-[10px] font-bold text-orange-400 uppercase tracking-tighter">
+                                назди {{ doc.get_status_display|slice:"8:" }}
+                            </span>
+                        </div>
+                        {% else %}
+                        <div
+                            class="bg-blue-50 dark:bg-blue-900/20 px-3 py-1.5 rounded-lg flex flex-col items-center transition-colors">
+                            <span
+                                class="text-[10px] font-bold text-blue-400 dark:text-blue-400 uppercase tracking-tighter">Дар</span>
+                            <span
+                                class="text-[10px] font-bold text-blue-400 dark:text-blue-400 uppercase tracking-tighter">баррасӣ</span>
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td class="px-8 py-6 text-right">
+                        <div
+                            class="flex items-center justify-end gap-2 text-gray-400 dark:text-gray-500 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <a href="{% url 'document_detail' doc.pk %}" title="Дидан"
+                                class="p-1.5 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path
+                                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
+                            </a>
+                            <a href="{{ doc.file.url }}" download title="Зеркашӣ"
+                                class="p-1.5 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
+                                onclick="event.stopPropagation();">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                                </svg>
+                            </a>
+                            {% if user.role == 'REGISTRATOR' or user.is_superuser %}
+                            <button type="button" title="Нест кардан"
+                                class="p-1.5 hover:bg-red-50 dark:hover:bg-red-900/20 text-gray-400 dark:text-gray-500 hover:text-red-600 dark:hover:text-red-400 rounded-lg transition-colors"
+                                data-url="{% url 'delete_document' doc.pk %}" data-title="{{ doc.title|escapejs }}"
+                                onclick="confirmDelete(event, this.dataset.url, this.dataset.title);">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+                                    </path>
+                                </svg>
+                            </button>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6"
+                        class="px-8 py-20 text-center text-gray-400 dark:text-gray-500 text-sm italic transition-colors">
+                        Ягон ҳуҷҷат ёфт
+                        нашуд.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div
+        class="px-8 py-6 border-t border-gray-50 dark:border-gray-800 flex items-center justify-between transition-colors">
+        <span class="text-xs text-gray-400 dark:text-gray-500 font-medium transition-colors">Нишон додани 1 то {{ documents|length }} аз {{ total_count }} ҳуҷҷат</span>
+        <div class="flex items-center gap-1">
+            <button
+                class="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-100 dark:border-gray-800 text-gray-400 dark:text-gray-500 hover:bg-gray-50 dark:hover:bg-gray-800 transition-all transition-colors"><svg
+                    class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path d="M15 19l-7-7 7-7"></path>
+                </svg></button>
+            <button
+                class="w-8 h-8 flex items-center justify-center rounded-lg bg-blue-600 text-white font-bold text-xs transition-colors">1</button>
+            <button
+                class="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-100 dark:border-gray-800 text-gray-500 dark:text-gray-400 font-bold text-xs hover:bg-gray-50 dark:hover:bg-gray-800 transition-all transition-colors">2</button>
+            <button
+                class="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-100 dark:border-gray-800 text-gray-500 dark:text-gray-400 font-bold text-xs hover:bg-gray-50 dark:hover:bg-gray-800 transition-all transition-colors">3</button>
+            <span class="px-2 text-gray-300 dark:text-gray-700 transition-colors">...</span>
+            <button
+                class="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-100 dark:border-gray-800 text-gray-500 dark:text-gray-400 font-bold text-xs hover:bg-gray-50 dark:hover:bg-gray-800 transition-all transition-colors">30</button>
+            <button
+                class="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-100 dark:border-gray-800 text-gray-400 dark:text-gray-500 hover:bg-gray-50 dark:hover:bg-gray-800 transition-all transition-colors"><svg
+                    class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path d="M9 5l7 7-7 7"></path>
                 </svg></button>
         </div>
-        <form method="post" action="{% url 'create_document' %}" enctype="multipart/form-data" class="space-y-6">
-            {% csrf_token %}
-            <div class="grid grid-cols-2 gap-4">
-                <div class="col-span-2">
-                    <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">Мавзӯи
-                        ҳуҷҷат</label>
-                    <input type="text" name="title" required
-                        class="block w-full px-4 py-3 bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all placeholder-gray-300"
-                        placeholder="Масалан: Дархост барои таҷҳизот">
-                </div>
-                <div>
-                    <label
-                        class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">Ирсолкунанда</label>
-                    <input type="text" name="sender"
-                        class="block w-full px-4 py-3 bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all placeholder-gray-300"
-                        placeholder="ЧДММ 'ТехноТаҷ'">
-                </div>
-                <div>
-                    <label
-                        class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">Приоритет</label>
-                    <select name="priority"
-                        class="block w-full px-4 py-3 bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all">
-                        <option value="LOW">Паст</option>
-                        <option value="NORMAL" selected>Миёна</option>
-                        <option value="HIGH">Баланд</option>
-                        <option value="URGENT">Муҳим</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">Намуди
-                        ҳуҷҷат</label>
-                    <select name="doc_type"
-                        class="block w-full px-4 py-3 bg-gray-50 border border-gray-100 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all">
-                        <option value="INCOMING">Воридотӣ</option>
-                        <option value="OUTGOING">Содиротӣ</option>
-                        <option value="INTERNAL">Дохилӣ</option>
-                        <option value="PROTOCOL">Протокол</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">Файл (PDF,
-                        DOCX)</label>
-                    <input type="file" name="file" required
-                        class="block w-full text-[10px] text-gray-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-[10px] file:font-bold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100 cursor-pointer">
-                </div>
-            </div>
-            <div class="flex gap-4 pt-6">
-                <button type="button" onclick="document.getElementById('upload-modal').close()"
-                    class="flex-1 bg-gray-100 text-gray-400 font-bold py-4 rounded-2xl hover:bg-gray-200 transition-all">Бекор
-                    кардан</button>
-                <button type="submit"
-                    class="flex-1 bg-teal-700 text-white font-bold py-4 rounded-2xl hover:bg-teal-800 shadow-xl shadow-teal-50 transition-all">Бақайдгирӣ</button>
-            </div>
-        </form>
     </div>
-    <form method="dialog" class="modal-backdrop bg-gray-900/20 backdrop-blur-sm">
-        <button>close</button>
-    </form>
-</dialog>
+</div>
 
-<!-- Delete Confirmation Modal -->
-<dialog id="delete-modal" class="modal">
-    <div class="modal-box bg-white rounded-[32px] p-8 max-w-sm text-center">
-        <div class="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-6">
-            <svg class="w-10 h-10 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+</div>
+
+<!-- Upload Modal -->
+{% include 'partials/upload_modal.html' %}
+
+<!-- Hidden Delete Form -->
+<form id="delete-form" method="POST" style="display: none;">
+    {% csrf_token %}
+</form>
+
+<!-- Delete Confirmation Dialog -->
+<dialog id="delete-dialog"
+    class="rounded-2xl p-0 bg-white dark:bg-[#1a1a1a] backdrop:bg-black/50 shadow-2xl max-w-sm w-full transition-colors">
+    <div class="p-6">
+        <div
+            class="w-12 h-12 mx-auto rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center mb-4 transition-colors">
+            <svg class="w-6 h-6 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z">
                 </path>
             </svg>
         </div>
-        <h3 class="font-black text-2xl text-gray-900 mb-2">Нест кардани ҳуҷҷат</h3>
-        <p class="text-gray-500 text-sm mb-8">Оё шумо мутмаин ҳастед, ки мехоҳед ҳуҷҷати <br><span id="delete_doc_name"
-                class="font-bold text-gray-900"></span>-ро нест кунед?</p>
-
-        <form id="delete-form" method="post" action="" class="flex gap-4">
-            {% csrf_token %}
-            <button type="button" onclick="document.getElementById('delete-modal').close()"
-                class="flex-1 bg-gray-100 text-gray-400 font-bold py-4 rounded-2xl hover:bg-gray-200 transition-all">Бекор</button>
-            <button type="submit" onclick="this.form.action = window.activeDeleteUrl;"
-                class="flex-1 bg-red-600 text-white font-bold py-4 rounded-2xl hover:bg-red-700 shadow-xl shadow-red-50 transition-all">Нест
+        <h3 class="text-lg font-bold text-gray-900 dark:text-white text-center transition-colors">Тасдиқи нест кардан
+        </h3>
+        <p class="text-sm text-gray-500 dark:text-gray-400 text-center mt-2 transition-colors">Шумо мутмаин ҳастед, ки
+            мехоҳед ҳуҷҷати <span id="delete-doc-title"
+                class="font-bold text-gray-900 dark:text-white transition-colors"></span>-ро нест кунед? Ин амал
+            барнагардонданишаванда аст.</p>
+        <div class="flex gap-3 mt-6">
+            <button onclick="document.getElementById('delete-dialog').close()"
+                class="flex-1 py-2.5 px-4 rounded-xl border border-gray-200 dark:border-gray-800 text-gray-600 dark:text-gray-300 font-semibold hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">Бекор
                 кардан</button>
-        </form>
+            <button id="confirm-delete-btn"
+                class="flex-1 py-2.5 px-4 rounded-xl bg-red-600 text-white font-semibold hover:bg-red-700 transition-colors">Нест
+                кардан</button>
+        </div>
     </div>
-    <form method="dialog" class="modal-backdrop bg-gray-900/20 backdrop-blur-sm">
-        <button>close</button>
-    </form>
 </dialog>
 
 <script>
-    function navigateTo(url) {
-        window.location.href = url;
-    }
-    function confirmDelete(event, url, title) {
+    function confirmDelete(event, deleteUrl, docTitle) {
         event.stopPropagation();
-        window.activeDeleteUrl = url;
-        const nameEl = document.getElementById('delete_doc_name');
-        if (nameEl) nameEl.innerText = title;
-        const modal = document.getElementById('delete-modal');
-        if (modal) modal.showModal();
+        event.preventDefault();
+
+        const dialog = document.getElementById('delete-dialog');
+        const titleSpan = document.getElementById('delete-doc-title');
+        const confirmBtn = document.getElementById('confirm-delete-btn');
+        const deleteForm = document.getElementById('delete-form');
+
+        titleSpan.textContent = docTitle;
+        deleteForm.action = deleteUrl;
+
+        confirmBtn.onclick = function () {
+            deleteForm.submit();
+        };
+
+        dialog.showModal();
     }
 </script>
 {% endblock %}

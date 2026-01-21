@@ -7,10 +7,10 @@
     <!-- Top Bar -->
     <div class="flex items-center justify-between">
         <div>
-            <h1 class="text-2xl font-bold text-gray-900">Шарҳи панели идоравӣ</h1>
-            <p class="text-gray-500 mt-1">Хуш омадед. Вазъияти ҳуҷҷатҳои шумо барои имрӯз.</p>
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Шарҳи панели идоравӣ</h1>
+            <p class="text-gray-500 dark:text-gray-400 mt-1">Хуш омадед. Вазъияти ҳуҷҷатҳои шумо барои имрӯз.</p>
         </div>
-        <button
+        <button onclick="document.getElementById('upload-modal').showModal();"
             class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg flex items-center gap-2 font-semibold shadow-sm transition-all active:scale-95">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
@@ -21,262 +21,469 @@
 
     <!-- Stats Grid -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between">
+        <!-- Total Incoming -->
+        <div
+            class="bg-white dark:bg-[#1a1a1a] p-6 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm flex flex-col justify-between transition-colors">
             <div class="flex items-center justify-between">
-                <div class="bg-blue-50 p-2.5 rounded-xl">
-                    <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="bg-indigo-50 dark:bg-indigo-900/20 p-2.5 rounded-xl">
+                    <svg class="w-6 h-6 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10">
+                        </path>
+                    </svg>
+                </div>
+                <span
+                    class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/20 px-2 py-0.5 rounded uppercase tracking-tighter">Умумӣ</span>
+            </div>
+            <div class="mt-4">
+                <div class="text-3xl font-extrabold text-gray-900 dark:text-white">
+                    {{ stats.total_incoming|default:"1,240" }}</div>
+                <div class="text-sm font-bold text-gray-400 dark:text-gray-500 mt-1 uppercase tracking-widest">Ҳамагӣ
+                    воридотӣ</div>
+            </div>
+        </div>
+
+        <!-- In Review -->
+        <div
+            class="bg-white dark:bg-[#1a1a1a] p-6 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm flex flex-col justify-between transition-colors">
+            <div class="flex items-center justify-between">
+                <div class="bg-blue-50 dark:bg-blue-900/20 p-2.5 rounded-xl">
+                    <svg class="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
                         </path>
                     </svg>
                 </div>
                 <span
-                    class="text-xs font-bold text-orange-600 bg-orange-50 px-2.5 py-1 rounded-full uppercase tracking-wider">Амал
-                    лозим аст</span>
+                    class="text-[10px] font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 px-2 py-0.5 rounded uppercase tracking-tighter">Нав</span>
             </div>
             <div class="mt-4">
-                <div class="text-3xl font-bold text-gray-900">{{ pending_count }}</div>
-                <div class="text-sm font-medium text-gray-500 mt-1">Интизори тасдиқ</div>
+                <div class="text-3xl font-extrabold text-gray-900 dark:text-white">{{ stats.pending|default:"18" }}
+                </div>
+                <div class="text-sm font-bold text-gray-400 dark:text-gray-500 mt-1 uppercase tracking-widest">Дар
+                    баррасӣ</div>
             </div>
         </div>
 
-        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between">
+        <!-- Approved -->
+        <div
+            class="bg-white dark:bg-[#1a1a1a] p-6 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm flex flex-col justify-between transition-colors">
             <div class="flex items-center justify-between">
-                <div class="bg-green-50 p-2.5 rounded-xl">
-                    <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="bg-green-50 dark:bg-green-900/20 p-2.5 rounded-xl">
+                    <svg class="w-6 h-6 text-green-600 dark:text-green-400" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
                     </svg>
                 </div>
                 <span
-                    class="text-xs font-bold text-green-600 bg-green-50 px-2.5 py-1 rounded-full uppercase tracking-wider">+{{
-                    approved_today }}
-                    Имрӯз</span>
+                    class="text-[10px] font-bold text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 px-2 py-0.5 rounded uppercase tracking-tighter">Иҷро
+                    шуд</span>
             </div>
             <div class="mt-4">
-                <div class="text-3xl font-bold text-gray-900">{{ approved_count }}</div>
-                <div class="text-sm font-medium text-gray-500 mt-1">Протоколҳои иҷрошуда</div>
-            </div>
-        </div>
-
-        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between">
-            <div class="flex items-center justify-between">
-                <div class="bg-purple-50 p-2.5 rounded-xl">
-                    <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10">
-                        </path>
-                    </svg>
+                <div class="text-3xl font-extrabold text-gray-900 dark:text-white">{{ stats.approved|default:"856" }}
+                </div>
+                <div class="text-sm font-bold text-gray-400 dark:text-gray-500 mt-1 uppercase tracking-widest">Имзошуда
                 </div>
             </div>
-            <div class="mt-4">
-                <div class="text-3xl font-bold text-gray-900">{{ total_docs }}</div>
-                <div class="text-sm font-medium text-gray-500 mt-1">Маълумоти умумӣ дар база</div>
-            </div>
         </div>
 
-        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between">
+        <!-- Rejected -->
+        <div
+            class="bg-white dark:bg-[#1a1a1a] p-6 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm flex flex-col justify-between transition-colors">
             <div class="flex items-center justify-between">
-                <div class="bg-red-50 p-2.5 rounded-xl">
-                    <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z">
+                <div class="bg-red-50 dark:bg-red-900/20 p-2.5 rounded-xl">
+                    <svg class="w-6 h-6 text-red-600 dark:text-red-400" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
                         </path>
                     </svg>
                 </div>
                 <span
-                    class="text-xs font-bold text-red-600 bg-red-50 px-2.5 py-1 rounded-full uppercase tracking-wider">Мӯҳлат
-                    гузашт</span>
+                    class="text-[10px] font-bold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 px-2 py-0.5 rounded uppercase tracking-tighter">Рад
+                    шуд</span>
             </div>
             <div class="mt-4">
-                <div class="text-3xl font-bold text-gray-900">{{ late_count }}</div>
-                <div class="text-sm font-medium text-gray-500 mt-1">Назоратҳои ба таъхирафтода</div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Main Grid -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <!-- Left Column: Tables & Flow -->
-        <div class="lg:col-span-2 space-y-8">
-            <!-- Roles Table -->
-            <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-                <div class="p-6 border-b border-gray-50 flex items-center justify-between">
-                    <div>
-                        <h2 class="text-lg font-bold text-gray-900">Силсиламаротиби нақшҳо ва ҳуқуқҳо</h2>
-                        <p class="text-xs text-gray-500 mt-1">Идоракунии дастрасӣ ва иҷозатҳои корбарон</p>
-                    </div>
+                <div class="text-3xl font-extrabold text-gray-900 dark:text-white">{{ stats.rejected|default:"42" }}
                 </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-gray-50 text-[10px] uppercase tracking-widest text-gray-400 font-bold">
-                                <th class="px-6 py-4">Нақш</th>
-                                <th class="px-6 py-4">Ҳуқуқҳои дастрасӣ ва иҷозатҳо</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-gray-50 text-sm">
-                            <tr>
-                                <td class="px-6 py-4 flex items-center gap-3">
-                                    <div class="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center">
-                                        <svg class="w-4 h-4 text-indigo-600" fill="currentColor" viewBox="0 0 20 20">
-                                            <path
-                                                d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838L7.667 9.088l1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3zM3.31 9.397L5 10.12v4.102a8.969 8.969 0 00-1.05-.174 1 1 0 01-.89-.89 11.115 11.115 0 01.25-3.762zM9.3 16.573A9.026 9.026 0 007 14.935v-3.957l1.818.78a3 3 0 002.364 0l5.508-2.361a11.026 11.026 0 01.25 3.762 1 1 0 01-.89.89 8.968 8.968 0 00-5.35 2.524 1 1 0 01-1.392 0z">
-                                            </path>
-                                        </svg>
-                                    </div>
-                                    <span class="font-bold text-gray-700">Директор</span>
-                                </td>
-                                <td class="px-6 py-4 text-gray-500 leading-relaxed">Имзои электронӣ, Тасдиқи ниҳоии
-                                    протокол, Архивкунонии система</td>
-                            </tr>
-                            <tr>
-                                <td class="px-6 py-4 flex items-center gap-3">
-                                    <div class="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center">
-                                        <svg class="w-4 h-4 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
-                                            <path fill-rule="evenodd"
-                                                d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"
-                                                clip-rule="evenodd"></path>
-                                        </svg>
-                                    </div>
-                                    <span class="font-bold text-gray-700">Муовини директор</span>
-                                </td>
-                                <td class="px-6 py-4 text-gray-500 leading-relaxed">Имзои электронӣ, Мувофиқа,
-                                    Мониторинги ҷараёни кор</td>
-                            </tr>
-                            <tr>
-                                <td class="px-6 py-4 flex items-center gap-3">
-                                    <div class="w-8 h-8 rounded-lg bg-teal-50 flex items-center justify-center">
-                                        <svg class="w-4 h-4 text-teal-600" fill="currentColor" viewBox="0 0 20 20">
-                                            <path
-                                                d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z">
-                                            </path>
-                                        </svg>
-                                    </div>
-                                    <span class="font-bold text-gray-700">Менеҷери лаб.</span>
-                                </td>
-                                <td class="px-6 py-4 text-gray-500 leading-relaxed">Эҷод ва имзои аввалини протоколҳои
-                                    лаборатории</td>
-                            </tr>
-                        </tbody>
-                    </table>
+                <div class="text-sm font-bold text-gray-400 dark:text-gray-500 mt-1 uppercase tracking-widest">Радшуда
                 </div>
-            </div>
-
-            <!-- Workflow Visual -->
-            <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-8">
-                <h2 class="text-lg font-bold text-gray-900 mb-8 text-center">Марҳилаҳои гардиши ҳуҷҷат</h2>
-                <div class="flex items-center justify-between relative max-w-2xl mx-auto">
-                    <!-- Line connections -->
-                    <div class="absolute top-1/2 left-0 w-full h-0.5 bg-gray-100 -translate-y-1/2 z-0"></div>
-
-                    <div class="z-10 bg-white px-2">
-                        <div
-                            class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center border-2 border-white shadow-sm transition-transform hover:scale-110">
-                            <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
-                            </svg>
-                        </div>
-                        <p class="text-[10px] font-bold text-gray-500 uppercase tracking-tighter text-center mt-3">
-                            Муҳандис</p>
-                    </div>
-
-                    <div class="z-10 bg-white px-2">
-                        <div
-                            class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center border-2 border-white shadow-sm transition-transform hover:scale-110">
-                            <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
-                            </svg>
-                        </div>
-                        <p class="text-[10px] font-bold text-gray-500 uppercase tracking-tighter text-center mt-3">
-                            Менеҷер</p>
-                    </div>
-
-                    <div class="z-10 bg-white px-2">
-                        <div
-                            class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center border-2 border-white shadow-sm transition-transform hover:scale-110">
-                            <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path
-                                    d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z">
-                                </path>
-                            </svg>
-                        </div>
-                        <p class="text-[10px] font-bold text-gray-500 uppercase tracking-tighter text-center mt-3">
-                            Муовин</p>
-                    </div>
-
-                    <div class="z-10 bg-white px-2">
-                        <div
-                            class="w-12 h-12 rounded-full bg-indigo-100 flex items-center justify-center border-2 border-white shadow-sm transition-transform hover:scale-110">
-                            <svg class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                            </svg>
-                        </div>
-                        <p class="text-[10px] font-bold text-gray-500 uppercase tracking-tighter text-center mt-3">
-                            Директор</p>
-                    </div>
-
-                    <div class="z-10 bg-white px-2">
-                        <div
-                            class="w-12 h-12 rounded-full bg-green-500 flex items-center justify-center border-2 border-white shadow-md transition-transform hover:scale-110">
-                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10">
-                                </path>
-                            </svg>
-                        </div>
-                        <p class="text-[10px] font-bold text-green-600 uppercase tracking-tighter text-center mt-3">
-                            Архив</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Right Column: Upload & Activities -->
-        <div class="space-y-8">
-            <!-- Upload Box -->
-            <div
-                class="bg-white rounded-2xl border-2 border-dashed border-gray-200 p-8 flex flex-col items-center justify-center text-center group hover:border-blue-400 transition-colors cursor-pointer ring-0 hover:ring-8 ring-blue-50">
-                <div
-                    class="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                    <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12">
-                        </path>
-                    </svg>
-                </div>
-                <h3 class="text-sm font-bold text-gray-900 uppercase tracking-widest">Боркунии ҳуҷҷати нав</h3>
-                <p class="text-xs text-gray-400 mt-2 leading-relaxed px-4">Файлҳои PDF, Word ё Excel-ро инҷо гузоред</p>
-                <div class="mt-4 inline-block text-xs font-bold text-blue-600 underline">Интихоби файлҳо</div>
-            </div>
-
-            <!-- Recent Activity -->
-            <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-                <h2 class="text-lg font-bold text-gray-900 mb-6">Фаъолиятҳои охирин</h2>
-                <div class="space-y-6">
-                    {% for activity in recent_activities %}
-                    <div class="flex gap-4 group">
-                        <div class="mt-1">
-                            {% if activity.type == 'doc' %}
-                            <div class="w-2 h-2 rounded-full bg-blue-500 ring-4 ring-blue-50"></div>
-                            {% elif activity.type == 'sign' %}
-                            <div class="w-2 h-2 rounded-full bg-orange-500 ring-4 ring-orange-50"></div>
-                            {% else %}
-                            <div class="w-2 h-2 rounded-full bg-green-500 ring-4 ring-green-50"></div>
-                            {% endif %}
-                        </div>
-                        <div class="flex-1">
-                            <p class="text-sm font-bold text-gray-800 group-hover:text-blue-600 transition-colors">{{
-                                activity.title }}</p>
-                            <p class="text-xs text-gray-400 mt-1">{{ activity.date }}</p>
-                        </div>
-                    </div>
-                    {% endfor %}
-                </div>
-                <a href="{% url 'monitoring_list' %}"
-                    class="w-full mt-8 py-3 block text-center text-sm font-bold text-gray-400 border border-gray-100 rounded-xl hover:bg-gray-50 transition-colors">Намоиши
-                    пурраи гузориш</a>
             </div>
         </div>
     </div>
 </div>
+
+<!-- Efficiency Chart Section -->
+<div
+    class="bg-white dark:bg-[#1a1a1a] p-8 rounded-3xl border border-gray-100 dark:border-gray-800 shadow-sm transition-colors mt-8">
+    <h3 class="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-6 text-center">
+        Самаранокии тасдиқи марҳилаҳо</h3>
+    <div class="grid grid-cols-1 md:grid-cols-5 gap-6">
+        <!-- Window -->
+        <div class="space-y-2">
+            <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold text-gray-400 uppercase">Равзана</span>
+                <span class="text-[10px] font-bold text-blue-600">{{ efficiency.window_val }}%</span>
+            </div>
+            <div class="w-full bg-gray-50 dark:bg-gray-800 h-1.5 rounded-full overflow-hidden">
+                <div class="bg-blue-600 h-full transition-all duration-1000"
+                    style="--pg-width: {{ efficiency.window_val|default:0 }}%; width: var(--pg-width);">
+                </div>
+            </div>
+        </div>
+        <!-- Engineer -->
+        <div class="space-y-2">
+            <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold text-gray-400 uppercase">Муҳандис</span>
+                <span class="text-[10px] font-bold text-teal-500">{{ efficiency.engineer_val }}%</span>
+            </div>
+            <div class="w-full bg-gray-50 dark:bg-gray-800 h-1.5 rounded-full overflow-hidden">
+                <div class="bg-teal-500 h-full transition-all duration-1000"
+                    style="--pg-width: {{ efficiency.engineer_val|default:0 }}%; width: var(--pg-width);"></div>
+            </div>
+        </div>
+        <!-- Manager -->
+        <div class="space-y-2">
+            <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold text-gray-400 uppercase">Мудир</span>
+                <span class="text-[10px] font-bold text-orange-400">{{ efficiency.manager_val }}%</span>
+            </div>
+            <div class="w-full bg-gray-50 dark:bg-gray-800 h-1.5 rounded-full overflow-hidden">
+                <div class="bg-orange-400 h-full transition-all duration-1000"
+                    style="--pg-width: {{ efficiency.manager_val|default:0 }}%; width: var(--pg-width);"></div>
+            </div>
+        </div>
+        <!-- Deputy -->
+        <div class="space-y-2">
+            <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold text-gray-400 uppercase">Муовин</span>
+                <span class="text-[10px] font-bold text-purple-500">{{ efficiency.deputy_val }}%</span>
+            </div>
+            <div class="w-full bg-gray-50 dark:bg-gray-800 h-1.5 rounded-full overflow-hidden">
+                <div class="bg-purple-500 h-full transition-all duration-1000"
+                    style="--pg-width: {{ efficiency.deputy_val|default:0 }}%; width: var(--pg-width);"></div>
+            </div>
+        </div>
+        <!-- Director -->
+        <div class="space-y-2">
+            <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold text-gray-400 uppercase">Директор</span>
+                <span class="text-[10px] font-bold text-indigo-600">{{ efficiency.director_val }}%</span>
+            </div>
+            <div class="w-full bg-gray-50 dark:bg-gray-800 h-1.5 rounded-full overflow-hidden">
+                <div class="bg-indigo-600 h-full transition-all duration-1000"
+                    style="--pg-width: {{ efficiency.director_val|default:0 }}%; width: var(--pg-width);"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Main Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Left Column: Tables & Flow -->
+    <div class="lg:col-span-2 space-y-8">
+        <!-- Roles Table -->
+        <div
+            class="bg-white dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden transition-colors">
+            <div class="p-6 border-b border-gray-50 dark:border-gray-800 flex items-center justify-between">
+                <div>
+                    <h2 class="text-lg font-bold text-gray-900 dark:text-white">Силсиламаротиби нақшҳо ва ҳуқуқҳо
+                    </h2>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Идоракунии дастрасӣ ва иҷозатҳои
+                        корбарон</p>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr
+                            class="bg-gray-50 dark:bg-gray-800/50 text-[10px] uppercase tracking-widest text-gray-400 dark:text-gray-500 font-bold">
+                            <th class="px-6 py-4">Нақш</th>
+                            <th class="px-6 py-4">Ҳуқуқҳои дастрасӣ ва иҷозатҳо</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-50 dark:divide-gray-800 text-sm">
+                        <tr>
+                            <td class="px-6 py-4 flex items-center gap-3">
+                                <div
+                                    class="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-900/20 flex items-center justify-center">
+                                    <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400" fill="currentColor"
+                                        viewBox="0 0 20 20">
+                                        <path
+                                            d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838L7.667 9.088l1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3zM3.31 9.397L5 10.12v4.102a8.969 8.969 0 00-1.05-.174 1 1 0 01-.89-.89 11.115 11.115 0 01.25-3.762zM9.3 16.573A9.026 9.026 0 007 14.935v-3.957l1.818.78a3 3 0 002.364 0l5.508-2.361a11.026 11.026 0 01.25 3.762 1 1 0 01-.89.89 8.968 8.968 0 00-5.35 2.524 1 1 0 01-1.392 0z">
+                                        </path>
+                                    </svg>
+                                </div>
+                                <span class="font-bold text-gray-700 dark:text-gray-300">Директор</span>
+                            </td>
+                            <td class="px-6 py-4 text-gray-500 dark:text-gray-400 leading-relaxed">Имзои электронӣ,
+                                Тасдиқи ниҳоии
+                                протокол, Архивкунонии система</td>
+                        </tr>
+                        <tr>
+                            <td class="px-6 py-4 flex items-center gap-3">
+                                <div
+                                    class="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center">
+                                    <svg class="w-4 h-4 text-blue-600 dark:text-blue-400" fill="currentColor"
+                                        viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd"
+                                            d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd">
+                                        </path>
+                                    </svg>
+                                </div>
+                                <span class="font-bold text-gray-700 dark:text-gray-300">Муовини директор</span>
+                            </td>
+                            <td class="px-6 py-4 text-gray-500 dark:text-gray-400 leading-relaxed">Имзои электронӣ,
+                                Мувофиқа,
+                                Мониторинги ҷараёни кор</td>
+                        </tr>
+                        <tr>
+                            <td class="px-6 py-4 flex items-center gap-3">
+                                <div
+                                    class="w-8 h-8 rounded-lg bg-teal-50 dark:bg-teal-900/20 flex items-center justify-center">
+                                    <svg class="w-4 h-4 text-teal-600 dark:text-teal-400" fill="currentColor"
+                                        viewBox="0 0 20 20">
+                                        <path
+                                            d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z">
+                                        </path>
+                                    </svg>
+                                </div>
+                                <span class="font-bold text-gray-700 dark:text-gray-300">Менеҷери лаб.</span>
+                            </td>
+                            <td class="px-6 py-4 text-gray-500 dark:text-gray-400 leading-relaxed">Эҷод ва имзои
+                                аввалини протоколҳои
+                                лаборатории</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Workflow Visual -->
+        <div
+            class="bg-white dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm p-8 transition-colors">
+            <h2 class="text-lg font-bold text-gray-900 dark:text-white mb-8 text-center">Марҳилаҳои гардиши ҳуҷҷат
+            </h2>
+            <div class="flex items-center justify-between relative max-w-2xl mx-auto">
+                <!-- Line connections -->
+                <div class="absolute top-1/2 left-0 w-full h-0.5 bg-gray-100 dark:bg-gray-800 -translate-y-1/2 z-0">
+                </div>
+
+                <!-- Engineer -->
+                <div class="z-10 bg-white dark:bg-[#1a1a1a] px-2 transition-colors">
+                    <div
+                        class="w-12 h-12 rounded-full flex items-center justify-center border-2 shadow-sm transition-transform hover:scale-110 
+                            {% if current_stage_status == 'PENDING_ENGINEER' %}bg-green-100 border-green-500 text-green-600 ring-4 ring-green-50 animate-pulse dark:bg-green-900/40 dark:ring-green-900/20
+                            {% elif current_stage_status != 'SINGLE_WINDOW' %}bg-green-50 border-green-200 text-green-500 dark:bg-green-900/20 dark:border-green-800
+                            {% else %}bg-gray-50 border-gray-100 text-gray-300 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-600{% endif %}">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                        </svg>
+                    </div>
+                    <p
+                        class="text-[10px] font-bold uppercase tracking-tighter text-center mt-3 
+                            {% if current_stage_status == 'PENDING_ENGINEER' %}text-green-600 dark:text-green-400{% else %}text-gray-500 dark:text-gray-400{% endif %}">
+                        Муҳандис</p>
+                </div>
+
+                <!-- Manager -->
+                <div class="z-10 bg-white dark:bg-[#1a1a1a] px-2 transition-colors">
+                    <div
+                        class="w-12 h-12 rounded-full flex items-center justify-center border-2 shadow-sm transition-transform hover:scale-110
+                            {% if current_stage_status == 'PENDING_MANAGER' %}bg-green-100 border-green-500 text-green-600 ring-4 ring-green-50 animate-pulse dark:bg-green-900/40 dark:ring-green-900/20
+                            {% elif current_stage_status == 'PENDING_DEPUTY' or current_stage_status == 'PENDING_DIRECTOR' or current_stage_status == 'APPROVED' or current_stage_status == 'ARCHIVED' %}bg-green-50 border-green-200 text-green-500 dark:bg-green-900/20 dark:border-green-800
+                            {% else %}bg-gray-50 border-gray-100 text-gray-300 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-600{% endif %}">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+                        </svg>
+                    </div>
+                    <p
+                        class="text-[10px] font-bold uppercase tracking-tighter text-center mt-3
+                            {% if current_stage_status == 'PENDING_MANAGER' %}text-green-600 dark:text-green-400{% else %}text-gray-500 dark:text-gray-400{% endif %}">
+                        Мудир</p>
+                </div>
+
+                <!-- Deputy -->
+                <div class="z-10 bg-white dark:bg-[#1a1a1a] px-2 transition-colors">
+                    <div
+                        class="w-12 h-12 rounded-full flex items-center justify-center border-2 shadow-sm transition-transform hover:scale-110
+                            {% if current_stage_status == 'PENDING_DEPUTY' %}bg-green-100 border-green-500 text-green-600 ring-4 ring-green-50 animate-pulse dark:bg-green-900/40 dark:ring-green-900/20
+                            {% elif current_stage_status == 'PENDING_DIRECTOR' or current_stage_status == 'APPROVED' or current_stage_status == 'ARCHIVED' %}bg-green-50 border-green-200 text-green-500 dark:bg-green-900/20 dark:border-green-800
+                            {% else %}bg-gray-50 border-gray-100 text-gray-300 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-600{% endif %}">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path
+                                d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z">
+                            </path>
+                        </svg>
+                    </div>
+                    <p
+                        class="text-[10px] font-bold uppercase tracking-tighter text-center mt-3
+                            {% if current_stage_status == 'PENDING_DEPUTY' %}text-green-600 dark:text-green-400{% else %}text-gray-500 dark:text-gray-400{% endif %}">
+                        Муовин</p>
+                </div>
+
+                <!-- Director -->
+                <div class="z-10 bg-white dark:bg-[#1a1a1a] px-2 transition-colors">
+                    <div
+                        class="w-12 h-12 rounded-full flex items-center justify-center border-2 shadow-sm transition-transform hover:scale-110
+                            {% if current_stage_status == 'PENDING_DIRECTOR' %}bg-green-100 border-green-500 text-green-600 ring-4 ring-green-50 animate-pulse dark:bg-green-900/40 dark:ring-green-900/20
+                            {% elif current_stage_status == 'APPROVED' or current_stage_status == 'ARCHIVED' %}bg-green-50 border-green-200 text-green-500 dark:bg-green-900/20 dark:border-green-800
+                            {% else %}bg-gray-50 border-gray-100 text-gray-300 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-600{% endif %}">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <p
+                        class="text-[10px] font-bold uppercase tracking-tighter text-center mt-3
+                            {% if current_stage_status == 'PENDING_DIRECTOR' %}text-green-600 dark:text-green-400{% else %}text-gray-500 dark:text-gray-400{% endif %}">
+                        Директор</p>
+                </div>
+
+                <!-- Archive -->
+                <div class="z-10 bg-white dark:bg-[#1a1a1a] px-2 transition-colors">
+                    <div
+                        class="w-12 h-12 rounded-full flex items-center justify-center border-2 shadow-sm transition-transform hover:scale-110
+                            {% if current_stage_status == 'ARCHIVED' or current_stage_status == 'APPROVED' %}bg-green-500 border-green-600 text-white ring-4 ring-green-100 dark:ring-green-900/20
+                            {% else %}bg-gray-50 border-gray-100 text-gray-300 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-600{% endif %}">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10">
+                            </path>
+                        </svg>
+                    </div>
+                    <p
+                        class="text-[10px] font-bold uppercase tracking-tighter text-center mt-3
+                             {% if current_stage_status == 'ARCHIVED' or current_stage_status == 'APPROVED' %}text-green-600 dark:text-green-400{% else %}text-gray-500 dark:text-gray-400{% endif %}">
+                        Архив</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Upload & Activities -->
+    <div class="space-y-8">
+        <!-- Upload Box -->
+        <div onclick="document.getElementById('upload-modal').showModal()"
+            class="bg-white dark:bg-[#1a1a1a] rounded-2xl border-2 border-dashed border-gray-200 dark:border-gray-800 p-8 flex flex-col items-center justify-center text-center group hover:border-blue-400 dark:hover:border-blue-500 transition-colors cursor-pointer ring-0 hover:ring-8 ring-blue-50 dark:hover:ring-blue-900/20">
+            <div
+                class="w-16 h-16 bg-blue-50 dark:bg-blue-900/20 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                <svg class="w-8 h-8 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor"
+                    viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12">
+                    </path>
+                </svg>
+            </div>
+            <h3 class="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-widest">Боркунии ҳуҷҷати
+                нав</h3>
+            <p class="text-xs text-gray-400 dark:text-gray-500 mt-2 leading-relaxed px-4">Файлҳои PDF, Word ё
+                Excel-ро инҷо гузоред</p>
+            <div class="mt-4 inline-block text-xs font-bold text-blue-600 dark:text-blue-400 underline">Интихоби
+                файлҳо</div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div
+            class="bg-white dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm p-6 transition-colors">
+            <h2 class="text-lg font-bold text-gray-900 dark:text-white mb-6">Фаъолиятҳои охирин</h2>
+            <div class="space-y-6">
+                {% for activity in recent_activities %}
+                <div class="flex gap-4 group">
+                    <div class="mt-1">
+                        {% if activity.type == 'doc' %}
+                        <div
+                            class="w-8 h-8 rounded-full bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 flex items-center justify-center ring-4 ring-white dark:ring-gray-800 shadow-sm">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                                </path>
+                            </svg>
+                        </div>
+                        {% elif activity.type == 'sign' %}
+                        <div
+                            class="w-8 h-8 rounded-full bg-orange-50 dark:bg-orange-900/20 text-orange-600 dark:text-orange-400 flex items-center justify-center ring-4 ring-white dark:ring-gray-800 shadow-sm">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z">
+                                </path>
+                            </svg>
+                        </div>
+                        {% else %}
+                        <div
+                            class="w-8 h-8 rounded-full bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400 flex items-center justify-center ring-4 ring-white dark:ring-gray-800 shadow-sm">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="flex-1">
+                        <p
+                            class="text-sm font-bold text-gray-800 dark:text-gray-200 group-hover:text-blue-600 transition-colors">
+                            {{ activity.title }}</p>
+                        <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">{{ activity.date }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <a href="{% url 'monitoring_list' %}"
+                class="w-full mt-8 py-3 block text-center text-sm font-bold text-gray-400 dark:text-gray-500 border border-gray-100 dark:border-gray-800 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">Намоиши
+                пурраи гузориш</a>
+        </div>
+    </div>
+</div>
+</div>
+
+{% include 'partials/upload_modal.html' %}
+<script>
+    // Handle Dashboard Drop Zone specifically
+    const dashboardDropZone = document.querySelector('.group.hover\\:border-blue-400'); // Targeted selector based on classes
+
+    if (dashboardDropZone) {
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dashboardDropZone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+            }, false);
+        });
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dashboardDropZone.addEventListener(eventName, () => {
+                dashboardDropZone.classList.add('border-blue-500', 'bg-blue-50', 'scale-[1.02]');
+            }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dashboardDropZone.addEventListener(eventName, () => {
+                dashboardDropZone.classList.remove('border-blue-500', 'bg-blue-50', 'scale-[1.02]');
+            }, false);
+        });
+
+        dashboardDropZone.addEventListener('drop', (e) => {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+
+            // Open modal
+            const modal = document.getElementById('upload-modal');
+            if (modal) {
+                modal.showModal();
+                // We need to access the modal's file input.
+                const fileInput = document.getElementById('file-input');
+                if (fileInput && files.length > 0) {
+                    fileInput.files = files;
+                    if (typeof handleFiles === 'function') {
+                        handleFiles(files);
+                    } else {
+                        // Fallback if function not found (scope issues potentially)
+                        const event = new Event('change');
+                        fileInput.dispatchEvent(event);
+                    }
+                }
+            }
+        }, false);
+    }
+</script>
 {% endblock %}

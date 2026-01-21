@@ -6,82 +6,278 @@
 <div class="space-y-8">
     <div class="flex items-center justify-between">
         <div>
-            <h1 class="text-2xl font-bold text-gray-900">Ҳисоботҳо</h1>
-            <p class="text-gray-500 mt-1">Таҳлили оморӣ ва ҳисоботҳои ҷараёни ҳуҷҷатҳо.</p>
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Ҳисоботҳо</h1>
+            <p class="text-gray-500 dark:text-gray-400 mt-1">Таҳлили оморӣ ва ҳисоботҳои ҷараёни ҳуҷҷатҳо.</p>
         </div>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-8">
-        <div class="bg-white p-8 rounded-3xl border border-gray-100 shadow-sm">
-            <h3 class="text-sm font-bold text-gray-400 uppercase tracking-widest mb-6">Фаъолияти моҳона</h3>
-            <div class="h-48 bg-gray-50 rounded-2xl flex items-end justify-between p-8 gap-4">
-                {% for month in recent_months %}
-                <div class="flex-1 flex flex-col items-center gap-2">
-                    <div class="w-full bg-blue-600 rounded-t-lg transition-all duration-500 dynamic-style"
-                        data-style="{{ month.style }}">
-                    </div>
-                    <span class="text-[8px] font-bold text-gray-400 uppercase">{{ month.name }}</span>
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Total Incoming -->
+        <div
+            class="bg-white dark:bg-[#1a1a1a] p-6 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm flex flex-col justify-between transition-colors">
+            <div class="flex items-center justify-between">
+                <div class="bg-indigo-50 dark:bg-indigo-900/20 p-2.5 rounded-xl">
+                    <svg class="w-6 h-6 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10">
+                        </path>
+                    </svg>
                 </div>
-                {% empty %}
-                <p class="text-center w-full text-gray-400 text-xs">Маълумот мавҷуд нест</p>
-                {% endfor %}
+                <span
+                    class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/20 px-2 py-0.5 rounded uppercase tracking-tighter">Умумӣ</span>
             </div>
-            <p class="text-center mt-6 text-xs font-bold text-gray-400 uppercase tracking-tighter">Омори ҳуҷҷатҳои
-                воридотӣ</p>
+            <div class="mt-4">
+                <div class="text-3xl font-extrabold text-gray-900 dark:text-white">{{ stats.total_incoming|default:"0" }}</div>
+                <div class="text-sm font-bold text-gray-400 dark:text-gray-500 mt-1 uppercase tracking-widest">Ҳамагӣ
+                    воридотӣ</div>
+            </div>
         </div>
 
-        <div class="bg-white p-8 rounded-3xl border border-gray-100 shadow-sm">
-            <h3 class="text-sm font-bold text-gray-400 uppercase tracking-widest mb-6">Тасдиқи марҳилаҳо</h3>
-            <div class="space-y-6">
-                <!-- Single Window -->
-                <div>
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-bold text-gray-600">Равзанаи ягона</span>
-                        <span class="text-xs font-bold text-blue-600">{{ efficiency.window_val }}</span>
-                    </div>
-                    <div class="w-full bg-gray-100 h-2.5 rounded-full overflow-hidden">
-                        <div class="bg-blue-600 h-full transition-all duration-700 dynamic-style"
-                            data-style="{{ efficiency.window_style }}"></div>
-                    </div>
+        <!-- In Review -->
+        <div
+            class="bg-white dark:bg-[#1a1a1a] p-6 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm flex flex-col justify-between transition-colors">
+            <div class="flex items-center justify-between">
+                <div class="bg-blue-50 dark:bg-blue-900/20 p-2.5 rounded-xl">
+                    <svg class="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                        </path>
+                    </svg>
                 </div>
+                <span
+                    class="text-[10px] font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 px-2 py-0.5 rounded uppercase tracking-tighter">Нав</span>
+            </div>
+            <div class="mt-4">
+                <div class="text-3xl font-extrabold text-gray-900 dark:text-white">{{ stats.pending|default:"0" }}</div>
+                <div class="text-sm font-bold text-gray-400 dark:text-gray-500 mt-1 uppercase tracking-widest">Дар
+                    баррасӣ</div>
+            </div>
+        </div>
 
-                <!-- Engineer -->
-                <div>
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-bold text-gray-600">Муҳандис</span>
-                        <span class="text-xs font-bold text-teal-500">{{ efficiency.engineer_val }}</span>
-                    </div>
-                    <div class="w-full bg-gray-100 h-2.5 rounded-full overflow-hidden">
-                        <div class="bg-teal-500 h-full transition-all duration-700 dynamic-style"
-                            data-style="{{ efficiency.engineer_style }}"></div>
-                    </div>
+        <!-- Approved -->
+        <div
+            class="bg-white dark:bg-[#1a1a1a] p-6 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm flex flex-col justify-between transition-colors">
+            <div class="flex items-center justify-between">
+                <div class="bg-green-50 dark:bg-green-900/20 p-2.5 rounded-xl">
+                    <svg class="w-6 h-6 text-green-600 dark:text-green-400" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
                 </div>
+                <span
+                    class="text-[10px] font-bold text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 px-2 py-0.5 rounded uppercase tracking-tighter">Иҷро
+                    шуд</span>
+            </div>
+            <div class="mt-4">
+                <div class="text-3xl font-extrabold text-gray-900 dark:text-white">{{ stats.approved|default:"0" }}
+                </div>
+                <div class="text-sm font-bold text-gray-400 dark:text-gray-500 mt-1 uppercase tracking-widest">Имзошуда
+                </div>
+            </div>
+        </div>
 
-                <!-- Manager -->
-                <div>
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-bold text-gray-600">Мудир</span>
-                        <span class="text-xs font-bold text-orange-400">{{ efficiency.manager_val }}</span>
-                    </div>
-                    <div class="w-full bg-gray-100 h-2.5 rounded-full overflow-hidden">
-                        <div class="bg-orange-400 h-full transition-all duration-700 dynamic-style"
-                            data-style="{{ efficiency.manager_style }}"></div>
-                    </div>
+        <!-- Rejected -->
+        <div
+            class="bg-white dark:bg-[#1a1a1a] p-6 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm flex flex-col justify-between transition-colors">
+            <div class="flex items-center justify-between">
+                <div class="bg-red-50 dark:bg-red-900/20 p-2.5 rounded-xl">
+                    <svg class="w-6 h-6 text-red-600 dark:text-red-400" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
+                        </path>
+                    </svg>
+                </div>
+                <span
+                    class="text-[10px] font-bold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 px-2 py-0.5 rounded uppercase tracking-tighter">Рад
+                    шуд</span>
+            </div>
+            <div class="mt-4">
+                <div class="text-3xl font-extrabold text-gray-900 dark:text-white">{{ stats.rejected|default:"0" }}
+                </div>
+                <div class="text-sm font-bold text-gray-400 dark:text-gray-500 mt-1 uppercase tracking-widest">Радшуда
                 </div>
             </div>
         </div>
     </div>
 </div>
 
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-8">
+    <div
+        class="bg-white dark:bg-[#1a1a1a] p-8 rounded-3xl border border-gray-100 dark:border-gray-800 shadow-sm transition-colors">
+        <h3 class="text-sm font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-6">Фаъолияти
+            моҳона</h3>
+        <div id="monthlyActivityChart" class="w-full h-64"></div>
+        <p class="text-center mt-6 text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-tighter">
+            Омори ҳуҷҷатҳои
+            воридотӣ</p>
+    </div>
+
+    <div
+        class="bg-white dark:bg-[#1a1a1a] p-8 rounded-3xl border border-gray-100 dark:border-gray-800 shadow-sm transition-colors">
+        <h3 class="text-sm font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-6">Тасдиқи
+            марҳилаҳо</h3>
+        <div class="space-y-6">
+            <!-- Single Window -->
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold text-gray-600 dark:text-gray-400">Равзанаи ягона</span>
+                    <span class="text-xs font-bold text-blue-600 dark:text-blue-400">{{ efficiency.window_val }}%</span>
+                </div>
+                <div class="w-full bg-gray-100 dark:bg-gray-800 h-2.5 rounded-full overflow-hidden">
+                    <div class="bg-blue-600 h-full transition-all duration-700 dynamic-style"
+                        data-style="width: {{ efficiency.window_val|default:0 }}%"></div>
+                </div>
+            </div>
+
+            <!-- Engineer -->
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold text-gray-600 dark:text-gray-400">Муҳандис</span>
+                    <span class="text-xs font-bold text-teal-500">{{ efficiency.engineer_val }}%</span>
+                </div>
+                <div class="w-full bg-gray-100 dark:bg-gray-800 h-2.5 rounded-full overflow-hidden">
+                    <div class="bg-teal-500 h-full transition-all duration-700 dynamic-style"
+                        data-style="width: {{ efficiency.engineer_val|default:0 }}%"></div>
+                </div>
+            </div>
+
+            <!-- Manager -->
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold text-gray-600 dark:text-gray-400">Мудир</span>
+                    <span class="text-xs font-bold text-orange-400">{{ efficiency.manager_val }}%</span>
+                </div>
+                <div class="w-full bg-gray-100 dark:bg-gray-800 h-2.5 rounded-full overflow-hidden">
+                    <div class="bg-orange-400 h-full transition-all duration-700 dynamic-style"
+                        data-style="width: {{ efficiency.manager_val|default:0 }}%"></div>
+                </div>
+            </div>
+
+            <!-- Deputy -->
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold text-gray-600 dark:text-gray-400">Муовин</span>
+                    <span class="text-xs font-bold text-purple-500">{{ efficiency.deputy_val }}%</span>
+                </div>
+                <div class="w-full bg-gray-100 dark:bg-gray-800 h-2.5 rounded-full overflow-hidden">
+                    <div class="bg-purple-500 h-full transition-all duration-700 dynamic-style"
+                        data-style="width: {{ efficiency.deputy_val|default:0 }}%"></div>
+                </div>
+            </div>
+
+            <!-- Director -->
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold text-gray-600 dark:text-gray-400">Директор</span>
+                    <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">{{ efficiency.director_val }}%</span>
+                </div>
+                <div class="w-full bg-gray-100 dark:bg-gray-800 h-2.5 rounded-full overflow-hidden">
+                    <div class="bg-indigo-600 h-full transition-all duration-700 dynamic-style"
+                        data-style="width: {{ efficiency.director_val|default:0 }}%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+{{ chart_data_json|json_script:"chart-data" }}
 <script>
-    // Apply dynamic styles from data-style attributes to satisfy strict CSS linters
     document.addEventListener('DOMContentLoaded', function () {
+        const isDark = document.documentElement.classList.contains('dark');
+
+        // Dynamic Styles for progress bars
         document.querySelectorAll('.dynamic-style').forEach(function (el) {
             const style = el.getAttribute('data-style');
             if (style) {
                 el.style.cssText += ';' + style;
             }
         });
+
+        // ApexChart for Monthly Activity
+        const chartDataElement = document.getElementById('chart-data');
+        if (chartDataElement) {
+            let chartDataRaw = JSON.parse(chartDataElement.textContent);
+            // Handle double-encoded JSON (if Django passed a string instead of array)
+            if (typeof chartDataRaw === 'string') {
+                chartDataRaw = JSON.parse(chartDataRaw);
+            }
+            // Ensure chartDataRaw is an array before processing
+            if (!Array.isArray(chartDataRaw) || chartDataRaw.length === 0) {
+                console.warn('Chart data is empty or not an array');
+                return;
+            }
+            const chartData = chartDataRaw.map(m => m.count);
+            const chartCategories = chartDataRaw.map(m => m.name);
+
+            var options = {
+                series: [{
+                    name: 'Ҳуҷҷатҳо',
+                    data: chartData
+                }],
+                chart: {
+                    height: 280,
+                    type: 'area',
+                    toolbar: { show: false },
+                    fontFamily: 'Inter, sans-serif',
+                    background: 'transparent'
+                },
+                theme: {
+                    mode: isDark ? 'dark' : 'light'
+                },
+                dataLabels: { enabled: false },
+                stroke: { curve: 'smooth', width: 3 },
+                xaxis: {
+                    categories: chartCategories,
+                    axisBorder: { show: false },
+                    axisTicks: { show: false },
+                    labels: { style: { colors: '#9ca3af', fontSize: '12px' } }
+                },
+                yaxis: { show: false },
+                grid: {
+                    show: true,
+                    borderColor: isDark ? '#1f2937' : '#f3f4f6',
+                    strokeDashArray: 4,
+                    padding: { top: 0, right: 0, bottom: 0, left: 10 }
+                },
+                fill: {
+                    type: 'gradient',
+                    gradient: {
+                        shadeIntensity: 1,
+                        opacityFrom: 0.7,
+                        opacityTo: 0.2,
+                        stops: [0, 90, 100]
+                    }
+                },
+                colors: ['#4f46e5'],
+                tooltip: {
+                    theme: isDark ? 'dark' : 'light',
+                    y: { formatter: function (val) { return val + " ҳуҷҷат"; } }
+                }
+            };
+
+            var chart = new ApexCharts(document.querySelector("#monthlyActivityChart"), options);
+            chart.render();
+
+            // Listen for theme changes to update chart
+            const observer = new MutationObserver((mutations) => {
+                mutations.forEach((mutation) => {
+                    if (mutation.attributeName === 'class') {
+                        const newIsDark = document.documentElement.classList.contains('dark');
+                        chart.updateOptions({
+                            theme: { mode: newIsDark ? 'dark' : 'light' },
+                            grid: { borderColor: newIsDark ? '#1f2937' : '#f3f4f6' },
+                            tooltip: { theme: newIsDark ? 'dark' : 'light' }
+                        });
+                    }
+                });
+            });
+            observer.observe(document.documentElement, { attributes: true });
+        }
     });
 </script>
 {% endblock %}

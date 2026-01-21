@@ -7,12 +7,13 @@
     <!-- Top Bar -->
     <div class="flex items-center justify-between">
         <div>
-            <h1 class="text-2xl font-bold text-gray-900">Архиви ҳуҷҷатҳо</h1>
-            <p class="text-gray-500 mt-1">Системаи идоракунии ҳуҷҷатҳои корпоративӣ ва ҷараёни кори лаборатория.</p>
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-white transition-colors">Архиви ҳуҷҷатҳо</h1>
+            <p class="text-gray-500 dark:text-gray-400 mt-1 transition-colors">Системаи идоракунии ҳуҷҷатҳои корпоративӣ
+                ва ҷараёни кори лаборатория.</p>
         </div>
         <div class="flex gap-4">
             <button
-                class="bg-white border border-gray-200 text-gray-600 px-5 py-2.5 rounded-lg flex items-center gap-2 font-semibold shadow-sm hover:bg-gray-50 transition-all">
+                class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 px-5 py-2.5 rounded-lg flex items-center gap-2 font-semibold shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition-all">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                         d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z">
@@ -30,29 +31,124 @@
         </div>
     </div>
 
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Total Incoming -->
+        <div
+            class="bg-white dark:bg-[#1a1a1a] p-6 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm flex flex-col justify-between transition-colors">
+            <div class="flex items-center justify-between">
+                <div class="bg-indigo-50 dark:bg-indigo-900/20 p-2.5 rounded-xl">
+                    <svg class="w-6 h-6 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10">
+                        </path>
+                    </svg>
+                </div>
+                <span
+                    class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/20 px-2 py-0.5 rounded uppercase tracking-tighter">Умумӣ</span>
+            </div>
+            <div class="mt-4">
+                <div class="text-3xl font-extrabold text-gray-900 dark:text-white">{{ stats.total_incoming|default:"0" }}</div>
+                <div class="text-sm font-bold text-gray-400 dark:text-gray-500 mt-1 uppercase tracking-widest">Ҳамагӣ
+                    воридотӣ</div>
+            </div>
+        </div>
+
+        <!-- In Review -->
+        <div
+            class="bg-white dark:bg-[#1a1a1a] p-6 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm flex flex-col justify-between transition-colors">
+            <div class="flex items-center justify-between">
+                <div class="bg-blue-50 dark:bg-blue-900/20 p-2.5 rounded-xl">
+                    <svg class="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                        </path>
+                    </svg>
+                </div>
+                <span
+                    class="text-[10px] font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 px-2 py-0.5 rounded uppercase tracking-tighter">Нав</span>
+            </div>
+            <div class="mt-4">
+                <div class="text-3xl font-extrabold text-gray-900 dark:text-white">{{ stats.pending|default:"0" }}</div>
+                <div class="text-sm font-bold text-gray-400 dark:text-gray-500 mt-1 uppercase tracking-widest">Дар
+                    баррасӣ</div>
+            </div>
+        </div>
+
+        <!-- Approved -->
+        <div
+            class="bg-white dark:bg-[#1a1a1a] p-6 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm flex flex-col justify-between transition-colors">
+            <div class="flex items-center justify-between">
+                <div class="bg-green-50 dark:bg-green-900/20 p-2.5 rounded-xl">
+                    <svg class="w-6 h-6 text-green-600 dark:text-green-400" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                </div>
+                <span
+                    class="text-[10px] font-bold text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 px-2 py-0.5 rounded uppercase tracking-tighter">Иҷро
+                    шуд</span>
+            </div>
+            <div class="mt-4">
+                <div class="text-3xl font-extrabold text-gray-900 dark:text-white">{{ stats.approved|default:"0" }}
+                </div>
+                <div class="text-sm font-bold text-gray-400 dark:text-gray-500 mt-1 uppercase tracking-widest">Имзошуда
+                </div>
+            </div>
+        </div>
+
+        <!-- Rejected -->
+        <div
+            class="bg-white dark:bg-[#1a1a1a] p-6 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm flex flex-col justify-between transition-colors">
+            <div class="flex items-center justify-between">
+                <div class="bg-red-50 dark:bg-red-900/20 p-2.5 rounded-xl">
+                    <svg class="w-6 h-6 text-red-600 dark:text-red-400" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
+                        </path>
+                    </svg>
+                </div>
+                <span
+                    class="text-[10px] font-bold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 px-2 py-0.5 rounded uppercase tracking-tighter">Рад
+                    шуд</span>
+            </div>
+            <div class="mt-4">
+                <div class="text-3xl font-extrabold text-gray-900 dark:text-white">{{ stats.rejected|default:"0" }}
+                </div>
+                <div class="text-sm font-bold text-gray-400 dark:text-gray-500 mt-1 uppercase tracking-widest">Радшуда
+                </div>
+            </div>
+        </div>
+    </div>
+
+
     <!-- Table Section -->
-    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+    <div
+        class="bg-white dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden transition-colors">
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead>
-                    <tr class="bg-gray-50 text-[10px] uppercase tracking-widest text-gray-400 font-bold">
+                    <tr
+                        class="bg-gray-50 dark:bg-gray-800/50 text-[10px] uppercase tracking-widest text-gray-400 dark:text-gray-500 font-bold transition-colors">
                         <th class="px-6 py-4">Номи файл</th>
                         <th class="px-6 py-4">Навъи ҳуҷҷат</th>
                         <th class="px-6 py-4">Санаи архиватсия</th>
                         <th class="px-6 py-4 text-right">Амалҳо</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gray-50 text-sm">
+                <tbody class="divide-y divide-gray-50 dark:divide-gray-800 text-sm transition-colors">
                     {% for doc in documents %}
-                    <tr class="hover:bg-gray-50/50 transition-colors">
+                    <tr class="hover:bg-gray-50/50 dark:hover:bg-gray-800/30 transition-colors">
                         <td class="px-6 py-4">
                             <div class="flex items-center gap-3">
                                 <!-- File Icon based on extension -->
-                                <div class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0
-                                    {% if '.pdf' in doc.file.name|lower %}bg-red-50 text-red-500
-                                    {% elif '.doc' in doc.file.name|lower %}bg-blue-50 text-blue-500
-                                    {% elif '.xls' in doc.file.name|lower %}bg-green-50 text-green-500
-                                    {% else %}bg-gray-50 text-gray-500{% endif %}">
+                                <div class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 transition-colors
+                                    {% if '.pdf' in doc.file.name|lower %}bg-red-50 dark:bg-red-900/20 text-red-500 dark:text-red-400
+                                    {% elif '.doc' in doc.file.name|lower %}bg-blue-50 dark:bg-blue-900/20 text-blue-500 dark:text-blue-400
+                                    {% elif '.xls' in doc.file.name|lower %}bg-green-50 dark:bg-green-900/20 text-green-500 dark:text-green-400
+                                    {% else %}bg-gray-50 dark:bg-gray-800 text-gray-500 dark:text-gray-400{% endif %}">
                                     {% if '.pdf' in doc.file.name|lower %}
                                     <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
                                         <path
@@ -71,28 +167,33 @@
                                     {% endif %}
                                 </div>
                                 <div class="overflow-hidden">
-                                    <p class="font-bold text-gray-700 truncate max-w-xs">{{ doc.title }}</p>
-                                    <p class="text-[10px] text-gray-400 uppercase tracking-tighter">{{
-                                        doc.file.size|filesizeformat|default:"2.4 MB" }}</p>
+                                    <p
+                                        class="font-bold text-gray-700 dark:text-gray-200 truncate max-w-xs transition-colors">
+                                        {{ doc.title }}</p>
+                                    <p
+                                        class="text-[10px] text-gray-400 dark:text-gray-500 uppercase tracking-tighter transition-colors">
+                                        {{ doc.file.size|filesizeformat|default:"2.4 MB" }}</p>
                                 </div>
                             </div>
                         </td>
                         <td class="px-6 py-4">
                             {% if doc.doc_type == 'PROTOCOL' %}
-                            <span class="text-blue-600 font-bold text-xs">Протокол</span>
+                            <span
+                                class="text-blue-600 dark:text-blue-400 font-bold text-xs transition-colors">Протокол</span>
                             {% elif doc.doc_type == 'INTERNAL' %}
-                            <span class="text-purple-600 font-bold text-xs">Дохилӣ</span>
+                            <span
+                                class="text-purple-600 dark:text-purple-400 font-bold text-xs transition-colors">Дохилӣ</span>
                             {% else %}
-                            <span class="text-gray-600 font-bold text-xs">{{ doc.get_doc_type_display }}</span>
+                            <span class="text-gray-600 dark:text-gray-400 font-bold text-xs transition-colors">{{ doc.get_doc_type_display }}</span>
                             {% endif %}
                         </td>
-                        <td class="px-6 py-4 text-gray-500 font-medium">
+                        <td class="px-6 py-4 text-gray-500 dark:text-gray-400 font-medium transition-colors">
                             {{ doc.updated_at|date:"d.m.Y, H:i" }}
                         </td>
                         <td class="px-6 py-4 text-right">
-                            <div class="flex justify-end gap-3 text-gray-400">
+                            <div class="flex justify-end gap-3 text-gray-400 dark:text-gray-500">
                                 <a href="{% url 'document_detail' doc.pk %}"
-                                    class="hover:text-blue-600 transition-colors">
+                                    class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                             d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -100,7 +201,8 @@
                                             d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                                     </svg>
                                 </a>
-                                <a href="{{ doc.file.url }}" download class="hover:text-blue-600 transition-colors">
+                                <a href="{{ doc.file.url }}" download
+                                    class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                             d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1M12 4v12m0 0l-4-4m4 4l4-4" />
@@ -111,7 +213,7 @@
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="4" class="px-6 py-20 text-center text-gray-400">
+                        <td colspan="4" class="px-6 py-20 text-center text-gray-400 dark:text-gray-500">
                             Архив холӣ аст.
                         </td>
                     </tr>
@@ -119,11 +221,13 @@
                 </tbody>
             </table>
         </div>
-        <div class="px-6 py-4 bg-gray-50 border-t border-gray-100 flex items-center justify-between">
-            <span class="text-xs text-gray-400">Намоиши 1-{{ documents|length }} аз {{ total_count }} ҳуҷҷат</span>
+        <div
+            class="px-6 py-4 bg-gray-50 dark:bg-gray-800/50 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between transition-colors">
+            <span class="text-xs text-gray-400 dark:text-gray-500 transition-colors">Намоиши 1-{{ documents|length }} аз
+                {{ total_count }} ҳуҷҷат</span>
             <div class="flex items-center gap-2">
                 <button
-                    class="w-8 h-8 flex items-center justify-center rounded bg-white border border-gray-100 text-gray-400 hover:text-blue-600">
+                    class="w-8 h-8 flex items-center justify-center rounded bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 text-gray-400 dark:text-gray-500 hover:text-blue-600 dark:hover:text-blue-400 transition-all">
                     <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                         <path fill-rule="evenodd"
                             d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
@@ -132,7 +236,7 @@
                 </button>
                 <span class="px-3 py-1 bg-blue-600 text-white rounded text-xs font-bold">1</span>
                 <button
-                    class="w-8 h-8 flex items-center justify-center rounded bg-white border border-gray-100 text-gray-400 hover:text-blue-600">
+                    class="w-8 h-8 flex items-center justify-center rounded bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 text-gray-400 dark:text-gray-500 hover:text-blue-600 dark:hover:text-blue-400 transition-all">
                     <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                         <path fill-rule="evenodd"
                             d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
@@ -145,12 +249,12 @@
 
     <!-- Footer Copyright (from image) -->
     <div
-        class="pt-10 flex items-center justify-between text-[10px] text-gray-400 font-medium border-t border-gray-100 uppercase tracking-widest">
+        class="pt-10 flex items-center justify-between text-[10px] text-gray-400 dark:text-gray-500 font-medium border-t border-gray-100 dark:border-gray-800 uppercase tracking-widest transition-colors">
         <p>© 2026 Платформаи дохилии идоракунии ҳуҷҷатҳо. Ҳамаи ҳуқуқҳо ҳифз шудаанд.</p>
         <div class="flex gap-6">
-            <a href="#" class="hover:text-blue-600 transition-colors">Ҳолати система</a>
-            <a href="#" class="hover:text-blue-600 transition-colors">Дастури корбар</a>
-            <a href="#" class="hover:text-blue-600 transition-colors">Дастгирӣ</a>
+            <a href="#" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Ҳолати система</a>
+            <a href="#" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Дастури корбар</a>
+            <a href="#" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Дастгирӣ</a>
         </div>
     </div>
 </div>

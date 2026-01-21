@@ -7,12 +7,13 @@
     <!-- Top Bar -->
     <div class="flex items-center justify-between">
         <div>
-            <h1 class="text-2xl font-bold text-gray-900">Назорати иҷро</h1>
-            <p class="text-gray-500 mt-1">Мониторинги ҷараёни ҳуҷҷатҳо ва назорати мӯҳлати иҷрои супоришҳо.</p>
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Назорати иҷро</h1>
+            <p class="text-gray-500 dark:text-gray-400 mt-1">Мониторинги ҷараёни ҳуҷҷатҳо ва назорати мӯҳлати иҷрои
+                супоришҳо.</p>
         </div>
         <div class="flex gap-4">
             <button
-                class="bg-white border border-gray-200 text-gray-600 px-5 py-2.5 rounded-lg flex items-center gap-2 font-semibold shadow-sm hover:bg-gray-50 transition-all">
+                class="bg-white dark:bg-[#1a1a1a] border border-gray-200 dark:border-gray-800 text-gray-600 dark:text-gray-300 px-5 py-2.5 rounded-lg flex items-center gap-2 font-semibold shadow-sm hover:bg-gray-50 dark:hover:bg-gray-800 transition-all">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
                 </svg>
@@ -21,37 +22,106 @@
         </div>
     </div>
 
-    <!-- Analytics Summary -->
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
-            <h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest">Дар интизорӣ</h3>
-            <p class="mt-4 text-3xl font-extrabold text-blue-600">{{ total_count }}</p>
-            <p class="text-[10px] text-gray-400 mt-2 font-bold uppercase tracking-tighter">Ҳуҷҷатҳои фаол</p>
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Total Incoming -->
+        <div
+            class="bg-white dark:bg-[#1a1a1a] p-6 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm flex flex-col justify-between transition-colors">
+            <div class="flex items-center justify-between">
+                <div class="bg-indigo-50 dark:bg-indigo-900/20 p-2.5 rounded-xl">
+                    <svg class="w-6 h-6 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10">
+                        </path>
+                    </svg>
+                </div>
+                <span
+                    class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/20 px-2 py-0.5 rounded uppercase tracking-tighter">Умумӣ</span>
+            </div>
+            <div class="mt-4">
+                <div class="text-3xl font-extrabold text-gray-900 dark:text-white">{{ stats.total_incoming|default:"0" }}</div>
+                <div class="text-sm font-bold text-gray-400 dark:text-gray-500 mt-1 uppercase tracking-widest">Ҳамагӣ
+                    воридотӣ</div>
+            </div>
         </div>
-        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
-            <h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest">Дермонда</h3>
-            <p class="mt-4 text-3xl font-extrabold text-red-500">2</p>
-            <p class="text-[10px] text-gray-400 mt-2 font-bold uppercase tracking-tighter">Мӯҳлат гузаштааст</p>
+
+        <!-- In Review -->
+        <div
+            class="bg-white dark:bg-[#1a1a1a] p-6 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm flex flex-col justify-between transition-colors">
+            <div class="flex items-center justify-between">
+                <div class="bg-blue-50 dark:bg-blue-900/20 p-2.5 rounded-xl">
+                    <svg class="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                        </path>
+                    </svg>
+                </div>
+                <span
+                    class="text-[10px] font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 px-2 py-0.5 rounded uppercase tracking-tighter">Нав</span>
+            </div>
+            <div class="mt-4">
+                <div class="text-3xl font-extrabold text-gray-900 dark:text-white">{{ stats.pending|default:"0" }}</div>
+                <div class="text-sm font-bold text-gray-400 dark:text-gray-500 mt-1 uppercase tracking-widest">Дар
+                    баррасӣ</div>
+            </div>
         </div>
-        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
-            <h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest">Суръати миёна</h3>
-            <p class="mt-4 text-3xl font-extrabold text-gray-800">1.4 рўз</p>
-            <p class="text-[10px] text-gray-400 mt-2 font-bold uppercase tracking-tighter">Барои як марҳила</p>
+
+        <!-- Approved -->
+        <div
+            class="bg-white dark:bg-[#1a1a1a] p-6 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm flex flex-col justify-between transition-colors">
+            <div class="flex items-center justify-between">
+                <div class="bg-green-50 dark:bg-green-900/20 p-2.5 rounded-xl">
+                    <svg class="w-6 h-6 text-green-600 dark:text-green-400" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                </div>
+                <span
+                    class="text-[10px] font-bold text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 px-2 py-0.5 rounded uppercase tracking-tighter">Иҷро
+                    шуд</span>
+            </div>
+            <div class="mt-4">
+                <div class="text-3xl font-extrabold text-gray-900 dark:text-white">{{ stats.approved|default:"0" }}
+                </div>
+                <div class="text-sm font-bold text-gray-400 dark:text-gray-500 mt-1 uppercase tracking-widest">Имзошуда
+                </div>
+            </div>
         </div>
-        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
-            <h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest">Саманокӣ</h3>
-            <p class="mt-4 text-3xl font-extrabold text-green-500">94%</p>
-            <p class="text-[10px] text-gray-400 mt-2 font-bold uppercase tracking-tighter">Иҷрои саривақтӣ</p>
+
+        <!-- Rejected -->
+        <div
+            class="bg-white dark:bg-[#1a1a1a] p-6 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm flex flex-col justify-between transition-colors">
+            <div class="flex items-center justify-between">
+                <div class="bg-red-50 dark:bg-red-900/20 p-2.5 rounded-xl">
+                    <svg class="w-6 h-6 text-red-600 dark:text-red-400" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
+                        </path>
+                    </svg>
+                </div>
+                <span
+                    class="text-[10px] font-bold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 px-2 py-0.5 rounded uppercase tracking-tighter">Рад
+                    шуд</span>
+            </div>
+            <div class="mt-4">
+                <div class="text-3xl font-extrabold text-gray-900 dark:text-white">{{ stats.rejected|default:"0" }}
+                </div>
+                <div class="text-sm font-bold text-gray-400 dark:text-gray-500 mt-1 uppercase tracking-widest">Радшуда
+                </div>
+            </div>
         </div>
     </div>
 
     <!-- Pending Tasks Table -->
-    <div class="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
-        <div class="p-6 border-b border-gray-50 flex items-center justify-between">
-            <h2 class="text-lg font-bold text-gray-900">Ҳуҷҷатҳо дар ҳоли иҷро</h2>
+    <div
+        class="bg-white dark:bg-[#1a1a1a] rounded-3xl border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden transition-colors">
+        <div class="p-6 border-b border-gray-50 dark:border-gray-800 flex items-center justify-between">
+            <h2 class="text-lg font-bold text-gray-900 dark:text-white">Ҳуҷҷатҳо дар ҳоли иҷро</h2>
             <div class="flex gap-2">
                 <select
-                    class="bg-gray-50 border border-gray-100 rounded-lg text-[10px] font-bold text-gray-500 px-3 py-2 outline-none uppercase tracking-widest">
+                    class="bg-gray-50 dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-lg text-[10px] font-bold text-gray-500 dark:text-gray-400 px-3 py-2 outline-none uppercase tracking-widest">
                     <option>Ҳамаи марҳилаҳо</option>
                     <option>Муҳандис</option>
                     <option>Мудир</option>
@@ -62,46 +132,52 @@
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead>
-                    <tr class="bg-gray-50 text-[10px] uppercase tracking-widest text-gray-400 font-bold">
+                    <tr
+                        class="bg-gray-50 dark:bg-gray-800/50 text-[10px] uppercase tracking-widest text-gray-400 dark:text-gray-500 font-bold">
                         <th class="px-6 py-4">Ҳуҷҷат</th>
                         <th class="px-6 py-4">Марҳилаи ҷорӣ</th>
                         <th class="px-6 py-4 text-right">Вақти интизорӣ</th>
                         <th class="px-6 py-4 text-right">Мӯҳлати иҷро</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gray-50 text-sm">
+                <tbody class="divide-y divide-gray-50 dark:divide-gray-800 text-sm">
                     {% for doc in documents %}
-                    <tr class="hover:bg-gray-50/50 transition-colors cursor-pointer"
-                        onclick="window.location='{% url 'document_detail' doc.pk %}';">
+                    {% url 'document_detail' doc.pk as detail_url %}
+                    <tr class="hover:bg-gray-50/50 dark:hover:bg-gray-800/30 transition-colors cursor-pointer"
+                        onclick="window.location.href='{{ detail_url }}';">
                         <td class="px-6 py-4">
                             <div class="flex items-center gap-3">
-                                <div class="w-8 h-8 rounded bg-gray-100 flex items-center justify-center text-blue-600">
+                                <div
+                                    class="w-8 h-8 rounded bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-blue-600 dark:text-blue-400 transition-colors">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path
                                             d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
                                         </path>
                                     </svg>
                                 </div>
-                                <span class="font-bold text-gray-700">{{ doc.title }}</span>
+                                <span class="font-bold text-gray-700 dark:text-gray-300 transition-colors">{{ doc.title }}</span>
                             </div>
                         </td>
                         <td class="px-6 py-4">
                             <span
-                                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-orange-50 text-[10px] font-bold text-orange-600 uppercase tracking-widest">
+                                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-orange-50 dark:bg-orange-900/20 text-[10px] font-bold text-orange-600 dark:text-orange-400 uppercase tracking-widest transition-colors">
                                 {{ doc.get_status_display }}
                             </span>
                         </td>
-                        <td class="px-6 py-4 text-right font-medium text-gray-500 italic">{{ doc.updated_at|timesince }}
+                        <td
+                            class="px-6 py-4 text-right font-medium text-gray-500 dark:text-gray-400 italic transition-colors">
+                            {{ doc.updated_at|timesince }}
                         </td>
                         <td class="px-6 py-4 text-right">
                             <span
-                                class="text-[10px] font-bold text-green-600 bg-green-50 px-2 py-0.5 rounded uppercase tracking-tighter">Дар
+                                class="text-[10px] font-bold text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 px-2 py-0.5 rounded uppercase tracking-tighter transition-colors">Дар
                                 мӯҳлат</span>
                         </td>
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="4" class="px-6 py-20 text-center text-gray-400 text-sm italic">Ҳеҷ ҳуҷҷати фаол дар
+                        <td colspan="4" class="px-6 py-20 text-center text-gray-400 dark:text-gray-500 text-sm italic">
+                            Ҳеҷ ҳуҷҷати фаол дар
                             интизорӣ нест.</td>
                     </tr>
                     {% endfor %}
