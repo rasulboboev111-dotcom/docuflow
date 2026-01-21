@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - DocuFlow{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-8">
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">{{ title }}</h1>
+            <p class="text-gray-500 dark:text-gray-400 mt-1">Лутфан, ҳамаи майдонҳои заруриро пур кунед.</p>
+        </div>
+        <a href="{% url 'phone_list' %}"
+            class="bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 px-5 py-2.5 rounded-lg font-semibold hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
+            Ба қафо
+        </a>
+    </div>
+
+    <!-- Form -->
+    <div class="bg-white dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm p-8">
+        <form method="post" class="space-y-8">
+            {% csrf_token %}
+
+            {% if form.errors %}
+            <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4">
+                <p class="text-sm font-bold text-red-600 dark:text-red-400">Хатогӣ ҳангоми сабт:</p>
+                <ul class="list-disc list-inside text-sm text-red-500 dark:text-red-400 mt-2">
+                    {% for field in form %}
+                    {% for error in field.errors %}
+                    <li>{{ field.label }}: {{ error }}</li>
+                    {% endfor %}
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <!-- Section 1: Basic Info -->
+            <div class="space-y-6">
+                <h3
+                    class="text-lg font-bold text-gray-900 dark:text-white border-b border-gray-100 dark:border-gray-800 pb-2">
+                    Маълумоти асосӣ</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold text-gray-500 uppercase tracking-widest">{{
+                            form.device_name.label }}</label>
+                        {{ form.device_name }}
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold text-gray-500 uppercase tracking-widest">{{
+                            form.serial_number.label }}</label>
+                        {{ form.serial_number }}
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold text-gray-500 uppercase tracking-widest">{{
+                            form.phone_number.label }}</label>
+                        {{ form.phone_number }}
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold text-gray-500 uppercase tracking-widest">{{ form.user.label
+                            }}</label>
+                        {{ form.user }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 2: Protocol & Organization -->
+            <div class="space-y-6">
+                <h3
+                    class="text-lg font-bold text-gray-900 dark:text-white border-b border-gray-100 dark:border-gray-800 pb-2">
+                    Протокол ва Ташкилот</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold text-gray-500 uppercase tracking-widest">{{
+                            form.protocol_number.label }}</label>
+                        {{ form.protocol_number }}
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold text-gray-500 uppercase tracking-widest">{{
+                            form.conclusion_date.label }}</label>
+                        {{ form.conclusion_date }}
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold text-gray-500 uppercase tracking-widest">{{
+                            form.company_name.label }}</label>
+                        {{ form.company_name }}
+                    </div>
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-gray-500 uppercase tracking-widest">{{ form.product_names.label
+                        }}</label>
+                    {{ form.product_names }}
+                </div>
+            </div>
+
+            <!-- Section 3: Technical Details -->
+            <div class="space-y-6">
+                <h3
+                    class="text-lg font-bold text-gray-900 dark:text-white border-b border-gray-100 dark:border-gray-800 pb-2">
+                    Тафсилоти техникӣ</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold text-gray-500 uppercase tracking-widest">{{
+                            form.manufacturer.label }}</label>
+                        {{ form.manufacturer }}
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold text-gray-500 uppercase tracking-widest">{{
+                            form.device_model.label }}</label>
+                        {{ form.device_model }}
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold text-gray-500 uppercase tracking-widest">{{ form.quantity.label
+                            }}</label>
+                        {{ form.quantity }}
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold text-gray-500 uppercase tracking-widest">{{ form.lab_fee.label
+                            }}</label>
+                        {{ form.lab_fee }}
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold text-gray-500 uppercase tracking-widest">{{ form.status.label
+                            }}</label>
+                        {{ form.status }}
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold text-gray-500 uppercase tracking-widest">{{ form.lo_status.label
+                            }}</label>
+                        {{ form.lo_status }}
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold text-gray-500 uppercase tracking-widest">{{
+                            form.basis_documents.label }}</label>
+                        {{ form.basis_documents }}
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold text-gray-500 uppercase tracking-widest">{{
+                            form.gost_parameters.label }}</label>
+                        {{ form.gost_parameters }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 4: Brands (Optional) -->
+            <div class="space-y-6">
+                <h3
+                    class="text-lg font-bold text-gray-900 dark:text-white border-b border-gray-100 dark:border-gray-800 pb-2">
+                    Брендҳо</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold text-gray-500 uppercase tracking-widest">{{
+                            form.brand_samsung.label }}</label>
+                        {{ form.brand_samsung }}
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold text-gray-500 uppercase tracking-widest">{{
+                            form.brand_apple.label }}</label>
+                        {{ form.brand_apple }}
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold text-gray-500 uppercase tracking-widest">{{
+                            form.brand_china.label }}</label>
+                        {{ form.brand_china }}
+                    </div>
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-gray-500 uppercase tracking-widest">{{ form.notes.label
+                        }}</label>
+                    {{ form.notes }}
+                </div>
+            </div>
+
+            <div class="pt-4 flex justify-end gap-4">
+                <a href="{% url 'phone_list' %}"
+                    class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 px-6 py-3 rounded-xl font-bold shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition-all">
+                    Бекор кардан
+                </a>
+                <button type="submit"
+                    class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-xl font-bold shadow-lg shadow-blue-500/20 transition-all active:scale-95">
+                    Сабт кардан
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

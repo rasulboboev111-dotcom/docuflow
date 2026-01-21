@@ -22,24 +22,24 @@
                     <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                 </svg>
             </form>
-            <button
+            <a href="{% url 'export_phones' %}"
                 class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 px-5 py-2.5 rounded-lg flex items-center gap-2 font-semibold shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition-all">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
                 </svg>
                 <span>Экспорт</span>
-            </button>
-            <button
+            </a>
+            <a href="{% url 'import_phones' %}"
                 class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg flex items-center gap-2 font-semibold shadow-sm transition-all active:scale-95">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path d="M12 4v16m8-8H4"></path>
                 </svg>
                 <span>Иловаи таҷҳизот</span>
-            </button>
+            </a>
         </div>
     </div>
 
-    <!-- Stats Row -->
+    <!-- Stats Row (Keep as is) -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div
             class="bg-white dark:bg-[#1a1a1a] p-6 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm transition-colors">
@@ -125,22 +125,35 @@
                 </select>
             </div>
         </div>
-        <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+        <div class="overflow-x-auto relative">
+            <table class="w-full text-left border-collapse table-auto min-w-[2000px]">
                 <thead>
                     <tr
                         class="bg-gray-50 dark:bg-gray-800/50 text-[10px] uppercase tracking-widest text-gray-400 dark:text-gray-500 font-bold transition-colors">
-                        <th class="px-6 py-4">Таҷҳизот</th>
-                        <th class="px-6 py-4">Корбар</th>
-                        <th class="px-6 py-4">Рақами телефон</th>
-                        <th class="px-6 py-4">Ҳолат</th>
-                        <th class="px-6 py-4">Амалҳо</th>
+                        <th class="px-6 py-4 sticky left-0 z-10 bg-gray-50 dark:bg-gray-800/90 whitespace-nowrap">
+                            Таҷҳизот</th>
+                        <th class="px-6 py-4 whitespace-nowrap">№ Рақами протокол</th>
+                        <th class="px-6 py-4 whitespace-nowrap">Санаи хулоса</th>
+                        <th class="px-6 py-4 whitespace-nowrap">Номи ташкилот</th>
+                        <th class="px-6 py-4 whitespace-nowrap">Номгӯи маҳсулот</th>
+                        <th class="px-6 py-4 whitespace-nowrap">Миқдор</th>
+                        <th class="px-6 py-4 whitespace-nowrap">Ҳуҷҷатҳои асосӣ</th>
+                        <th class="px-6 py-4 whitespace-nowrap">Истеҳсолкунанда</th>
+                        <th class="px-6 py-4 whitespace-nowrap">Маблағ</th>
+                        <th class="px-6 py-4 whitespace-nowrap">ЛО</th>
+                        <th class="px-6 py-4 whitespace-nowrap">Модел</th>
+                        <th class="px-6 py-4 whitespace-nowrap">Параметрҳои ГОСТ</th>
+                        <th class="px-6 py-4 whitespace-nowrap">Самсунг</th>
+                        <th class="px-6 py-4 whitespace-nowrap">Apple</th>
+                        <th class="px-6 py-4 whitespace-nowrap">Хитой</th>
+                        <th class="px-6 py-4 whitespace-nowrap">Эзоҳ</th>
+                        <th class="px-6 py-4 sticky right-0 z-10 bg-gray-50 dark:bg-gray-800/90">Амалҳо</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-50 dark:divide-gray-800 text-sm transition-colors">
                     {% for phone in phones %}
                     <tr class="hover:bg-gray-50/50 dark:hover:bg-gray-800/30 transition-colors">
-                        <td class="px-6 py-4">
+                        <td class="px-6 py-4 sticky left-0 z-10 bg-white dark:bg-[#1a1a1a]/90">
                             <div class="flex items-center gap-3">
                                 <div
                                     class="w-10 h-10 rounded-lg bg-gray-100 dark:bg-gray-800 flex items-center justify-center transition-colors">
@@ -152,7 +165,8 @@
                                     </svg>
                                 </div>
                                 <div>
-                                    <p class="font-bold text-gray-700 dark:text-gray-200 transition-colors">
+                                    <p
+                                        class="font-bold text-gray-700 dark:text-gray-200 transition-colors whitespace-nowrap">
                                         {{ phone.device_name }}
                                     </p>
                                     <p
@@ -162,47 +176,32 @@
                                 </div>
                             </div>
                         </td>
-                        <td class="px-6 py-4">
-                            {% if phone.user %}
-                            <div class="flex items-center gap-2">
-                                <div
-                                    class="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-[10px] font-bold text-blue-600 dark:text-blue-400 transition-colors">
-                                    {{ phone.user.username|first|upper }}
-                                </div>
-                                <span class="text-gray-600 dark:text-gray-300 transition-colors">
-                                    {{ phone.user.get_full_name|default:phone.user.username }}
-                                </span>
-                            </div>
-                            {% else %}
-                            <span class="text-gray-400 dark:text-gray-500 italic transition-colors">Тақсим
-                                нашудааст</span>
-                            {% endif %}
+                        <td class="px-6 py-4 text-gray-500 dark:text-gray-400 whitespace-nowrap">{{
+                            phone.protocol_number|default:"-" }}</td>
+                        <td class="px-6 py-4 text-gray-500 dark:text-gray-400 whitespace-nowrap">{{
+                            phone.conclusion_date|date:"d.m.Y"|default:"-" }}</td>
+                        <td class="px-6 py-4 text-gray-700 dark:text-gray-300 font-medium">{{
+                            phone.company_name|default:"-" }}</td>
+                        <td class="px-6 py-4 text-gray-500 dark:text-gray-400 max-w-xs truncate">{{
+                            phone.product_names|default:"-" }}</td>
+                        <td class="px-6 py-4 font-bold text-gray-900 dark:text-white">{{ phone.quantity }}</td>
+                        <td class="px-6 py-4 text-gray-500 dark:text-gray-400 max-w-xs truncate">{{
+                            phone.basis_documents|default:"-" }}</td>
+                        <td class="px-6 py-4 text-gray-500 dark:text-gray-400">{{ phone.manufacturer|default:"-" }}</td>
+                        <td class="px-6 py-4 font-bold text-blue-600 dark:text-blue-400">{{ phone.lab_fee|default:"0.00"
+                            }}</td>
+                        <td class="px-6 py-4 text-gray-500 dark:text-gray-400">{{ phone.lo_status|default:"-" }}</td>
+                        <td class="px-6 py-4 text-gray-500 dark:text-gray-400 whitespace-nowrap">{{
+                            phone.device_model|default:"-" }}</td>
+                        <td class="px-6 py-4 text-gray-500 dark:text-gray-400 max-w-xs truncate">{{
+                            phone.gost_parameters|default:"-" }}</td>
+                        <td class="px-6 py-4 text-gray-500 dark:text-gray-400">{{ phone.brand_samsung|default:"-" }}
                         </td>
-                        <td class="px-6 py-4 font-medium text-gray-500 dark:text-gray-400 transition-colors">
-                            {{ phone.phone_number }}
-                        </td>
-                        <td class="px-6 py-4">
-                            {% if phone.status == 'ACTIVE' %}
-                            <span
-                                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-green-50 dark:bg-green-900/20 text-[10px] font-bold text-green-600 dark:text-green-400 uppercase tracking-wider transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
-                                Фаол
-                            </span>
-                            {% elif phone.status == 'REPAIR' %}
-                            <span
-                                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-orange-50 dark:bg-orange-900/20 text-[10px] font-bold text-orange-600 dark:text-orange-400 uppercase tracking-wider transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span>
-                                Дар таъмир
-                            </span>
-                            {% else %}
-                            <span
-                                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gray-50 dark:bg-gray-800 text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider transition-colors">
-                                <span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span>
-                                Ғайрифаол
-                            </span>
-                            {% endif %}
-                        </td>
-                        <td class="px-6 py-4">
+                        <td class="px-6 py-4 text-gray-500 dark:text-gray-400">{{ phone.brand_apple|default:"-" }}</td>
+                        <td class="px-6 py-4 text-gray-500 dark:text-gray-400">{{ phone.brand_china|default:"-" }}</td>
+                        <td class="px-6 py-4 text-gray-400 dark:text-gray-500 italic">{{ phone.notes|default:"" }}</td>
+
+                        <td class="px-6 py-4 sticky right-0 z-10 bg-white dark:bg-[#1a1a1a]/90">
                             <div class="flex gap-2 text-gray-400 dark:text-gray-500 transition-colors">
                                 <button class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -223,7 +222,7 @@
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="5"
+                        <td colspan="17"
                             class="px-6 py-20 text-center text-gray-400 dark:text-gray-500 transition-colors">Ягон
                             таҷҳизот ёфт нашуд.</td>
                     </tr>
