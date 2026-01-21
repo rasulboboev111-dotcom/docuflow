@@ -38,9 +38,9 @@
             </div>
             <div class="mt-4">
                 <div class="text-3xl font-extrabold text-gray-900 dark:text-white">
-                    {{ stats.total_incoming|default:"1,240" }}</div>
+                    {{ stats.total|default:"0" }}</div>
                 <div class="text-sm font-bold text-gray-400 dark:text-gray-500 mt-1 uppercase tracking-widest">Ҳамагӣ
-                    воридотӣ</div>
+                    ҳуҷҷатҳо</div>
             </div>
         </div>
 
@@ -60,7 +60,7 @@
                     class="text-[10px] font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 px-2 py-0.5 rounded uppercase tracking-tighter">Нав</span>
             </div>
             <div class="mt-4">
-                <div class="text-3xl font-extrabold text-gray-900 dark:text-white">{{ stats.pending|default:"18" }}
+                <div class="text-3xl font-extrabold text-gray-900 dark:text-white">{{ stats.pending|default:"0" }}
                 </div>
                 <div class="text-sm font-bold text-gray-400 dark:text-gray-500 mt-1 uppercase tracking-widest">Дар
                     баррасӣ</div>
@@ -82,7 +82,7 @@
                     шуд</span>
             </div>
             <div class="mt-4">
-                <div class="text-3xl font-extrabold text-gray-900 dark:text-white">{{ stats.approved|default:"856" }}
+                <div class="text-3xl font-extrabold text-gray-900 dark:text-white">{{ stats.approved|default:"0" }}
                 </div>
                 <div class="text-sm font-bold text-gray-400 dark:text-gray-500 mt-1 uppercase tracking-widest">Имзошуда
                 </div>
@@ -105,7 +105,7 @@
                     шуд</span>
             </div>
             <div class="mt-4">
-                <div class="text-3xl font-extrabold text-gray-900 dark:text-white">{{ stats.rejected|default:"42" }}
+                <div class="text-3xl font-extrabold text-gray-900 dark:text-white">{{ stats.rejected|default:"0" }}
                 </div>
                 <div class="text-sm font-bold text-gray-400 dark:text-gray-500 mt-1 uppercase tracking-widest">Радшуда
                 </div>

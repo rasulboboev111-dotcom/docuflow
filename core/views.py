@@ -132,6 +132,7 @@ def dashboard(request):
 @login_required
 def monitoring_list(request):
     from documents.models import Document
+    from django.db import models
     # Documents that are pending at some stage
     pending_docs = Document.objects.exclude(status__in=[Document.Status.APPROVED, Document.Status.ARCHIVED, Document.Status.REJECTED])
 
@@ -152,11 +153,20 @@ def monitoring_list(request):
             pending_docs = pending_docs.filter(status=Document.Status.PENDING_DIRECTOR)
         else:
             pending_docs = pending_docs.none()
+    
+    # Search
+    search_query = request.GET.get('q', '')
+    if search_query:
+        pending_docs = pending_docs.filter(
+            models.Q(title__icontains=search_query) | 
+            models.Q(sender__icontains=search_query)
+        )
             
     return render(request, 'core/monitoring.html', {
         'documents': pending_docs,
         'total_count': pending_docs.count(),
-        'stats': _get_global_stats()
+        'stats': _get_global_stats(),
+        'search_query': search_query,
     })
 
 @login_required

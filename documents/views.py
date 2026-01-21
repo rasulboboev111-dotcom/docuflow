@@ -10,7 +10,16 @@ from django.contrib import messages
 def archive_list(request):
     documents = Document.objects.filter(status=Document.Status.ARCHIVED) | Document.objects.filter(status=Document.Status.APPROVED)
     
+    # Search
+    search_query = request.GET.get('q', '')
+    if search_query:
+        documents = documents.filter(
+            models.Q(title__icontains=search_query) | 
+            models.Q(sender__icontains=search_query)
+        )
+    
     stats = {
+        'total': Document.objects.count(),
         'total_incoming': Document.objects.filter(doc_type=Document.DocType.INCOMING).count(),
         'pending': Document.objects.exclude(status__in=[Document.Status.APPROVED, Document.Status.ARCHIVED, Document.Status.REJECTED]).count(),
         'approved': Document.objects.filter(status__in=[Document.Status.APPROVED, Document.Status.ARCHIVED]).count(),
@@ -20,7 +29,8 @@ def archive_list(request):
     return render(request, 'documents/archive_list.html', {
         'documents': documents,
         'total_count': documents.count(),
-        'stats': stats
+        'stats': stats,
+        'search_query': search_query,
     })
 
 @login_required
@@ -105,6 +115,7 @@ def document_list(request):
     
     # Stats for the bottom cards
     stats = {
+        'total': Document.objects.count(),
         'total_incoming': Document.objects.filter(doc_type=Document.DocType.INCOMING).count(),
         'pending': Document.objects.exclude(status__in=[Document.Status.APPROVED, Document.Status.ARCHIVED, Document.Status.REJECTED]).count(),
         'approved': Document.objects.filter(status__in=[Document.Status.APPROVED, Document.Status.ARCHIVED]).count(),

@@ -7,8 +7,21 @@ from django.db.models import Count
 def phone_list(request):
     from django.utils import timezone
     from datetime import timedelta
+    from django.db import models
     
     phones = MobilePhone.objects.all().select_related('user')
+    
+    # Search
+    search_query = request.GET.get('q', '')
+    if search_query:
+        phones = phones.filter(
+            models.Q(device_name__icontains=search_query) | 
+            models.Q(serial_number__icontains=search_query) |
+            models.Q(phone_number__icontains=search_query) |
+            models.Q(user__username__icontains=search_query) |
+            models.Q(user__first_name__icontains=search_query) |
+            models.Q(user__last_name__icontains=search_query)
+        )
     
     # 1. Basic Stats
     total_count = phones.count()
@@ -38,5 +51,6 @@ def phone_list(request):
         'active_percent': active_percent,
         'new_repair_count': new_repair_count,
         'growth': growth,
+        'search_query': search_query,
     }
     return render(request, 'registry/phone_list.html', context)

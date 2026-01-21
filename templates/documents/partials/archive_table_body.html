@@ -1,0 +1,79 @@
+{% for doc in documents %}
+<tr class="hover:bg-gray-50/50 dark:hover:bg-gray-800/30 transition-colors">
+    <td class="px-6 py-4">
+        <div class="flex items-center gap-3">
+            <!-- File Icon based on extension -->
+            <div class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 transition-colors
+                {% if '.pdf' in doc.file.name|lower %}bg-red-50 dark:bg-red-900/20 text-red-500 dark:text-red-400
+                {% elif '.doc' in doc.file.name|lower %}bg-blue-50 dark:bg-blue-900/20 text-blue-500 dark:text-blue-400
+                {% elif '.xls' in doc.file.name|lower %}bg-green-50 dark:bg-green-900/20 text-green-500 dark:text-green-400
+                {% else %}bg-gray-50 dark:bg-gray-800 text-gray-500 dark:text-gray-400{% endif %}">
+                {% if '.pdf' in doc.file.name|lower %}
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                    <path
+                        d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9v-2h2v2zm0-4H9V7h2v5z" />
+                </svg>
+                {% elif '.doc' in doc.file.name|lower %}
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                    <path
+                        d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z" />
+                </svg>
+                {% else %}
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                    <path
+                        d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9l-7-7zm0 1.5L18.5 9H13V3.5zM17 19H7v-2h10v2zm0-4H7v-2h10v2zm0-4H7V9h10v2z" />
+                </svg>
+                {% endif %}
+            </div>
+            <div class="overflow-hidden">
+                <p class="font-bold text-gray-700 dark:text-gray-200 truncate max-w-xs transition-colors">
+                    {{ doc.title }}
+                </p>
+                <p class="text-[10px] text-gray-400 dark:text-gray-500 uppercase tracking-tighter transition-colors">
+                    {{ doc.file.size|filesizeformat|default:"2.4 MB" }}
+                </p>
+            </div>
+        </div>
+    </td>
+    <td class="px-6 py-4">
+        {% if doc.doc_type == 'PROTOCOL' %}
+        <span class="text-blue-600 dark:text-blue-400 font-bold text-xs transition-colors">Протокол</span>
+        {% elif doc.doc_type == 'INTERNAL' %}
+        <span class="text-purple-600 dark:text-purple-400 font-bold text-xs transition-colors">Дохилӣ</span>
+        {% else %}
+        <span class="text-gray-600 dark:text-gray-400 font-bold text-xs transition-colors">
+            {{ doc.get_doc_type_display }}
+        </span>
+        {% endif %}
+    </td>
+    <td class="px-6 py-4 text-gray-500 dark:text-gray-400 font-medium transition-colors">
+        {{ doc.updated_at|date:"d.m.Y, H:i" }}
+    </td>
+    <td class="px-6 py-4 text-right">
+        <div class="flex justify-end gap-3 text-gray-400 dark:text-gray-500">
+            <a href="{% url 'document_detail' doc.pk %}"
+                class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+            </a>
+            <a href="{{ doc.file.url }}" download
+                class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1M12 4v12m0 0l-4-4m4 4l4-4" />
+                </svg>
+            </a>
+        </div>
+    </td>
+</tr>
+{% empty %}
+<tr>
+    <td colspan="4" class="px-6 py-20 text-center text-gray-400 dark:text-gray-500">
+        Архив холӣ аст.
+    </td>
+</tr>
+{% endfor %}

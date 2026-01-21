@@ -1,0 +1,101 @@
+{% for doc in documents %}
+{% url 'document_detail' doc.pk as detail_url %}
+<tr class="hover:bg-gray-50/20 dark:hover:bg-gray-800/20 transition-all cursor-pointer group"
+    onclick="window.location.href='{{ detail_url }}';">
+    <td class="px-8 py-6 font-bold text-blue-600 dark:text-blue-400 text-xs transition-colors">
+        № {{ doc.id }}-B
+    </td>
+    <td class="px-8 py-6">
+        <div>
+            <p class="font-bold text-gray-900 dark:text-gray-200 text-sm transition-colors">
+                {{ doc.title }}
+            </p>
+            <p class="text-[10px] text-gray-400 dark:text-gray-500 mt-1 uppercase tracking-tighter transition-colors">
+                Приоритет:
+                <span
+                    class="{% if doc.priority == 'HIGH' or doc.priority == 'URGENT' %}text-red-500 dark:text-red-400{% elif doc.priority == 'NORMAL' %}text-blue-500 dark:text-blue-400{% else %}text-gray-500 dark:text-gray-500{% endif %} font-bold">
+                    {{ doc.get_priority_display }}
+                </span>
+            </p>
+        </div>
+    </td>
+    <td class="px-8 py-6">
+        <div class="flex items-center gap-2">
+            <div
+                class="w-7 h-7 rounded-lg bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-[9px] font-bold text-gray-400 dark:text-gray-500 uppercase transition-colors">
+                {{ doc.sender|slice:":2"|default:"ТТ" }}
+            </div>
+            <span class="font-medium text-gray-600 dark:text-gray-400 text-xs transition-colors">
+                {{ doc.sender|default:"ЧДММ 'ТехноТаҷ'" }}
+            </span>
+        </div>
+    </td>
+    <td class="px-8 py-6 text-gray-500 dark:text-gray-400 text-xs font-medium transition-colors">
+        {{ doc.created_at|date:"d.m.Y" }}
+    </td>
+    <td class="px-8 py-6">
+        {% if doc.status == 'APPROVED' %}
+        <div
+            class="bg-green-50 dark:bg-green-900/20 px-3 py-1.5 rounded-lg flex flex-col items-center transition-colors">
+            <span
+                class="text-[10px] font-bold text-green-600 dark:text-green-400 uppercase tracking-tighter">Имзо</span>
+            <span class="text-[10px] font-bold text-green-600 dark:text-green-400 uppercase tracking-tighter">шуд</span>
+        </div>
+        {% elif doc.status == 'REJECTED' %}
+        <span class="text-[10px] font-bold text-red-500 dark:text-red-400 uppercase transition-colors">Рад шуд</span>
+        {% elif 'PENDING' in doc.status %}
+        <div
+            class="bg-orange-50 dark:bg-orange-900/20 px-3 py-1.5 rounded-lg flex flex-col items-center transition-colors">
+            <span class="text-[10px] font-bold text-orange-400 uppercase tracking-tighter">Дар</span>
+            <span class="text-[10px] font-bold text-orange-400 uppercase tracking-tighter">назди {{
+                doc.get_status_display|slice:"8:" }}</span>
+        </div>
+        {% else %}
+        <div class="bg-blue-50 dark:bg-blue-900/20 px-3 py-1.5 rounded-lg flex flex-col items-center transition-colors">
+            <span class="text-[10px] font-bold text-blue-400 dark:text-blue-400 uppercase tracking-tighter">Дар</span>
+            <span
+                class="text-[10px] font-bold text-blue-400 dark:text-blue-400 uppercase tracking-tighter">баррасӣ</span>
+        </div>
+        {% endif %}
+    </td>
+    <td class="px-8 py-6 text-right">
+        <div
+            class="flex items-center justify-end gap-2 text-gray-400 dark:text-gray-500 opacity-0 group-hover:opacity-100 transition-opacity">
+            <a href="{% url 'document_detail' doc.pk %}" title="Дидан"
+                class="p-1.5 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path
+                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+            </a>
+            <a href="{{ doc.file.url }}" download title="Зеркашӣ"
+                class="p-1.5 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
+                onclick="event.stopPropagation();">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                </svg>
+            </a>
+            {% if user.role == 'REGISTRATOR' or user.is_superuser %}
+            <button type="button" title="Нест кардан"
+                class="p-1.5 hover:bg-red-50 dark:hover:bg-red-900/20 text-gray-400 dark:text-gray-500 hover:text-red-600 dark:hover:text-red-400 rounded-lg transition-colors"
+                data-url="{% url 'delete_document' doc.pk %}" data-title="{{ doc.title|escapejs }}"
+                onclick="confirmDelete(event, this.dataset.url, this.dataset.title);">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+                    </path>
+                </svg>
+            </button>
+            {% endif %}
+        </div>
+    </td>
+</tr>
+{% empty %}
+<tr>
+    <td colspan="6" class="px-8 py-20 text-center text-gray-400 dark:text-gray-500 text-sm italic transition-colors">
+        Ягон ҳуҷҷат ёфт нашуд.
+    </td>
+</tr>
+{% endfor %}

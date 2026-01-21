@@ -1,0 +1,42 @@
+{% for doc in documents %}
+{% url 'document_detail' doc.pk as detail_url %}
+<tr class="hover:bg-gray-50/50 dark:hover:bg-gray-800/30 transition-colors cursor-pointer"
+    onclick="window.location.href='{{ detail_url }}';">
+    <td class="px-6 py-4">
+        <div class="flex items-center gap-3">
+            <div
+                class="w-8 h-8 rounded bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-blue-600 dark:text-blue-400 transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                    </path>
+                </svg>
+            </div>
+            <span class="font-bold text-gray-700 dark:text-gray-300 transition-colors">
+                {{ doc.title }}
+            </span>
+        </div>
+    </td>
+    <td class="px-6 py-4">
+        <span
+            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-orange-50 dark:bg-orange-900/20 text-[10px] font-bold text-orange-600 dark:text-orange-400 uppercase tracking-widest transition-colors">
+            {{ doc.get_status_display }}
+        </span>
+    </td>
+    <td class="px-6 py-4 text-right font-medium text-gray-500 dark:text-gray-400 italic transition-colors">
+        {{ doc.updated_at|timesince }}
+    </td>
+    <td class="px-6 py-4 text-right">
+        <span
+            class="text-[10px] font-bold text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 px-2 py-0.5 rounded uppercase tracking-tighter transition-colors">
+            Дар мӯҳлат
+        </span>
+    </td>
+</tr>
+{% empty %}
+<tr>
+    <td colspan="4" class="px-6 py-20 text-center text-gray-400 dark:text-gray-500 text-sm italic">
+        Ҳеҷ ҳуҷҷати фаол дар интизорӣ нест.
+    </td>
+</tr>
+{% endfor %}
