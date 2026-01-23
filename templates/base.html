@@ -5,14 +5,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}DocuFlow{% endblock %}</title> {% load static %}
-    <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+    <link rel="icon" type="image/png" href="{% static 'favicon.png' %}">
 
     <!-- HTMX -->
     <script src="https://unpkg.com/htmx.org@1.9.10"></script>
 
     <!-- Temporary Tailwind CDN + DaisyUI for instant visualization -->
     <link href="https://cdn.jsdelivr.net/npm/daisyui@4.7.2/dist/full.min.css" rel="stylesheet" type="text/css" />
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.tailwindcss.com?plugins=typography,forms,aspect-ratio"></script>
 
     <!-- ApexCharts -->
     <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
@@ -141,6 +141,23 @@
         function confirmDelete(event, url, title) {
             event.preventDefault();
             event.stopPropagation();
+            if (confirm(`Оё шумо мутмаин ҳастед, ки ҳуҷҷати "${title}"-ро нест кардан мехоҳед?`)) {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = url;
+                const csrfInput = document.createElement('input');
+                csrfInput.type = 'hidden';
+                csrfInput.name = 'csrfmiddlewaretoken';
+                csrfInput.value = '{{ csrf_token }}';
+                form.appendChild(csrfInput);
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+
+        function confirmDocumentDelete(button) {
+            const url = button.getAttribute('data-url');
+            const title = button.getAttribute('data-title');
             if (confirm(`Оё шумо мутмаин ҳастед, ки ҳуҷҷати "${title}"-ро нест кардан мехоҳед?`)) {
                 const form = document.createElement('form');
                 form.method = 'POST';

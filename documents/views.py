@@ -6,6 +6,16 @@ from .forms import DocumentCreateForm
 from django.utils import timezone
 from django.contrib import messages
 from core.models import User
+import mammoth
+import os
+from django.core.files.base import ContentFile
+
+def verify_document(request, uuid):
+    doc = get_object_or_404(Document, uuid=uuid)
+    return render(request, 'documents/verify_result.html', {
+        'doc': doc,
+        'is_approved': doc.status in [Document.Status.APPROVED, Document.Status.ARCHIVED]
+    })
 
 @login_required
 def archive_list(request):
@@ -32,8 +42,16 @@ def archive_list(request):
         'rejected': Document.objects.filter(status=Document.Status.REJECTED).count(),
     }
     
+    # Pagination
+    from django.core.paginator import Paginator
+    per_page = request.GET.get('per_page', 20)
+    paginator = Paginator(documents, per_page)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+    
     return render(request, 'documents/archive_list.html', {
-        'documents': documents,
+        'documents': page_obj,
+        'page_obj': page_obj,
         'total_count': documents.count(),
         'stats': stats,
         'search_query': search_query,
@@ -68,7 +86,11 @@ def document_list(request):
     if doc_type == 'REJECTED':
         documents = Document.objects.filter(status=Document.Status.REJECTED)
     else:
-        documents = Document.objects.filter(doc_type=doc_type)
+        # Exclude Approved and Archived docs from main tabs (Incoming, Outgoing, etc.)
+        # They will only be visible in the "Archive" section.
+        documents = Document.objects.filter(doc_type=doc_type).exclude(
+            status__in=[Document.Status.APPROVED, Document.Status.ARCHIVED]
+        )
 
     # [NEW] Visibility Rules: Admin/Superuser or can_view_all sees everything
     if not (request.user.is_superuser or request.user.role == User.Role.ADMIN or request.user.can_view_all):
@@ -128,8 +150,16 @@ def document_list(request):
         'rejected': Document.objects.filter(status=Document.Status.REJECTED).count(),
     }
     
+    # Pagination
+    from django.core.paginator import Paginator
+    per_page = request.GET.get('per_page', 20)
+    paginator = Paginator(documents, per_page)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+
     context = {
-        'documents': documents,
+        'documents': page_obj,
+        'page_obj': page_obj,
         'total_count': documents.count(),
         'current_type': doc_type,
         'current_date': date_filter,
@@ -143,10 +173,43 @@ def document_detail(request, pk):
     doc = get_object_or_404(Document, pk=pk)
     signatures = doc.signatures.all()
     can_sign = doc.can_user_sign(request.user)
+    
+    docx_html = None
+    if ('.doc' in doc.file_extension or '.docx' in doc.file_extension) and doc.file:
+        try:
+            with doc.file.open('rb') as f:
+                res = mammoth.convert_to_html(f)
+                docx_html = res.value
+        except Exception as e:
+            # If doc is binary, mammoth will fail. We handle it in the template.
+            docx_html = None
+
+            
     return render(request, 'documents/document_detail.html', {
         'doc': doc, 
         'signatures': signatures,
-        'can_sign': can_sign
+        'can_sign': can_sign,
+        'docx_html': docx_html,
+        'preview_url': doc.get_preview_url()
+    })
+
+@login_required
+def document_preview(request, pk):
+    doc = get_object_or_404(Document, pk=pk)
+    
+    docx_html = None
+    if ('.doc' in doc.file_extension or '.docx' in doc.file_extension) and doc.file:
+        try:
+            with doc.file.open('rb') as f:
+                res = mammoth.convert_to_html(f)
+                docx_html = res.value
+        except Exception as e:
+            docx_html = None
+
+    return render(request, 'documents/document_full_preview.html', {
+        'doc': doc,
+        'docx_html': docx_html,
+        'preview_url': doc.get_preview_url()
     })
 
 @login_required
@@ -176,9 +239,24 @@ def sign_document(request, pk):
             doc.status = Document.Status.PENDING_DIRECTOR
         elif doc.status == Document.Status.PENDING_DIRECTOR:
             doc.status = Document.Status.APPROVED
+            # Apply Digital Signature (QR + Text) to PDF/DOCX
+            try:
+                doc.sign_file()
+            except Exception as e:
+                messages.error(request, f"Ҳатогӣ ҳангоми имзо гузоштан: {str(e)}")
+                # Depending on requirement, we might want to NOT save status if signing fails
+                # but for simplicity we keep status update if it reached this stage.
             
         doc.save()
-        messages.success(request, 'Ҳуҷҷат ба марҳилаи навбатии тасдиқ фиристода шуд.')
+        
+        if doc.status == Document.Status.APPROVED:
+            ext = doc.file_extension.lower()
+            if ext in ['.pdf', '.docx']:
+                messages.success(request, 'Ҳуҷҷат тасдиқ шуд ва имзои рақамӣ (QR) илова гардид.')
+            else:
+                messages.success(request, f'Ҳуҷҷат тасдиқ шуд. Диққат: барои тамғаи {ext} имзои графикии QR дар дохили файл дастгирӣ намешавад.')
+        else:
+            messages.success(request, 'Ҳуҷҷат ба марҳилаи навбатии тасдиқ фиристода шуд.')
         
     return redirect('document_detail', pk=pk)
 
@@ -220,6 +298,15 @@ def delete_document(request, pk):
             doc.file.delete(save=False)
         doc.delete()
         messages.success(request, 'Ҳуҷҷат бо муваффақият нест карда шуд.')
+        
+        # Determine redirection
+        next_url = request.GET.get('next')
+        if next_url:
+            return redirect(next_url)
+            
+        # Default: if it was archived/approved, go to archive, else document_list
+        if doc.status in [Document.Status.APPROVED, Document.Status.ARCHIVED]:
+            return redirect('archive_list')
         return redirect('document_list')
         
     return redirect('document_detail', pk=pk)

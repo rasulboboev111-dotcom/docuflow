@@ -1,0 +1,57 @@
+{% extends 'registration/login.html' %}
+{% comment %} Leveraging login layout for a clean, centered public page {% endcomment %}
+
+{% block title %}Тасдиқи ҳуҷҷат - DocuFlow{% endblock %}
+
+{% block content %}
+<div class="text-center">
+    <div class="mb-8">
+        {% if is_approved %}
+        <div
+            class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 mb-4">
+            <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+            </svg>
+        </div>
+        <h1 class="text-3xl font-black text-green-600 dark:text-green-400 tracking-tight">АСЛИ ҲУҶҶАТ</h1>
+        <p class="text-gray-500 dark:text-gray-400 mt-2 font-medium">Ин ҳуҷҷат расман тасдиқ шудааст.</p>
+        {% else %}
+        <div
+            class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 mb-4">
+            <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+        </div>
+        <h1 class="text-3xl font-black text-red-600 dark:text-red-400 tracking-tight">ТАСДИҚ НАШУДААСТ</h1>
+        <p class="text-gray-500 dark:text-gray-400 mt-2 font-medium">Ҳуҷҷат ҳанӯз дар марҳилаи баррасӣ аст ё рад
+            шудааст.</p>
+        {% endif %}
+    </div>
+
+    <div
+        class="bg-gray-50 dark:bg-gray-800/50 rounded-2xl p-6 text-left space-y-4 border border-gray-100 dark:border-gray-700">
+        <div>
+            <label class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Номи ҳуҷҷат</label>
+            <p class="text-sm font-bold text-gray-900 dark:text-white">{{ doc.title }}</p>
+        </div>
+        <div>
+            <label class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Ирсолкунанда</label>
+            <p class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ doc.sender|default:"—" }}</p>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+            <div>
+                <label class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Санаи сохт</label>
+                <p class="text-xs font-medium text-gray-600 dark:text-gray-400">{{ doc.created_at|date:"d.m.Y" }}</p>
+            </div>
+            <div>
+                <label class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Рақами UUID</label>
+                <p class="text-[9px] font-mono text-gray-400 truncate">{{ doc.uuid }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-8">
+        <a href="/" class="text-blue-600 dark:text-blue-400 text-sm font-bold hover:underline">Ба саҳифаи асосӣ</a>
+    </div>
+</div>
+{% endblock %}

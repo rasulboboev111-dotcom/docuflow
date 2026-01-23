@@ -25,6 +25,7 @@ urlpatterns = [
     path('', include('core.urls')),
     path('registry/', include('registry.urls')),
     path('documents/', include('documents.urls')),
+    path('verify/<uuid:uuid>/', __import__('documents.views', fromlist=['verify_document']).verify_document, name='verify_document'),
 ]
 
 if settings.DEBUG:

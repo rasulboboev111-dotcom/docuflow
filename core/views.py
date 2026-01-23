@@ -116,6 +116,19 @@ def dashboard(request):
             'type': 'doc'
         })
     
+    current_stage_status = Document.objects.latest('created_at').status if Document.objects.exists() else None
+    
+    # Calculate progress width for the visual workflow
+    status_to_width = {
+        'PENDING_ENGINEER': '0%',
+        'PENDING_MANAGER': '25%',
+        'PENDING_DEPUTY': '50%',
+        'PENDING_DIRECTOR': '75%',
+        'APPROVED': '100%',
+        'ARCHIVED': '100%',
+    }
+    progress_width = status_to_width.get(current_stage_status, '0%')
+
     context = {
         'pending_count': pending_count,
         'stats': stats,
@@ -124,7 +137,8 @@ def dashboard(request):
         'late_count': late_count,
         'recent_activities': recent_activities,
         'efficiency': efficiency,
-        'current_stage_status': Document.objects.latest('created_at').status if Document.objects.exists() else None
+        'current_stage_status': current_stage_status,
+        'progress_width': progress_width
     }
     
     return render(request, 'core/dashboard.html', context)
@@ -161,8 +175,16 @@ def monitoring_list(request):
             Q(sender__icontains=search_query)
         )
             
+    # Pagination
+    from django.core.paginator import Paginator
+    per_page = request.GET.get('per_page', 20)
+    paginator = Paginator(pending_docs, per_page)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+            
     return render(request, 'core/monitoring.html', {
-        'documents': pending_docs,
+        'documents': page_obj,
+        'page_obj': page_obj,
         'total_count': pending_docs.count(),
         'stats': _get_global_stats(),
         'search_query': search_query,

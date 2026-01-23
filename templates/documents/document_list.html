@@ -1,6 +1,5 @@
 {% extends 'base.html' %} {% block title %}Гардиши ҳуҷҷатҳо - DocuFlow{% endblock %} {% block content %}
 <div class="space-y-6">
-    <!-- Breadcrumbs -->
     <div class="flex items-center justify-between">
         <div class="flex items-center gap-2 text-sm text-gray-400 dark:text-gray-500 font-medium transition-colors">
             <span>Ҳуҷҷатҳо</span>
@@ -10,110 +9,87 @@
             <span class="text-gray-900 dark:text-white transition-colors">Гардиш</span>
         </div>
     </div>
-
 </div>
 
-<!-- Stats Grid -->
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-    <!-- Total Incoming -->
     <div
         class="bg-white dark:bg-[#1a1a1a] p-6 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm flex flex-col justify-between transition-colors">
         <div class="flex items-center justify-between">
-            <div class="bg-indigo-50 dark:bg-indigo-900/20 p-2.5 rounded-xl">
-                <svg class="w-6 h-6 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor"
+            <div class="bg-indigo-50 dark:bg-indigo-900/20 p-2.5 rounded-xl"><svg
+                    class="w-6 h-6 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor"
                     viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10">
                     </path>
-                </svg>
-            </div>
+                </svg></div>
             <span
                 class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/20 px-2 py-0.5 rounded uppercase tracking-tighter">Умумӣ</span>
         </div>
         <div class="mt-4">
-            <div class="text-3xl font-extrabold text-gray-900 dark:text-white">
-                {{ stats.total|default:"0" }}
-            </div>
+            <div class="text-3xl font-extrabold text-gray-900 dark:text-white">{{ stats.total|default:"0" }}</div>
             <div class="text-sm font-bold text-gray-400 dark:text-gray-500 mt-1 uppercase tracking-widest">Ҳамагӣ
                 ҳуҷҷатҳо</div>
         </div>
     </div>
-
-    <!-- In Review -->
     <div
         class="bg-white dark:bg-[#1a1a1a] p-6 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm flex flex-col justify-between transition-colors">
         <div class="flex items-center justify-between">
-            <div class="bg-blue-50 dark:bg-blue-900/20 p-2.5 rounded-xl">
-                <svg class="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor"
+            <div class="bg-blue-50 dark:bg-blue-900/20 p-2.5 rounded-xl"><svg
+                    class="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor"
                     viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
                     </path>
-                </svg>
-            </div>
+                </svg></div>
             <span
                 class="text-[10px] font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 px-2 py-0.5 rounded uppercase tracking-tighter">Нав</span>
         </div>
         <div class="mt-4">
-            <div class="text-3xl font-extrabold text-gray-900 dark:text-white">
-                {{ stats.pending|default:"0" }}
-            </div>
+            <div class="text-3xl font-extrabold text-gray-900 dark:text-white">{{ stats.pending|default:"0" }}</div>
             <div class="text-sm font-bold text-gray-400 dark:text-gray-500 mt-1 uppercase tracking-widest">Дар баррасӣ
             </div>
         </div>
     </div>
-
-    <!-- Approved -->
     <div
         class="bg-white dark:bg-[#1a1a1a] p-6 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm flex flex-col justify-between transition-colors">
         <div class="flex items-center justify-between">
-            <div class="bg-green-50 dark:bg-green-900/20 p-2.5 rounded-xl">
-                <svg class="w-6 h-6 text-green-600 dark:text-green-400" fill="none" stroke="currentColor"
+            <div class="bg-green-50 dark:bg-green-900/20 p-2.5 rounded-xl"><svg
+                    class="w-6 h-6 text-green-600 dark:text-green-400" fill="none" stroke="currentColor"
                     viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                </svg>
-            </div>
+                </svg></div>
             <span
                 class="text-[10px] font-bold text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 px-2 py-0.5 rounded uppercase tracking-tighter">Иҷро
                 шуд</span>
         </div>
         <div class="mt-4">
-            <div class="text-3xl font-extrabold text-gray-900 dark:text-white">
-                {{ stats.approved|default:"0" }}
-            </div>
+            <div class="text-3xl font-extrabold text-gray-900 dark:text-white">{{ stats.approved|default:"0" }}</div>
             <div class="text-sm font-bold text-gray-400 dark:text-gray-500 mt-1 uppercase tracking-widest">Имзошуда
             </div>
         </div>
     </div>
-
-    <!-- Rejected -->
     <div
         class="bg-white dark:bg-[#1a1a1a] p-6 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm flex flex-col justify-between transition-colors">
         <div class="flex items-center justify-between">
-            <div class="bg-red-50 dark:bg-red-900/20 p-2.5 rounded-xl">
-                <svg class="w-6 h-6 text-red-600 dark:text-red-400" fill="none" stroke="currentColor"
+            <div class="bg-red-50 dark:bg-red-900/20 p-2.5 rounded-xl"><svg
+                    class="w-6 h-6 text-red-600 dark:text-red-400" fill="none" stroke="currentColor"
                     viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
                     </path>
-                </svg>
-            </div>
+                </svg></div>
             <span
                 class="text-[10px] font-bold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 px-2 py-0.5 rounded uppercase tracking-tighter">Рад
                 шуд</span>
         </div>
         <div class="mt-4">
-            <div class="text-3xl font-extrabold text-gray-900 dark:text-white">
-                {{ stats.rejected|default:"0" }}
-            </div>
+            <div class="text-3xl font-extrabold text-gray-900 dark:text-white">{{ stats.rejected|default:"0" }}</div>
             <div class="text-sm font-bold text-gray-400 dark:text-gray-500 mt-1 uppercase tracking-widest">Радшуда</div>
         </div>
     </div>
 </div>
 
-<!-- Content Card -->
 <div
     class="mt-6 bg-white dark:bg-[#1a1a1a] rounded-[32px] border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden transition-colors">
-    <!-- Tabs & Filters -->
     <div class="px-8 py-4 border-b border-gray-50 dark:border-gray-800 flex items-center justify-between">
         <div class="flex gap-8">
             <a href="?type=INCOMING&date={{ current_date }}&q={{ search_query }}"
@@ -155,13 +131,11 @@
                 <span>Рад шуд</span>
             </a>
         </div>
-
         <div class="flex items-center gap-4">
-            <!-- Search Input -->
             <form method="get" class="relative group">
-                <input type="hidden" name="type" value="{{ current_type }}"> <input type="hidden" name="date"
-                    value="{{ current_date }}">
-                <input type="text" name="q" value="{{ search_query|default:'' }}" placeholder="Ҷустуҷӯи ҳуҷҷат..."
+                <input type="hidden" name="type" value="{{ current_type }}">
+                <input type="hidden" name="date" value="{{ current_date }}">
+                <input type="text" name="q" value="{{ search_query|default:'' }}" placeholder="ҶустуҶӯи ҳуҷҷат..."
                     class="w-64 bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700 rounded-2xl py-2.5 pl-11 pr-4 text-xs font-medium focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 dark:text-gray-200 transition-all outline-none">
                 <div class="absolute left-4 top-2.5 text-gray-400 group-focus-within:text-blue-500 transition-colors">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -170,27 +144,17 @@
                     </svg>
                 </div>
             </form>
-
             <div class="h-8 w-[1px] bg-gray-100 dark:bg-gray-800 mx-2"></div>
-
             <div class="flex bg-gray-50 dark:bg-gray-800/50 p-1 rounded-xl">
                 <a href="?date=today&type={{ current_type }}&q={{ search_query }}"
-                    class="px-4 py-2 rounded-lg text-xs font-bold transition-all {% if current_date == 'today' %}bg-white dark:bg-gray-700 text-blue-600 dark:text-blue-400 shadow-sm{% else %}text-gray-400 hover:text-gray-600{% endif %}">
-                    Имрӯз
-                </a>
+                    class="px-4 py-2 rounded-lg text-xs font-bold transition-all {% if current_date == 'today' %}bg-white dark:bg-gray-700 text-blue-600 dark:text-blue-400 shadow-sm{% else %}text-gray-400 hover:text-gray-600{% endif %}">Имрӯз</a>
                 <a href="?date=week&type={{ current_type }}&q={{ search_query }}"
-                    class="px-4 py-2 rounded-lg text-xs font-bold transition-all {% if current_date == 'week' %}bg-white dark:bg-gray-700 text-blue-600 dark:text-blue-400 shadow-sm{% else %}text-gray-400 hover:text-gray-600{% endif %}">
-                    Ҳафта
-                </a>
+                    class="px-4 py-2 rounded-lg text-xs font-bold transition-all {% if current_date == 'week' %}bg-white dark:bg-gray-700 text-blue-600 dark:text-blue-400 shadow-sm{% else %}text-gray-400 hover:text-gray-600{% endif %}">Ҳафта</a>
                 <a href="?date=month&type={{ current_type }}&q={{ search_query }}"
-                    class="px-4 py-2 rounded-lg text-xs font-bold transition-all {% if current_date == 'month' or not current_date %}bg-white dark:bg-gray-700 text-blue-600 dark:text-blue-400 shadow-sm{% else %}text-gray-400 hover:text-gray-600{% endif %}">
-                    Моҳ
-                </a>
+                    class="px-4 py-2 rounded-lg text-xs font-bold transition-all {% if current_date == 'month' or not current_date %}bg-white dark:bg-gray-700 text-blue-600 dark:text-blue-400 shadow-sm{% else %}text-gray-400 hover:text-gray-600{% endif %}">Моҳ</a>
             </div>
         </div>
     </div>
-
-    <!-- Table Section -->
     <div class="overflow-x-auto min-h-[400px]">
         <table class="w-full text-left border-collapse">
             <thead>
@@ -209,55 +173,57 @@
             </tbody>
         </table>
     </div>
-
-    <!-- Pagination -->
     <div
         class="px-8 py-6 bg-gray-50/30 dark:bg-gray-800/20 border-t border-gray-50 dark:border-gray-800 flex items-center justify-between">
         <p class="text-[11px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest">
-            Намоиши 1-10 аз
-            {{ total_count }}
-            ҳуҷҷат
+            Намоиши {{ documents.start_index }}-{{ documents.end_index }} аз {{ total_count }} ҳуҷҷат
         </p>
         <div class="flex items-center gap-2">
-            <button
+            {% if documents.has_previous %}
+            <a href="?page={{ documents.previous_page_number }}&type={{ current_type }}&date={{ current_date }}&q={{ search_query }}"
                 class="p-2 rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-400 hover:text-blue-600 transition-all shadow-sm">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path d="M15 19l-7-7 7-7"></path>
                 </svg>
+            </a>
+            {% else %}
+            <button disabled
+                class="p-2 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700 text-gray-300 cursor-not-allowed">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path d="M15 19l-7-7 7-7"></path>
+                </svg>
             </button>
+            {% endif %}
+
             <div class="flex gap-1">
+                {% for num in documents.paginator.page_range %}
+                {% if documents.number == num %}
                 <span
-                    class="w-8 h-8 flex items-center justify-center rounded-xl bg-blue-600 text-white text-[11px] font-black shadow-lg shadow-blue-500/20">1</span>
-                <span
-                    class="w-8 h-8 flex items-center justify-center rounded-xl bg-white dark:bg-gray-800 text-gray-400 text-[11px] font-bold hover:bg-gray-50 transition-colors cursor-pointer">2</span>
-                <span
-                    class="w-8 h-8 flex items-center justify-center rounded-xl bg-white dark:bg-gray-800 text-gray-400 text-[11px] font-bold hover:bg-gray-50 transition-colors cursor-pointer">3</span>
+                    class="w-8 h-8 flex items-center justify-center rounded-xl bg-blue-600 text-white text-[11px] font-black shadow-lg shadow-blue-500/20">{{ num }}</span>
+                {% elif num > documents.number|add:'-3' and num < documents.number|add:'3' %} <a
+                    href="?page={{ num }}&type={{ current_type }}&date={{ current_date }}&q={{ search_query }}"
+                    class="w-8 h-8 flex items-center justify-center rounded-xl bg-white dark:bg-gray-800 text-gray-400 text-[11px] font-bold hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                    {{ num }}</a>
+                    {% endif %}
+                    {% endfor %}
             </div>
-            <button
+
+            {% if documents.has_next %}
+            <a href="?page={{ documents.next_page_number }}&type={{ current_type }}&date={{ current_date }}&q={{ search_query }}"
                 class="p-2 rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-400 hover:text-blue-600 transition-all shadow-sm">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path d="M9 5l7 7-7 7"></path>
                 </svg>
+            </a>
+            {% else %}
+            <button disabled
+                class="p-2 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700 text-gray-300 cursor-not-allowed">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path d="M9 5l7 7-7 7"></path>
+                </svg>
             </button>
+            {% endif %}
         </div>
     </div>
 </div>
-<script>
-    function confirmDocumentDelete(event, url, title) {
-        event.preventDefault();
-        event.stopPropagation();
-        if (confirm(`Оё шумо мутмаин ҳастед, ки ҳуҷҷати "${title}"-ро нест кардан мехоҳед?`)) {
-            const form = document.createElement('form');
-            form.method = 'POST';
-            form.action = url;
-            const csrfInput = document.createElement('input');
-            csrfInput.type = 'hidden';
-            csrfInput.name = 'csrfmiddlewaretoken';
-            csrfInput.value = '{{ csrf_token }}';
-            form.appendChild(csrfInput);
-            document.body.appendChild(form);
-            form.submit();
-        }
-    }
-</script>
 {% endblock %}

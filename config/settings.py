@@ -160,3 +160,13 @@ INTERNAL_IPS = [
 # If you have npm installed, this should work. 
 # If not, the user might need to install Node.js.
 NPM_BIN_PATH = r"C:\Program Files\nodejs\npm.cmd"
+
+# Document Preview Iframe support
+X_FRAME_OPTIONS = 'SAMEORIGIN'
+
+# File Upload Size Limits (10MB)
+DATA_UPLOAD_MAX_MEMORY_SIZE = 10485760  # 10 MB
+FILE_UPLOAD_MAX_MEMORY_SIZE = 10485760  # 10 MB
+
+# Document Verification Domain
+VERIFICATION_DOMAIN = env('VERIFICATION_DOMAIN', default='https://docuflow.tj')

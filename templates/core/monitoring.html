@@ -160,29 +160,53 @@
         <div
             class="px-8 py-6 bg-gray-50/30 dark:bg-gray-800/20 border-t border-gray-50 dark:border-gray-800 flex items-center justify-between">
             <p class="text-[11px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest">
-                Намоиши 1-10 аз
-                {{ total_count }}
-                ҳуҷҷат
+                Намоиши {{ documents.start_index }}-{{ documents.end_index }} аз {{ total_count }} ҳуҷҷат
             </p>
             <div class="flex items-center gap-2 font-bold">
-                <button
+                {% if documents.has_previous %}
+                <a href="?page={{ documents.previous_page_number }}&q={{ search_query }}"
                     class="w-10 h-10 flex items-center justify-center rounded-xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 text-gray-400 hover:text-blue-500 transition-all shadow-sm">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path d="M15 19l-7-7 7-7"></path>
                     </svg>
+                </a>
+                {% else %}
+                <button disabled
+                    class="w-10 h-10 flex items-center justify-center rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700 text-gray-300 cursor-not-allowed">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path d="M15 19l-7-7 7-7"></path>
+                    </svg>
                 </button>
+                {% endif %}
+
                 <div class="flex gap-1 text-[11px]">
+                    {% for num in documents.paginator.page_range %}
+                    {% if documents.number == num %}
                     <span
-                        class="w-8 h-8 flex items-center justify-center rounded-xl bg-blue-600 text-white font-black shadow-lg shadow-blue-500/20">1</span>
-                    <span
-                        class="w-8 h-8 flex items-center justify-center rounded-xl bg-white dark:bg-gray-800 text-gray-400 font-bold hover:bg-gray-50 transition-colors cursor-pointer">2</span>
+                        class="w-8 h-8 flex items-center justify-center rounded-xl bg-blue-600 text-white font-black shadow-lg shadow-blue-500/20">{{ num }}</span>
+                    {% elif num > documents.number|add:'-3' and num < documents.number|add:'3' %} <a
+                        href="?page={{ num }}&q={{ search_query }}"
+                        class="w-8 h-8 flex items-center justify-center rounded-xl bg-white dark:bg-gray-800 text-gray-400 font-bold hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors cursor-pointer">
+                        {{ num }}</a>
+                        {% endif %}
+                        {% endfor %}
                 </div>
-                <button
+
+                {% if documents.has_next %}
+                <a href="?page={{ documents.next_page_number }}&q={{ search_query }}"
                     class="w-10 h-10 flex items-center justify-center rounded-xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 text-gray-400 hover:text-blue-500 transition-all shadow-sm">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path d="M9 5l7 7-7 7"></path>
                     </svg>
+                </a>
+                {% else %}
+                <button disabled
+                    class="w-10 h-10 flex items-center justify-center rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700 text-gray-300 cursor-not-allowed">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path d="M9 5l7 7-7 7"></path>
+                    </svg>
                 </button>
+                {% endif %}
             </div>
         </div>
     </div>

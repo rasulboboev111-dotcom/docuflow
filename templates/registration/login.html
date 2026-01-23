@@ -4,7 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Воридот - DocuFlow</title>
+    <title>Воридот - DocuFlow</title> {% load static %}
+    <link rel="icon" type="image/png" href="{% static 'favicon.png' %}">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -51,17 +52,13 @@
     <div
         class="max-w-md w-full bg-white dark:bg-[#1a1a1a] p-10 rounded-3xl shadow-xl dark:shadow-2xl border border-gray-100 dark:border-gray-800 transition-all duration-300">
         <div class="text-center mb-10">
-            <div
-                class="inline-block bg-blue-600 p-3 rounded-2xl mb-4 shadow-lg shadow-blue-100 dark:shadow-blue-900/20">
-                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
-                    </path>
-                </svg>
+            {% load static %}
+            <div class="flex justify-center mb-8">
+                <img src="{% static 'images/logo.png' %}" alt="Logo" class="max-h-36 w-auto">
             </div>
-            <h1 class="text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight transition-colors">DocuFlow
-            </h1>
-            <p class="text-gray-400 dark:text-gray-500 mt-2 text-sm font-medium transition-colors">Системаи идоракунии
+            <p
+                class="text-gray-400 dark:text-gray-500 mt-2 text-sm font-medium transition-colors uppercase tracking-widest">
+                Системаи идоракунии
                 ҳуҷҷатҳо</p>
         </div>
 

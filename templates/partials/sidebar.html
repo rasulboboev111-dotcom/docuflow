@@ -1,14 +1,8 @@
 <aside
     class="w-64 bg-white dark:bg-[#1a1a1a] border-r border-gray-200 dark:border-gray-800 flex flex-col transition-colors duration-300">
-    <div class="p-6 flex items-center gap-3">
-        <div class="bg-blue-600 p-2 rounded-lg">
-            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
-                </path>
-            </svg>
-        </div>
-        <span class="text-xl font-bold tracking-tight dark:text-white">DocuFlow</span>
+    <div class="px-2 py-8 flex justify-center">
+        {% load static %}
+        <img src="{% static 'images/logo.png' %}" alt="Logo" class="w-full h-auto">
     </div>
 
     <nav class="flex-1 px-4 py-4 space-y-6 overflow-y-auto font-medium">
@@ -43,7 +37,7 @@
                             d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.183.394l-1.192.794a2 2 0 01-2.227 0l-1.192-.794a2 2 0 00-1.183-.394L1.72 14.86a6 6 0 01-3.86-.517l-.318-.158a6 6 0 00-3.86-.517l-2.387.477a2 2 0 00-1.022.547l-1.192.795a2 2 0 01-2.227 0l-1.192-.795z">
                         </path>
                     </svg>
-                    <span>Реестри телефонҳо</span>
+                    <span>Реестр</span>
                 </a>
                 {% endif %}
                 <a href="{% url 'reports_list' %}"

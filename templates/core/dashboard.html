@@ -264,8 +264,7 @@
             <div class="flex items-center justify-between relative max-w-4xl mx-auto px-4">
                 <!-- Segmented Lines -->
                 <div class="absolute top-[24px] left-[48px] right-[48px] h-0.5 bg-gray-100 dark:bg-gray-800 z-0">
-                    <div class="h-full bg-green-500 transition-all duration-1000"
-                        style="width: {% if current_stage_status == 'PENDING_ENGINEER' %}0%{% elif current_stage_status == 'PENDING_MANAGER' %}25%{% elif current_stage_status == 'PENDING_DEPUTY' %}50%{% elif current_stage_status == 'PENDING_DIRECTOR' %}75%{% elif current_stage_status == 'APPROVED' or current_stage_status == 'ARCHIVED' %}100%{% else %}0%{% endif %};">
+                    <div class="h-full bg-green-500 transition-all duration-1000" style="width: {{ progress_width }};">
                     </div>
                 </div>
 
@@ -411,7 +410,8 @@
                     <div class="flex-1">
                         <p
                             class="text-sm font-bold text-gray-800 dark:text-gray-200 group-hover:text-blue-600 transition-colors">
-                            {{ activity.title }}</p> <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">{{ activity.date }}</p>
+                            {{ activity.title }}</p>
+                        <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">{{ activity.date }}</p>
                     </div>
                 </div>
                 {% endfor %}

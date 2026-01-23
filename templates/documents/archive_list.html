@@ -162,35 +162,61 @@
             class="px-6 py-4 bg-gray-50 dark:bg-gray-800/50 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between transition-colors">
             <span
                 class="text-[11px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest transition-colors">
-                Намоиши 1-10 аз
-                {{ total_count }}
-                ҳуҷҷат
+                Намоиши {{ documents.start_index }}-{{ documents.end_index }} аз {{ total_count }} ҳуҷҷат
             </span>
             <div class="flex items-center gap-2 font-bold">
-                <button
+                {% if documents.has_previous %}
+                <a href="?page={{ documents.previous_page_number }}&q={{ search_query }}&type={{ request.GET.type }}"
                     class="w-8 h-8 flex items-center justify-center rounded bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 text-gray-400 dark:text-gray-500 hover:text-blue-600 dark:hover:text-blue-400 transition-all">
                     <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                         <path fill-rule="evenodd"
                             d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
                             clip-rule="evenodd"></path>
                     </svg>
+                </a>
+                {% else %}
+                <button disabled
+                    class="w-8 h-8 flex items-center justify-center rounded bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700 text-gray-300 cursor-not-allowed">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd"
+                            d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+                            clip-rule="evenodd"></path>
+                    </svg>
                 </button>
+                {% endif %}
+
                 <div class="flex gap-1 text-[11px]">
+                    {% for num in documents.paginator.page_range %}
+                    {% if documents.number == num %}
                     <span
-                        class="px-3 py-1 bg-blue-600 text-white rounded transition-colors shadow-lg shadow-blue-500/20">1</span>
-                    <span
-                        class="px-3 py-1 text-gray-400 dark:text-gray-500 rounded hover:bg-gray-100 transition-colors">2</span>
-                    <span
-                        class="px-3 py-1 text-gray-400 dark:text-gray-500 rounded hover:bg-gray-100 transition-colors">3</span>
+                        class="px-3 py-1 bg-blue-600 text-white rounded transition-colors shadow-lg shadow-blue-500/20">{{ num }}</span>
+                    {% elif num > documents.number|add:'-3' and num < documents.number|add:'3' %} <a
+                        href="?page={{ num }}&q={{ search_query }}&type={{ request.GET.type }}"
+                        class="px-3 py-1 text-gray-400 dark:text-gray-500 rounded hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                        {{ num }}</a>
+                        {% endif %}
+                        {% endfor %}
                 </div>
-                <button
+
+                {% if documents.has_next %}
+                <a href="?page={{ documents.next_page_number }}&q={{ search_query }}&type={{ request.GET.type }}"
                     class="w-8 h-8 flex items-center justify-center rounded bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 text-gray-400 dark:text-gray-500 hover:text-blue-600 dark:hover:text-blue-400 transition-all">
                     <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                         <path fill-rule="evenodd"
                             d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
                             clip-rule="evenodd"></path>
                     </svg>
+                </a>
+                {% else %}
+                <button disabled
+                    class="w-8 h-8 flex items-center justify-center rounded bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700 text-gray-300 cursor-not-allowed">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd"
+                            d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                            clip-rule="evenodd"></path>
+                    </svg>
                 </button>
+                {% endif %}
             </div>
         </div>
     </div>

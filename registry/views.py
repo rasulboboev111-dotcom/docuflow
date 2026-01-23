@@ -53,8 +53,15 @@ def phone_list(request):
     else:
         growth = 12 # Default dummy trend if it's the first month
     
+    # 3. Pagination
+    from django.core.paginator import Paginator
+    page_number = request.GET.get('page', 1)
+    # We increase the page size (e.g., 20) as the user wants to see more on screen
+    paginator = Paginator(phones, 20)
+    page_obj = paginator.get_page(page_number)
+    
     context = {
-        'phones': phones,
+        'phones': page_obj,  # Use page_obj instead of full QuerySet
         'total_count': total_count,
         'active_count': active_count,
         'repair_count': repair_count,
@@ -212,7 +219,9 @@ def import_phones(request):
                 def get_val_robust(row, field_key):
                     aliases = field_aliases.get(field_key, [])
                     for alias in aliases:
-                        idx = header_index_map.get(alias)
+                        # Normalize the alias to match the normalized headers
+                        normalized_alias = normalize_header(alias)
+                        idx = header_index_map.get(normalized_alias)
                         if idx is not None and idx < len(row):
                             return row[idx]
                     return None

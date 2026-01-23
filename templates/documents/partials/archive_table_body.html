@@ -3,9 +3,11 @@
     <td class="px-6 py-4">
         <div class="flex items-center gap-3">
             <!-- File Icon based on extension -->
-            <div class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 transition-colors
+            <div
+                class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 transition-colors
                 {% if '.pdf' in doc.file.name|lower %}bg-red-50 dark:bg-red-900/20 text-red-500 dark:text-red-400 {% elif '.doc' in doc.file.name|lower %}bg-blue-50 dark:bg-blue-900/20 text-blue-500 dark:text-blue-400
-                {% elif '.xls' in doc.file.name|lower %}bg-green-50 dark:bg-green-900/20 text-green-500 dark:text-green-400 {% else %}bg-gray-50 dark:bg-gray-800 text-gray-500 dark:text-gray-400{% endif %}"> {% if '.pdf' in doc.file.name|lower %}
+                {% elif '.xls' in doc.file.name|lower %}bg-green-50 dark:bg-green-900/20 text-green-500 dark:text-green-400 {% else %}bg-gray-50 dark:bg-gray-800 text-gray-500 dark:text-gray-400{% endif %}">
+                {% if '.pdf' in doc.file.name|lower %}
                 <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
                     <path
                         d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9v-2h2v2zm0-4H9V7h2v5z" />
@@ -64,6 +66,16 @@
                         d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1M12 4v12m0 0l-4-4m4 4l4-4" />
                 </svg>
             </a>
+            {% if user.role == 'DIRECTOR' or user.role == 'ADMIN' or user.can_delete or user.is_superuser %}
+            <button type="button" data-url="{% url 'delete_document' doc.pk %}" data-title="{{ doc.title|escapejs }}"
+                onclick="confirmDocumentDelete(this);" class="hover:text-red-500 transition-colors" title="Нест кардан">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+                    </path>
+                </svg>
+            </button>
+            {% endif %}
         </div>
     </td>
 </tr>

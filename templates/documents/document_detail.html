@@ -17,6 +17,18 @@
                 </svg>
                 Зеркашӣ
             </a>
+            {% if user.role == 'DIRECTOR' or user.role == 'ADMIN' or user.can_delete or user.is_superuser %}
+            <button type="button" data-url="{% url 'delete_document' doc.pk %}" data-title="{{ doc.title|escapejs }}"
+                onclick="confirmDocumentDelete(this);"
+                class="bg-white dark:bg-gray-800 border border-red-200 dark:border-red-900/50 text-red-600 dark:text-red-400 px-4 py-2 rounded-lg text-sm font-bold hover:bg-red-50 dark:hover:bg-red-900/10 shadow-sm transition-all flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+                    </path>
+                </svg>
+                Нест кардан
+            </button>
+            {% endif %}
             {% if can_sign %}
             <button onclick="document.getElementById('reject-modal').showModal()"
                 class="bg-white dark:bg-gray-800 border border-red-200 dark:border-red-900/50 text-red-600 dark:text-red-400 px-6 py-2 rounded-lg text-sm font-bold hover:bg-red-50 dark:hover:bg-red-900/10 shadow-sm transition-all active:scale-95">Имзо
@@ -48,36 +60,44 @@
 
             <!-- 2. Муҳандис -->
             <div class="flex flex-col items-center gap-3 z-10 bg-white dark:bg-[#1a1a1a] px-2 transition-colors">
-                <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold 
+                <div
+                    class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold 
                     {% if doc.status == 'REJECTED' %}bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 {% elif doc.status == 'PENDING_ENGINEER' %}bg-blue-600 text-white shadow-lg shadow-blue-100 dark:shadow-blue-900/20
-                    {% elif doc.status == 'SINGLE_WINDOW' %}bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500 {% else %}bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400{% endif %}">2</div>
+                    {% elif doc.status == 'SINGLE_WINDOW' %}bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500 {% else %}bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400{% endif %}">
+                    2</div>
                 <span
                     class="text-[9px] font-bold uppercase tracking-tighter transition-colors {% if doc.status == 'PENDING_ENGINEER' %}text-blue-600 dark:text-blue-400{% else %}text-gray-400 dark:text-gray-500{% endif %}">Муҳандис</span>
             </div>
 
             <!-- 3. Мудир -->
             <div class="flex flex-col items-center gap-3 z-10 bg-white dark:bg-[#1a1a1a] px-2 transition-colors">
-                <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold 
+                <div
+                    class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold 
                     {% if doc.status == 'REJECTED' %}bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 {% elif doc.status == 'PENDING_MANAGER' %}bg-blue-600 text-white shadow-lg shadow-blue-100 dark:shadow-blue-900/20
-                    {% elif doc.status == 'SINGLE_WINDOW' or doc.status == 'PENDING_ENGINEER' %}bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500 {% else %}bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400{% endif %}">3</div>
+                    {% elif doc.status == 'SINGLE_WINDOW' or doc.status == 'PENDING_ENGINEER' %}bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500 {% else %}bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400{% endif %}">
+                    3</div>
                 <span
                     class="text-[9px] font-bold uppercase tracking-tighter transition-colors {% if doc.status == 'PENDING_MANAGER' %}text-blue-600 dark:text-blue-400{% else %}text-gray-400 dark:text-gray-500{% endif %}">Мудир</span>
             </div>
 
             <!-- 4. Муовин -->
             <div class="flex flex-col items-center gap-3 z-10 bg-white dark:bg-[#1a1a1a] px-2 transition-colors">
-                <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold 
+                <div
+                    class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold 
                     {% if doc.status == 'REJECTED' %}bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 {% elif doc.status == 'PENDING_DEPUTY' %}bg-blue-600 text-white shadow-lg shadow-blue-100 dark:shadow-blue-900/20
-                    {% elif doc.status == 'APPROVED' or doc.status == 'ARCHIVED' or doc.status == 'PENDING_DIRECTOR' %}bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 {% else %}bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500{% endif %}">4</div>
+                    {% elif doc.status == 'APPROVED' or doc.status == 'ARCHIVED' or doc.status == 'PENDING_DIRECTOR' %}bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 {% else %}bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500{% endif %}">
+                    4</div>
                 <span
                     class="text-[9px] font-bold uppercase tracking-tighter transition-colors {% if doc.status == 'PENDING_DEPUTY' %}text-blue-600 dark:text-blue-400{% else %}text-gray-400 dark:text-gray-500{% endif %}">Муовин</span>
             </div>
 
             <!-- 5. Директор -->
             <div class="flex flex-col items-center gap-3 z-10 bg-white dark:bg-[#1a1a1a] px-2 transition-colors">
-                <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold 
+                <div
+                    class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold 
                     {% if doc.status == 'REJECTED' %}bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 {% elif doc.status == 'PENDING_DIRECTOR' %}bg-blue-600 text-white shadow-lg shadow-blue-100 dark:shadow-blue-900/20
-                    {% elif doc.status == 'APPROVED' or doc.status == 'ARCHIVED' %}bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 {% else %}bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500{% endif %}">5</div>
+                    {% elif doc.status == 'APPROVED' or doc.status == 'ARCHIVED' %}bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 {% else %}bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500{% endif %}">
+                    5</div>
                 <span
                     class="text-[9px] font-bold uppercase tracking-tighter transition-colors {% if doc.status == 'PENDING_DIRECTOR' %}text-blue-600 dark:text-blue-400{% else %}text-gray-400 dark:text-gray-500{% endif %}">Директор</span>
             </div>
@@ -128,30 +148,100 @@
                     </span>
                 </div>
 
-                <!-- File Preview Placeholder -->
+                <!-- File Preview Logic -->
                 <div
-                    class="aspect-[1.4/1] bg-gray-50 dark:bg-gray-800 rounded-2xl border-2 border-dashed border-gray-200 dark:border-gray-700 flex flex-col items-center justify-center group hover:border-blue-400 dark:hover:border-blue-500 transition-all cursor-pointer overflow-hidden relative">
+                    class="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 transition-colors shadow-inner overflow-hidden min-h-[400px]">
                     {% if doc.file %}
-                    <div class="flex flex-col items-center gap-4">
-                        <div class="p-4 bg-white dark:bg-gray-900 rounded-2xl shadow-sm transition-colors">
-                            <svg class="w-12 h-12 text-blue-600 dark:text-blue-400 transition-colors" fill="none"
-                                stroke="currentColor" viewBox="0 0 24 24">
-                                <path
+                    {% if '.pdf' in doc.file_extension %}
+                    <div class="relative group">
+                        <iframe src="{{ preview_url }}#toolbar=0" class="w-full h-[600px] border-none"></iframe>
+                        <div
+                            class="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+                        </div>
+                        <a href="{% url 'document_preview' doc.pk %}" target="_blank"
+                            class="absolute top-4 right-4 p-3 bg-white/90 dark:bg-gray-800/90 text-blue-600 dark:text-blue-400 rounded-2xl shadow-xl border border-white dark:border-gray-700 opacity-0 group-hover:opacity-100 transition-all hover:scale-110 flex items-center gap-2 text-xs font-bold">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4">
+                                </path>
+                            </svg>
+                            Пешнамоиши васеъ
+                        </a>
+                    </div>
+                    {% elif '.doc' in doc.file_extension or '.docx' in doc.file_extension %}
+                    {% if docx_html %}
+                    <div class="relative group">
+                        <div
+                            class="p-10 prose dark:prose-invert max-w-none overflow-y-auto max-h-[600px] bg-white dark:bg-gray-800">
+                            {{ docx_html|safe }}
+                        </div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-white/20 to-transparent pointer-events-none">
+                        </div>
+                        <a href="{% url 'document_preview' doc.pk %}" target="_blank"
+                            class="absolute top-4 right-4 p-3 bg-white/90 dark:bg-gray-800/90 text-blue-600 dark:text-blue-400 rounded-2xl shadow-xl border border-white dark:border-gray-700 opacity-0 group-hover:opacity-100 transition-all hover:scale-110 flex items-center gap-2 text-xs font-bold">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4">
+                                </path>
+                            </svg>
+                            Пешнамоиши васеъ
+                        </a>
+                    </div>
+                    {% else %}
+                    {% if "localhost" in request.get_host or "127.0.0.1" in request.get_host %}
+                    <div
+                        class="aspect-[1.4/1] flex flex-col items-center justify-center p-8 bg-gray-50 dark:bg-gray-800">
+                        <div class="p-5 bg-white dark:bg-gray-900 rounded-3xl shadow-sm mb-4">
+                            <svg class="w-12 h-12 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z">
                                 </path>
                             </svg>
                         </div>
-                        <span
-                            class="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest transition-colors">Пешнамоиш
-                            дастрас
-                            нест</span>
-                        <a href="{{ doc.file.url }}" target="_blank"
-                            class="mt-4 text-blue-600 dark:text-blue-400 font-bold hover:underline transition-colors">Дидани
-                            файли аслӣ</a>
+                        <p class="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] text-center mb-6">
+                            Пешнамоиш дастрас нест (Localhost)</p>
+                        <div class="flex gap-4">
+                            <a href="{% url 'document_preview' doc.pk %}" target="_blank"
+                                class="px-6 py-2.5 bg-blue-600 text-white rounded-xl text-xs font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-100 dark:shadow-none">Пешнамоиш</a>
+                            <a href="{{ doc.file.url }}" download
+                                class="px-6 py-2.5 bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-white rounded-xl text-xs font-bold hover:bg-gray-200 transition-all">Зеркашӣ</a>
+                        </div>
                     </div>
                     {% else %}
-                    <p class="text-gray-400 dark:text-gray-500 font-medium italic transition-colors">Ҳуҷҷат файл надорад
-                    </p>
+                    <div class="relative group h-[600px]">
+                        <iframe
+                            src="https://view.officeapps.live.com/op/embed.aspx?src={{ request.scheme }}://{{ request.get_host }}{{ doc.file.url|urlencode }}"
+                            class="w-full h-full border-none"></iframe>
+                        <a href="{% url 'document_preview' doc.pk %}" target="_blank"
+                            class="absolute top-4 right-4 p-3 bg-white/90 dark:bg-gray-800/90 text-blue-600 dark:text-blue-400 rounded-2xl shadow-xl border border-white dark:border-gray-700 opacity-0 group-hover:opacity-100 transition-all hover:scale-110 flex items-center gap-2 text-xs font-bold">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4">
+                                </path>
+                            </svg>
+                            Пешнамоиши васеъ
+                        </a>
+                    </div>
+                    {% endif %}
+                    {% endif %}
+                    {% else %}
+                    <div
+                        class="aspect-[1.4/1] flex flex-col items-center justify-center p-8 bg-gray-50 dark:bg-gray-800">
+                        <div class="p-5 bg-white dark:bg-gray-900 rounded-3xl shadow-sm mb-4">
+                            <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z">
+                                </path>
+                            </svg>
+                        </div>
+                        <p class="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Намоиш дастрас нест
+                        </p>
+                        <a href="{{ doc.file.url }}"
+                            class="mt-6 px-6 py-2.5 bg-blue-600 text-white rounded-xl text-xs font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-100 dark:shadow-none">Зеркашӣ</a>
+                    </div>
+                    {% endif %}
+                    {% else %}
+                    <div class="p-20 text-center text-gray-400 italic font-medium">Ҳуҷҷат файл надорад</div>
                     {% endif %}
                 </div>
             </div>
@@ -187,7 +277,8 @@
                             </svg>
                         </div>
                         <div>
-                            <p class="font-bold text-gray-900 dark:text-gray-200 text-sm transition-colors">{{ sig.user.display_name }}</p> <p class="text-xs text-gray-400 dark:text-gray-500 transition-colors">{{ sig.user.get_role_display }}</p>
+                            <p class="font-bold text-gray-900 dark:text-gray-200 text-sm transition-colors">{{ sig.user.display_name }}</p>
+                            <p class="text-xs text-gray-400 dark:text-gray-500 transition-colors">{{ sig.user.get_role_display }}</p>
                             {% if sig.comment %}
                             <p
                                 class="mt-2 text-sm text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-800/50 p-3 rounded-xl border border-gray-100 dark:border-gray-700 italic transition-colors">

@@ -1,8 +1,12 @@
+import uuid
+import os
+import io
 from django.db import models
 from django.conf import settings
 from django.utils.translation import gettext_lazy as _
 
 class Document(models.Model):
+    uuid = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
     class DocType(models.TextChoices):
         INCOMING = 'INCOMING', _('Воридотӣ')
         OUTGOING = 'OUTGOING', _('Содиротӣ')
@@ -37,9 +41,74 @@ class Document(models.Model):
     
     created_at = models.DateTimeField(auto_now_add=True, verbose_name=_('Санаи сохт'))
     updated_at = models.DateTimeField(auto_now=True, verbose_name=_('Санаи тағйир'))
+    document_hash = models.CharField(max_length=64, blank=True, null=True, verbose_name=_('Ҳеши ҳуҷҷат'))
 
     def __str__(self):
         return self.title
+
+    @property
+    def file_extension(self):
+        if not self.file:
+            return ""
+        name = self.file.name.lower()
+        if '.pdf' in name:
+            return '.pdf'
+        if '.docx' in name:
+            return '.docx'
+        if '.doc' in name:
+            return '.doc'
+        return os.path.splitext(name)[1]
+
+
+    def get_preview_url(self):
+        try:
+            return self.file.url
+        except:
+            return None
+
+    def sign_file(self):
+        """Applies digital signature to the document file."""
+        from core.utils import apply_signature
+        from django.core.files.base import ContentFile
+        import os
+        import hashlib
+
+        if not self.file:
+            raise Exception("Файл не ёфт нашуд.")
+
+        ext = self.file_extension.lower()
+        can_visually_sign = ext in ['.pdf', '.docx']
+        file_type = ext.replace('.', '') if ext.startswith('.') else 'unknown'
+
+        try:
+            # Read file content
+            self.file.open('rb')
+            content = self.file.read()
+            self.file.close()
+
+            if can_visually_sign:
+                metadata = {'uuid': str(self.uuid)}
+                signed_buffer = apply_signature(io.BytesIO(content), file_type, metadata)
+                
+                # Ensure we are at the beginning before reading
+                signed_buffer.seek(0)
+                data = signed_buffer.read()
+                
+                # Calculate SHA256 hash of the signed document
+                self.document_hash = hashlib.sha256(data).hexdigest()
+                
+                # Save the signed file back
+                filename = os.path.basename(self.file.name)
+                self.file.save(filename, ContentFile(data), save=False)
+                self.save()
+            else:
+                # For .doc or other formats, we still calculate hash but don't sign visually
+                self.document_hash = hashlib.sha256(content).hexdigest()
+                self.save()
+            
+        except Exception as e:
+            # Re-raise to catch in the view
+            raise Exception(f"Хатогӣ ҳангоми имзои файл: {str(e)}")
 
     def can_user_sign(self, user):
         from core.models import User
