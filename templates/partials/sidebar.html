@@ -76,6 +76,18 @@
                     </svg>
                     <span>Архив</span>
                 </a>
+                {% if user.role == 'ADMIN' or user.role == 'DIRECTOR' or user.can_view_audit or user.is_superuser %}
+                <a href="{% url 'audit_list' %}"
+                    class="flex items-center gap-3 px-3 py-2 text-gray-600 dark:text-gray-400 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-all {% if request.resolver_match.url_name == 'audit_list' %}bg-gray-100 dark:bg-gray-800{% endif %}">
+                    <svg class="w-5 h-5 text-gray-400 dark:text-gray-500" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                        </path>
+                    </svg>
+                    <span>Аудит</span>
+                </a>
+                {% endif %}
                 {% if user.role == 'ADMIN' or user.is_superuser %} <a href="{% url 'user_list' %}"
                     class="flex items-center gap-3 px-3 py-2 text-gray-600 dark:text-gray-400 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-all {% if '/users/' in request.path %}bg-gray-100 dark:bg-gray-800{% endif %}">
                     <svg class="w-5 h-5 text-gray-400 dark:text-gray-500" fill="none" stroke="currentColor"

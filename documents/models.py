@@ -60,6 +60,15 @@ class Document(models.Model):
         return os.path.splitext(name)[1]
 
 
+    @property
+    def safe_file_size(self):
+        try:
+            if self.file and self.file.name:
+                return self.file.size
+        except:
+            return None
+        return None
+
     def get_preview_url(self):
         try:
             return self.file.url

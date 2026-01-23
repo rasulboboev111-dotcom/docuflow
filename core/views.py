@@ -6,7 +6,7 @@ from django.db.models import Q
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.http import HttpResponseForbidden
-from core.models import User
+from core.models import User, AuditLog
 from documents.models import Document
 from registry.models import MobilePhone
 
@@ -340,6 +340,7 @@ def user_edit(request, pk):
         can_view_all = request.POST.get('can_view_all') == 'on'
         can_delete = request.POST.get('can_delete') == 'on'
         can_view_registry = request.POST.get('can_view_registry') == 'on'
+        can_view_audit = request.POST.get('can_view_audit') == 'on'
         
         user_to_edit.username = username
         user_to_edit.first_name = first_name
@@ -353,6 +354,7 @@ def user_edit(request, pk):
             user_to_edit.can_view_all = can_view_all
             user_to_edit.can_delete = can_delete
             user_to_edit.can_view_registry = can_view_registry
+            user_to_edit.can_view_audit = can_view_audit
         
         if password:
             user_to_edit.set_password(password)
@@ -387,6 +389,7 @@ def user_create(request):
         can_view_all = request.POST.get('can_view_all') == 'on'
         can_delete = request.POST.get('can_delete') == 'on'
         can_view_registry = request.POST.get('can_view_registry') == 'on'
+        can_view_audit = request.POST.get('can_view_audit') == 'on'
         
         if not username or not password:
             messages.error(request, 'Логин ва парол ҳатмӣ аст.')
@@ -405,7 +408,8 @@ def user_create(request):
             can_upload=can_upload,
             can_view_all=can_view_all,
             can_delete=can_delete,
-            can_view_registry=can_view_registry
+            can_view_registry=can_view_registry,
+            can_view_audit=can_view_audit
         )
         messages.success(request, f'Корбари нав "{new_user.username}" бомуваффақият илова шуд.')
         return redirect('user_list')
@@ -433,3 +437,67 @@ def user_delete(request, pk):
         return redirect('user_list')
         
     return redirect('user_list')
+
+@login_required
+def audit_list(request):
+    if not (request.user.is_superuser or request.user.role == User.Role.ADMIN or request.user.role == User.Role.DIRECTOR or request.user.can_view_audit):
+        return HttpResponseForbidden("Шумо ҳуқуқи дастрасӣ ба ин саҳифаро надоред.")
+    
+    logs = AuditLog.objects.all().select_related('user').order_by('-timestamp')
+    
+    # Enhanced search
+    search_query = request.GET.get('q', '')
+    if search_query:
+        # We search by username, names, document title AND also check action labels
+        # Note: action labels are in Tajik, so we translate the search if needed or just use Q
+        logs = logs.filter(
+            Q(user__username__icontains=search_query) |
+            Q(user__first_name__icontains=search_query) |
+            Q(user__last_name__icontains=search_query) |
+            Q(document_title__icontains=search_query) |
+            Q(action__icontains=search_query)
+        )
+
+    # Filters
+    action_filter = request.GET.get('action', '')
+    if action_filter:
+        logs = logs.filter(action=action_filter)
+
+    user_filter = request.GET.get('user', '')
+    user_filter_int = None
+    if user_filter:
+        logs = logs.filter(user_id=user_filter)
+        try:
+            user_filter_int = int(user_filter)
+        except ValueError:
+            pass
+
+    # Pagination
+    from django.core.paginator import Paginator
+    paginator = Paginator(logs, 50)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+
+    return render(request, 'core/audit_list.html', {
+        'logs': page_obj,
+        'page_obj': page_obj,
+        'search_query': search_query,
+        'action_filter': action_filter,
+        'user_filter': user_filter,
+        'user_filter_int': user_filter_int,
+        'users': User.objects.exclude(Q(is_superuser=True) | Q(role=User.Role.ADMIN)).order_by('username'),
+        'stats': _get_global_stats(),
+        'actions': AuditLog.Action.choices
+    })
+
+@login_required
+def audit_clear(request):
+    if not (request.user.is_superuser or request.user.role in [User.Role.ADMIN, User.Role.DIRECTOR]):
+        return HttpResponseForbidden("Шумо ҳуқуқи тоза кардани аудитро надоред.")
+    
+    if request.method == 'POST':
+        AuditLog.objects.all().delete()
+        messages.success(request, "Ҳамаи сабтҳои аудит бомуваффақият нест карда шуданд.")
+        return redirect('audit_list')
+    
+    return redirect('audit_list')

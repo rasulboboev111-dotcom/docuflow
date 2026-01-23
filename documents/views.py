@@ -5,7 +5,7 @@ from .models import Document, Signature
 from .forms import DocumentCreateForm
 from django.utils import timezone
 from django.contrib import messages
-from core.models import User
+from core.models import User, AuditLog
 import mammoth
 import os
 from django.core.files.base import ContentFile
@@ -72,6 +72,17 @@ def create_document(request):
             doc.creator = request.user
             doc.status = Document.Status.SINGLE_WINDOW
             doc.save()
+            
+            # Log action
+            from core.models import User
+            if not (request.user.is_superuser or request.user.role == User.Role.ADMIN):
+                AuditLog.objects.create(
+                    user=request.user,
+                    action=AuditLog.Action.ADD_DOC,
+                    document_title=doc.title,
+                    document_id=doc.id
+                )
+            
             messages.success(request, 'Ҳуҷҷат бо муваффақият бор карда шуд.')
             return redirect('document_list')
     return redirect('document_list')
@@ -248,6 +259,16 @@ def sign_document(request, pk):
                 # but for simplicity we keep status update if it reached this stage.
             
         doc.save()
+        
+        # Log action
+        from core.models import User
+        if not (request.user.is_superuser or request.user.role == User.Role.ADMIN):
+            AuditLog.objects.create(
+                user=request.user,
+                action=AuditLog.Action.SIGN_DOC,
+                document_title=doc.title,
+                document_id=doc.id
+            )
         
         if doc.status == Document.Status.APPROVED:
             ext = doc.file_extension.lower()

@@ -156,35 +156,20 @@ def apply_signature(file_stream, file_type, metadata):
             
             qr_buffer = generate_qr_code_buffer(verify_url)
             
-            # 1. Add to Body End
-            doc.add_paragraph("\n")
-            p_end = doc.add_paragraph()
-            p_end.alignment = WD_ALIGN_PARAGRAPH.CENTER
-            run_e = p_end.add_run("--- ҲУҶҶАТИ ТАВДИҚШУДА / ПОДПИСАННЫЙ ДОКУМЕНТ ---")
-            run_e.bold = True
-            run_e.font.size = Pt(10)
-            
-            p_qr_body = doc.add_paragraph()
-            p_qr_body.alignment = WD_ALIGN_PARAGRAPH.CENTER
-            run_qr_b = p_qr_body.add_run()
-            qr_buffer.seek(0)
-            run_qr_b.add_picture(qr_buffer, width=Inches(1.0))
-            
-            p_info = doc.add_paragraph()
-            p_info.alignment = WD_ALIGN_PARAGRAPH.CENTER
-            run_info = p_info.add_run(f"Рамзи тасдиқ: {doc_uuid}")
-            run_info.font.size = Pt(8)
-
-            # 2. Also keep footer (standard)
-            # Re-using apply_signature_docx logic but integrated here to avoid double loading
+            # 1. Add QR to footer (Standard for DocuFlow)
             for section in doc.sections:
                 footer = section.footer
                 footer.is_linked_to_previous = False
                 p_f = footer.paragraphs[0] if footer.paragraphs else footer.add_paragraph()
-                p_f.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                p_f.alignment = WD_ALIGN_PARAGRAPH.RIGHT
                 run_f = p_f.add_run()
                 qr_buffer.seek(0)
-                run_f.add_picture(qr_buffer, width=Inches(0.6))
+                run_f.add_picture(qr_buffer, width=Pt(70))
+                
+                p_info = footer.add_paragraph()
+                p_info.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+                run_info = p_info.add_run(f"Рамзи тасдиқ: {doc_uuid}")
+                run_info.font.size = Pt(8)
             
             output = BytesIO()
             doc.save(output)

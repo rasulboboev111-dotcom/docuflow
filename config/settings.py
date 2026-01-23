@@ -134,13 +134,22 @@ STATICFILES_DIRS = [
     BASE_DIR / 'static',
 ]
 # Media settings
-DEFAULT_FILE_STORAGE = 'minio_storage.storage.MinioMediaStorage'
+STORAGES = {
+    "default": {
+        "BACKEND": "minio_storage.storage.MinioMediaStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+    },
+}
+
 MINIO_STORAGE_ENDPOINT = env('MINIO_STORAGE_ENDPOINT')
 MINIO_STORAGE_ACCESS_KEY = env('MINIO_STORAGE_ACCESS_KEY')
 MINIO_STORAGE_SECRET_KEY = env('MINIO_STORAGE_SECRET_KEY')
 MINIO_STORAGE_USE_HTTPS = env.bool('MINIO_STORAGE_USE_HTTPS', False)
 MINIO_STORAGE_MEDIA_BUCKET_NAME = env('MINIO_STORAGE_MEDIA_BUCKET_NAME')
 MINIO_STORAGE_AUTO_CREATE_MEDIA_BUCKET = True
+MINIO_STORAGE_MEDIA_USE_PRESIGNED = True
 
 MEDIA_URL = '/media/'
 # MEDIA_ROOT is not strictly needed for Minio but good to keep for compatibility
