@@ -70,6 +70,7 @@ def callback_view(request, pk):
         # Status 2: Document is ready for saving
         # Status 6: Being edited but Force Save requested
         if status in [2, 6]:
+            document = get_object_or_404(Document, pk=pk)
             download_url = data.get('url')
             if download_url:
                 # The callback comes from OnlyOffice, so download_url might be internal minio URL
@@ -81,15 +82,20 @@ def callback_view(request, pk):
                 # We can just try to requests.get(download_url)
                 
                 # However, if OnlyOffice modified it, it provides a NEW url.
+                # OnlyOffice (configured to use port 80 internally) might return a URL with 'localhost:8080' 
+                # if it thinks that's its public address, OR it might return what we gave it.
+                # The log shows it returns 'http://localhost:8080/cache/...'.
+                # We need to rewrite this to 'http://onlyoffice/cache/...' so the 'web' container can reach it.
                 
-                response = requests.get(download_url)
+                internal_download_url = download_url.replace('localhost:8080', 'onlyoffice').replace('127.0.0.1:8080', 'onlyoffice')
+                
+                response = requests.get(internal_download_url)
                 if response.status_code == 200:
                     from django.core.files.base import ContentFile
                     import os
                     
                     filename = os.path.basename(document.file.name)
                     # Use 'save=True' to update the model
-                    document = get_object_or_404(Document, pk=pk)
                     document.file.save(filename, ContentFile(response.content), save=True)
                     
                     return JsonResponse({"error": 0})
