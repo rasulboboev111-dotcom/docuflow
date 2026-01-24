@@ -32,7 +32,13 @@ SECRET_KEY = env('SECRET_KEY')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = env('DEBUG')
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['*', 'host.docker.internal', 'web']
+
+CSRF_TRUSTED_ORIGINS = [
+    'http://localhost:8000',
+    'http://127.0.0.1:8000',
+    'http://host.docker.internal:8000',
+]
 
 
 # Application definition
@@ -179,3 +185,7 @@ FILE_UPLOAD_MAX_MEMORY_SIZE = 10485760  # 10 MB
 
 # Document Verification Domain
 VERIFICATION_DOMAIN = env('VERIFICATION_DOMAIN', default='https://docuflow.tj')
+
+# OnlyOffice Settings
+ONLYOFFICE_SERVER_URL = env('ONLYOFFICE_SERVER_URL', default='http://localhost:8080')
+ONLYOFFICE_JWT_SECRET = env('ONLYOFFICE_JWT_SECRET', default='')

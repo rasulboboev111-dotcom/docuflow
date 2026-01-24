@@ -1,0 +1,100 @@
+services:
+  db:
+    image: postgres:16-alpine
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_DB=docuflow_db
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=rasul2007
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres -d docuflow_db" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  minio:
+    image: minio/minio
+    volumes:
+      - minio_data:/data
+    environment:
+      - MINIO_ROOT_USER=minioadmin
+      - MINIO_ROOT_PASSWORD=minioadmin
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:9000/minio/health/live" ]
+      interval: 5s
+      timeout: 20s
+      retries: 5
+
+  minio-init:
+    image: minio/mc
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c " until /usr/bin/mc alias set myminio http://minio:9000 minioadmin minioadmin; do echo '...waiting...'; sleep 1; done; /usr/bin/mc mb myminio/media || true; /usr/bin/mc anonymous set public myminio/media; exit 0; "
+
+  onlyoffice:
+    image: onlyoffice/documentserver
+    container_name: onlyoffice-server
+    restart: always
+    environment:
+      - JWT_ENABLED=false
+      - USE_AS_S3=true
+      - REJECT_UNAUTHORIZED_GET_HTTP_RESOURCES=false
+      - WOPI_ENABLED=true
+      - ALLOW_PRIVATE_IP_ADDRESS=true
+      - DB_TYPE=postgres
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_NAME=onlyoffice
+      - DB_USER=postgres
+      - DB_PWD=rasul2007
+      - AMQP_URI=amqp://guest:guest@localhost
+      - REDIS_SERVER_HOST=localhost
+    ports:
+      - "8080:80"
+
+  web:
+    build: .
+    restart: always
+    command: >
+      sh -c "until pg_isready -h db -U postgres; do
+               echo 'Waiting for database...';
+               sleep 2;
+             done;
+             python manage.py migrate &&
+             python manage.py seed_users &&
+             python manage.py seed_docs &&
+             python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    environment:
+      - DEBUG=True
+      - SECRET_KEY=django-insecure-onlyoffice-integration-test-key-12345
+      - DATABASE_URL=postgres://postgres:rasul2007@db:5432/docuflow_db
+      - MINIO_STORAGE_ENDPOINT=minio:9000
+      - MINIO_STORAGE_ACCESS_KEY=minioadmin
+      - MINIO_STORAGE_SECRET_KEY=minioadmin
+      - MINIO_STORAGE_USE_HTTPS=False
+      - MINIO_STORAGE_MEDIA_BUCKET_NAME=media
+      - ONLYOFFICE_SERVER_URL=http://localhost:8080
+    depends_on:
+      db:
+        condition: service_healthy
+      minio:
+        condition: service_started
+      onlyoffice:
+        condition: service_started
+
+volumes:
+  postgres_data:
+  minio_data:

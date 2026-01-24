@@ -7,7 +7,8 @@
             <p class="font-bold text-gray-900 dark:text-gray-200 text-sm transition-colors">{{ doc.title }}</p>
             <p class="text-[10px] text-gray-400 dark:text-gray-500 mt-1 uppercase tracking-tighter transition-colors">
                 Приоритет: <span
-                    class="{% if doc.priority == 'HIGH' or doc.priority == 'URGENT' %}text-red-500 dark:text-red-400{% elif doc.priority == 'NORMAL' %}text-blue-500 dark:text-blue-400{% else %}text-gray-500{% endif %} font-bold">{{ doc.get_priority_display }}</span></p>
+                    class="{% if doc.priority == 'HIGH' or doc.priority == 'URGENT' %}text-red-500 dark:text-red-400{% elif doc.priority == 'NORMAL' %}text-blue-500 dark:text-blue-400{% else %}text-gray-500{% endif %} font-bold">{{
+                    doc.get_priority_display }}</span></p>
         </div>
     </td>
     <td class="px-8 py-6 text-gray-600 dark:text-gray-400 text-xs transition-colors">
@@ -24,7 +25,8 @@
             class="text-[10px] font-bold text-green-600 uppercase transition-colors">Имзо шуд</span>
         {% elif doc.status == 'REJECTED' %}<span
             class="text-[10px] font-bold text-red-500 uppercase transition-colors">Рад шуд</span>
-        {% elif 'PENDING' in doc.status %}<span class="text-[10px] font-bold text-orange-400 uppercase">Дар назди {{ doc.get_status_display|slice:'9:'|upper }}</span>
+        {% elif 'PENDING' in doc.status %}<span class="text-[10px] font-bold text-orange-400 uppercase">Дар назди {{
+            doc.get_status_display|slice:'9:'|upper }}</span>
         {% else %}<span class="text-[10px] font-bold text-blue-400 uppercase">Дар баррасӣ</span>
         {% endif %}
     </td>
@@ -40,6 +42,16 @@
                     </path>
                 </svg>
             </a>
+            {% if doc.file and doc.file_extension in '.docx .xlsx .pdf' %}
+            <a href="{% url 'onlyoffice_editor' doc.pk %}" title="Редактировать"
+                class="text-green-500 hover:text-green-600 transition-colors p-1" onclick="event.stopPropagation();">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z">
+                    </path>
+                </svg>
+            </a>
+            {% endif %}
             {% if doc.file %}
             <a href="{{ doc.file.url }}" download title="Зеркашӣ"
                 class="text-blue-500 hover:text-blue-600 transition-colors p-1" onclick="event.stopPropagation();">

@@ -7,6 +7,19 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         users = [
             {
+                'username': 'admin',
+                'first_name': 'Администратор',
+                'last_name': 'Системы',
+                'role': User.Role.ADMIN,
+                'email': 'admin@docuflow.tj',
+                'is_superuser': True,
+                'can_upload': True,
+                'can_view_all': True,
+                'can_delete': True,
+                'can_view_registry': True,
+                'can_view_audit': True
+            },
+            {
                 'username': 'director',
                 'first_name': 'Алиев',
                 'last_name': 'А.',
@@ -53,7 +66,13 @@ class Command(BaseCommand):
                     'last_name': u_data['last_name'],
                     'role': u_data['role'],
                     'email': u_data['email'],
-                    'is_staff': True  # Allow admin access for debugging
+                    'is_staff': True,
+                    'is_superuser': u_data.get('is_superuser', False),
+                    'can_upload': u_data.get('can_upload', False),
+                    'can_view_all': u_data.get('can_view_all', False),
+                    'can_delete': u_data.get('can_delete', False),
+                    'can_view_registry': u_data.get('can_view_registry', False),
+                    'can_view_audit': u_data.get('can_view_audit', False),
                 }
             )
             if created:
