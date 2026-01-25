@@ -35,10 +35,10 @@ else:
                 continue
 
 def generate_qr_code_buffer(data):
-    """Generates a QR code image and returns it as a BytesIO buffer."""
+    """Generates a QR code image and returns it as a BytesIO buffer (PNG)."""
     qr = qrcode.QRCode(
         version=1,
-        error_correction=qrcode.constants.ERROR_CORRECT_H,  # 30% error correction for better resilience
+        error_correction=qrcode.constants.ERROR_CORRECT_H,
         box_size=10,
         border=1, 
     )

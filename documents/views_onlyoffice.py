@@ -1,6 +1,7 @@
 import json
 import requests
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import render, get_object_or_404, redirect
+from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse, HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.conf import settings
@@ -9,8 +10,10 @@ from .models import Document
 
 from django.views.decorators.clickjacking import xframe_options_exempt
 
+@login_required
 @xframe_options_exempt
 def editor_view(request, pk):
+    print(f"DEBUG: editor_view called for document {pk}. User: {request.user}, IsAuthenticated: {request.user.is_authenticated}")
     document = get_object_or_404(Document, pk=pk)
     
     # Check if file format is supported
@@ -27,20 +30,30 @@ def editor_view(request, pk):
     config = {
         "document": {
             "fileType": ext.replace('.', ''),
-            "key": str(document.uuid), # Unique identifier for document version
+            "key": f"{document.uuid}_{int(document.updated_at.timestamp())}",
             "title": document.title + ext,
             "url": minio_url,
         },
         "documentType": "word" if ext == '.docx' else "cell" if ext == '.xlsx' else "pdf",
         "editorConfig": {
             "callbackUrl": f"http://web:8000{reverse('onlyoffice_callback', args=[document.pk])}",
-            "lang": "tg",
+            "lang": "ru",
             "user": {
                 "id": str(request.user.id),
-                "name": request.user.display_name
+                "name": request.user.display_name,
+                "group": request.build_absolute_uri(reverse('document_qr_image', args=[document.pk]))
             },
             "customization": {
                 "forcesave": True,
+            },
+            "plugins": {
+                "autostart": [
+                    "asc.{0616AE85-5DBE-4B6B-A0A9-455C4F1503AD}"
+                ] if request.GET.get('sign') == 'true' else [],
+                "pluginsData": [
+                    # Host the plugin on the Django side to bypass CORS and inject data
+                    f"{request.build_absolute_uri(reverse('onlyoffice_plugin_config', args=[document.pk]))}?t={__import__('time').time()}"
+                ]
             }
         },
         "height": "100%",
@@ -49,7 +62,7 @@ def editor_view(request, pk):
 
     context = {
         "config_json": json.dumps(config),
-        "onlyoffice_url": "http://localhost:8080/web-apps/apps/api/documents/api.js",
+        "onlyoffice_url": f"{settings.ONLYOFFICE_SERVER_URL}/web-apps/apps/api/documents/api.js",
         "document": document
     }
     
@@ -107,3 +120,165 @@ def callback_view(request, pk):
         return JsonResponse({"error": 1})
     
     return JsonResponse({"error": 0})
+import hashlib
+
+def get_qr_token(document_uuid):
+    """Generates a secure token for QR access based on document UUID and secret key."""
+    return hashlib.sha1(f"{document_uuid}{settings.SECRET_KEY}".encode()).hexdigest()[:16]
+
+@csrf_exempt
+def document_qr_image(request, pk):
+    """
+    Generates and returns a QR code image for the document.
+    Access is allowed via secure token (for OnlyOffice Server) or login.
+    """
+    document = get_object_or_404(Document, pk=pk)
+    
+    # Security: Require login OR valid token
+    token = request.GET.get('token')
+    if not request.user.is_authenticated and token != get_qr_token(document.uuid):
+        return HttpResponse("Unauthorized", status=403)
+        
+    from core.utils import generate_qr_code_buffer
+    from django.conf import settings as django_settings
+    
+    verification_domain = getattr(django_settings, 'VERIFICATION_DOMAIN', 'https://docuflow.tj')
+    if document.document_hash:
+        verify_url = f"{verification_domain}/verify/{document.uuid}/?h={document.document_hash[:16]}"
+    else:
+        verify_url = f"{verification_domain}/verify/{document.uuid}/"
+    
+    buffer = generate_qr_code_buffer(verify_url)
+    response = HttpResponse(buffer.read(), content_type="image/png")
+    response["Access-Control-Allow-Origin"] = "*"
+    return response
+
+@csrf_exempt
+@xframe_options_exempt
+def plugin_config_view(request, pk):
+    """
+    Returns config.json for the OnlyOffice plugin.
+    Must use relative 'url' to avoid Doubling URL issue.
+    """
+    if request.method == 'OPTIONS':
+        response = HttpResponse()
+        response["Access-Control-Allow-Origin"] = "*"
+        response["Access-Control-Allow-Methods"] = "GET, OPTIONS"
+        response["Access-Control-Allow-Headers"] = "*"
+        return response
+
+    icon_url = request.build_absolute_uri('/static/onlyoffice/plugins/qr_code/resources/icon.png')
+
+    config = {
+        "name": "QR Code Verification",
+        "guid": "asc.{0616AE85-5DBE-4B6B-A0A9-455C4F1503AD}",
+        "version": "3.1.2",
+        "variations": [
+            {
+                "description": "Insert QR code for document authenticity verification",
+                "url": "index.html", # RELATIVE to config.json path to avoid doubling
+                "icons": [icon_url],
+                "isViewer": False,
+                "EditorsSupport": ["word"],
+                "isVisual": False,
+                "isModal": False,
+                "isInsideMode": False,
+                "initDataType": "none",
+                "initData": "",
+                "buttons": []
+            }
+        ]
+    }
+    response = JsonResponse(config)
+    response["Access-Control-Allow-Origin"] = "*"
+    # Explicitly ensure no X-Frame-Options for the config too
+    response.xframe_options_exempt = True
+    return response
+
+@csrf_exempt
+@xframe_options_exempt
+def plugin_langs_view(request, pk):
+    """Placeholder for languages to silence 404."""
+    return JsonResponse({})
+
+@csrf_exempt
+@xframe_options_exempt
+def plugin_index_view(request, pk):
+    """
+    Returns the index.html for the OnlyOffice plugin.
+    Embeds QR code as Base64 PNG.
+    """
+    if request.method == 'OPTIONS':
+        response = HttpResponse()
+        response["Access-Control-Allow-Origin"] = "*"
+        response["Access-Control-Allow-Methods"] = "GET, OPTIONS"
+        response["Access-Control-Allow-Headers"] = "*"
+        return response
+
+    import base64
+    document = get_object_or_404(Document, pk=pk)
+    
+    # Generate verification URL
+    from django.conf import settings as django_settings
+    verification_domain = getattr(django_settings, 'VERIFICATION_DOMAIN', 'https://docuflow.tj')
+    if document.document_hash:
+        verify_url = f"{verification_domain}/verify/{document.uuid}/?h={document.document_hash[:16]}"
+    else:
+        verify_url = f"{verification_domain}/verify/{document.uuid}/"
+        
+    # Generate QR PNG and convert to Base64
+    from core.utils import generate_qr_code_buffer
+    qr_buffer = generate_qr_code_buffer(verify_url)
+    qr_base64 = base64.b64encode(qr_buffer.read()).decode('utf-8')
+    qr_data_uri = f"data:image/png;base64,{qr_base64}"
+    
+    html = f"""<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <script type="text/javascript" src="https://onlyoffice.github.io/sdkjs-plugins/v1/plugins.js"></script>
+    <script type="text/javascript">
+        (function (window, undefined) {{
+            "use strict";
+            window.Asc.plugin.init = function () {{
+                console.log("QR Plugin: Initializing movable QR...");
+                
+                // Slight delay for readiness
+                setTimeout(function() {{
+                    window.Asc.plugin.callCommand(function () {{
+                        var oDocument = Api.GetDocument();
+                        var nSize = 720000; // 20mm
+                        
+                        var oDrawing = Api.CreateImage("{qr_data_uri}", nSize, nSize);
+                        
+                        // 'square' wrapping makes it movable
+                        oDrawing.SetWrappingStyle("square");
+                        
+                        // Set standard initial position: Top Right
+                        oDrawing.SetHorAlign("right");
+                        oDrawing.SetVerAlign("top");
+                        
+                        var oParagraph = Api.CreateParagraph();
+                        oParagraph.AddDrawing(oDrawing);
+                        oDocument.InsertContent([oParagraph]);
+                    }}, true, false, function(res) {{
+                        console.log("QR Plugin: movable QR inserted");
+                    }});
+                }}, 400);
+                
+                setTimeout(function() {{
+                    window.Asc.plugin.executeCommand("close", "");
+                }}, 1200);
+            }};
+            window.Asc.plugin.button = function(id) {{ this.executeCommand("close", ""); }};
+        }})(window, undefined);
+    </script>
+</head>
+<body style="background:transparent;"></body>
+</html>"""
+    response = HttpResponse(html)
+    response["Access-Control-Allow-Origin"] = "*"
+    response.xframe_options_exempt = True
+    if "X-Frame-Options" in response:
+        del response["X-Frame-Options"]
+    return response

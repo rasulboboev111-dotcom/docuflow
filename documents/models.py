@@ -5,6 +5,30 @@ from django.db import models
 from django.conf import settings
 from django.utils.translation import gettext_lazy as _
 
+class DocumentRegistry(models.Model):
+    name = models.CharField(max_length=255, verbose_name=_('Номи феҳрист'))
+    description = models.TextField(blank=True, null=True, verbose_name=_('Тавсиф'))
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.name
+
+    class Meta:
+        verbose_name = _('Феҳристи бақайдгирӣ')
+        verbose_name_plural = _('Феҳристҳои бақайдгирӣ')
+
+class DocumentTemplate(models.Model):
+    name = models.CharField(max_length=255, verbose_name=_('Номи шаблон'))
+    file = models.FileField(upload_to='templates/', verbose_name=_('Файли шаблон'))
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.name
+
+    class Meta:
+        verbose_name = _('Шаблон')
+        verbose_name_plural = _('Шаблонҳо')
+
 class Document(models.Model):
     uuid = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
     class DocType(models.TextChoices):
@@ -34,7 +58,15 @@ class Document(models.Model):
     priority = models.CharField(max_length=10, choices=Priority.choices, default=Priority.NORMAL, verbose_name=_('Приоритет'))
     doc_type = models.CharField(max_length=20, choices=DocType.choices, default=DocType.INTERNAL, verbose_name=_('Намуди ҳуҷҷат'))
     status = models.CharField(max_length=40, choices=Status.choices, default=Status.SINGLE_WINDOW, verbose_name=_('Ҳолат'))
-    file = models.FileField(upload_to='documents/%Y/%m/%d/', verbose_name=_('Файл'))
+    file = models.FileField(upload_to='documents/%Y/%m/%d/', verbose_name=_('Файл'), blank=True, null=True)
+    
+    registry = models.ForeignKey(DocumentRegistry, on_delete=models.SET_NULL, null=True, blank=True, related_name='documents', verbose_name=_('Феҳристи бақайдгирӣ'))
+    description = models.TextField(blank=True, null=True, verbose_name=_('Маълумоти мухтасар'))
+    
+    # Settings from Image 3
+    is_bih = models.BooleanField(default=False, verbose_name=_('БИХ'))
+    no_qr = models.BooleanField(default=False, verbose_name=_('Бе рамзи QR'))
+    send_as_link = models.BooleanField(default=False, verbose_name=_('Интиқол ҳамчун истинод ба қабулкунанда'))
     
     creator = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='created_documents', verbose_name=_('Созанда'))
     current_handler = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='pending_documents', verbose_name=_('Масъули ҷорӣ'))

@@ -163,6 +163,10 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 LOGIN_REDIRECT_URL = 'dashboard'
 LOGOUT_REDIRECT_URL = 'login'
+SESSION_COOKIE_NAME = 'docuflow_sid'
+SESSION_COOKIE_SAMESITE = None
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SECURE = False  # Keep False for HTTP (localhost)
 
 # Tailwind settings
 TAILWIND_APP_NAME = 'theme'

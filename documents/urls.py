@@ -14,4 +14,8 @@ urlpatterns = [
     # OnlyOffice
     path('<int:pk>/edit/', views_onlyoffice.editor_view, name='onlyoffice_editor'),
     path('<int:pk>/callback/', views_onlyoffice.callback_view, name='onlyoffice_callback'),
+    path('<int:pk>/qr-image/', views_onlyoffice.document_qr_image, name='document_qr_image'),
+    path('<int:pk>/plugin/config.json', views_onlyoffice.plugin_config_view, name='onlyoffice_plugin_config'),
+    path('<int:pk>/plugin/index.html', views_onlyoffice.plugin_index_view, name='onlyoffice_plugin_index'),
+    path('<int:pk>/plugin/translations/langs.json', views_onlyoffice.plugin_langs_view, name='onlyoffice_plugin_langs'),
 ]

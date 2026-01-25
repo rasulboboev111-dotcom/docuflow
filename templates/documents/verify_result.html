@@ -4,32 +4,50 @@
 {% block title %}Тасдиқи ҳуҷҷат - DocuFlow{% endblock %}
 
 {% block content %}
-<div class="text-center">
-    <div class="mb-8">
-        {% if is_approved %}
-        <div
-            class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 mb-4">
+<div class="text-center max-w-lg mx-auto">
+    <!-- Status Icon -->
+    <div class="mb-6">
+        {% if hash_valid == False %}
+        <!-- Tampered Document Warning -->
+        <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 mb-4">
+            <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+            </svg>
+        </div>
+        <h1 class="text-2xl font-black text-red-600 dark:text-red-400 tracking-tight uppercase">ОГОҲӢ: ҲУҶҶАТ ТАҒЙИР ЁФТААСТ!</h1>
+        <p class="text-red-500 dark:text-red-400 mt-2 font-medium text-sm">Ин ҳуҷҷат метавонад тағйир дода шуда бошад. Хешҳо мувофиқат намекунанд.</p>
+        {% elif is_approved %}
+        <!-- Approved Document -->
+        <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 mb-4">
             <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
             </svg>
         </div>
-        <h1 class="text-3xl font-black text-green-600 dark:text-green-400 tracking-tight">АСЛИ ҲУҶҶАТ</h1>
-        <p class="text-gray-500 dark:text-gray-400 mt-2 font-medium">Ин ҳуҷҷат расман тасдиқ шудааст.</p>
-        {% else %}
-        <div
-            class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 mb-4">
+        <h1 class="text-3xl font-black text-gray-900 dark:text-white tracking-tight uppercase">ҲУҶҶАТИ АСЛӢ</h1>
+        <p class="text-green-600 dark:text-green-400 mt-2 font-bold uppercase tracking-widest text-xs">Тасдиқ шудааст</p>
+        {% elif is_rejected %}
+        <!-- Rejected Document -->
+        <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 mb-4">
             <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path>
             </svg>
         </div>
-        <h1 class="text-3xl font-black text-red-600 dark:text-red-400 tracking-tight">ТАСДИҚ НАШУДААСТ</h1>
-        <p class="text-gray-500 dark:text-gray-400 mt-2 font-medium">Ҳуҷҷат ҳанӯз дар марҳилаи баррасӣ аст ё рад
-            шудааст.</p>
+        <h1 class="text-3xl font-black text-gray-900 dark:text-white tracking-tight uppercase">ҲУҶҶАТ РАД ШУДААСТ</h1>
+        <p class="text-red-600 dark:text-red-400 mt-2 font-bold uppercase tracking-widest text-xs">Рад карда шудааст</p>
+        {% else %}
+        <!-- Pending Document -->
+        <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 mb-4">
+            <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+        </div>
+        <h1 class="text-3xl font-black text-gray-900 dark:text-white tracking-tight uppercase">ҲУҶҶАТИ АСЛӢ</h1>
+        <p class="text-blue-600 dark:text-blue-400 mt-2 font-bold uppercase tracking-widest text-xs">Дар марҳилаи баррасӣ</p>
         {% endif %}
     </div>
 
-    <div
-        class="bg-gray-50 dark:bg-gray-800/50 rounded-2xl p-6 text-left space-y-4 border border-gray-100 dark:border-gray-700">
+    <!-- Document Details -->
+    <div class="bg-gray-50 dark:bg-gray-800/50 rounded-2xl p-6 text-left space-y-4 border border-gray-100 dark:border-gray-700">
         <div>
             <label class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Номи ҳуҷҷат</label>
             <p class="text-sm font-bold text-gray-900 dark:text-white">{{ doc.title }}</p>
@@ -41,14 +59,68 @@
         <div class="grid grid-cols-2 gap-4">
             <div>
                 <label class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Санаи сохт</label>
-                <p class="text-xs font-medium text-gray-600 dark:text-gray-400">{{ doc.created_at|date:"d.m.Y" }}</p>
+                <p class="text-xs font-medium text-gray-600 dark:text-gray-400">{{ doc.created_at|date:"d.m.Y H:i" }}</p>
             </div>
             <div>
-                <label class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Рақами UUID</label>
-                <p class="text-[9px] font-mono text-gray-400 truncate">{{ doc.uuid }}</p>
+                <label class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Ҳолат</label>
+                <p class="text-xs font-medium {% if is_approved %}text-green-600{% elif is_rejected %}text-red-600{% else %}text-blue-600{% endif %}">{{ doc.get_status_display }}</p>
             </div>
         </div>
+        
+        {% if doc_hash_short %}
+        <div>
+            <label class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Рамзи хеш (SHA-256)</label>
+            <p class="text-[10px] font-mono text-gray-500 dark:text-gray-400 break-all">{{ doc_hash_short }}...</p>
+            {% if hash_valid == True %}
+            <span class="inline-flex items-center gap-1 text-[10px] text-green-600 dark:text-green-400 mt-1">
+                <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
+                Хеш тасдиқ шуд
+            </span>
+            {% elif hash_valid == False %}
+            <span class="inline-flex items-center gap-1 text-[10px] text-red-600 dark:text-red-400 mt-1">
+                <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
+                Хеш мувофиқат намекунад!
+            </span>
+            {% endif %}
+        </div>
+        {% endif %}
+        
+        <div>
+            <label class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Рақами UUID</label>
+            <p class="text-[9px] font-mono text-gray-400 truncate">{{ doc.uuid }}</p>
+        </div>
     </div>
+
+    <!-- Signature Chain -->
+    {% if signatures %}
+    <div class="mt-6 bg-gray-50 dark:bg-gray-800/50 rounded-2xl p-6 text-left border border-gray-100 dark:border-gray-700">
+        <label class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-4 block">Занҷираи имзоҳо</label>
+        <div class="space-y-3">
+            {% for sig in signatures %}
+            <div class="flex items-start gap-3 pb-3 {% if not forloop.last %}border-b border-gray-200 dark:border-gray-700{% endif %}">
+                <div class="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-xs font-bold">
+                    {{ forloop.counter }}
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-semibold text-gray-900 dark:text-white truncate">{{ sig.user.display_name }}</p>
+                    <p class="text-[10px] text-gray-500 dark:text-gray-400">{{ sig.user.get_role_display }}</p>
+                    <p class="text-[10px] text-gray-400 dark:text-gray-500 mt-1">{{ sig.signed_at|date:"d.m.Y H:i" }}</p>
+                    {% if sig.comment %}
+                    <p class="text-xs text-gray-600 dark:text-gray-300 mt-1 italic">"{{ sig.comment }}"</p>
+                    {% endif %}
+                </div>
+                <div class="flex-shrink-0">
+                    {% if 'РАД' in sig.comment %}
+                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400">Рад</span>
+                    {% else %}
+                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400">Тасдиқ</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
 
     <div class="mt-8">
         <a href="/" class="text-blue-600 dark:text-blue-400 text-sm font-bold hover:underline">Ба саҳифаи асосӣ</a>

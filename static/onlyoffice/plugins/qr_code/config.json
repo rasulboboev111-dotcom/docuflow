@@ -1,0 +1,24 @@
+{
+    "name": "QR Code Verification",
+    "guid": "asc.{0616AE85-5DBE-4B6B-A0A9-455C4F1503AD}",
+    "version": "2.0.1",
+    "variations": [
+        {
+            "description": "Insert QR code for document authenticity verification",
+            "url": "index.html",
+            "icons": [
+                "resources/icon.png"
+            ],
+            "isViewer": false,
+            "EditorsSupport": [
+                "word"
+            ],
+            "isVisual": false,
+            "isModal": false,
+            "isInsideMode": false,
+            "initDataType": "none",
+            "initData": "",
+            "buttons": []
+        }
+    ]
+}

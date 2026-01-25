@@ -1,21 +1,48 @@
 from django.shortcuts import render, get_object_or_404, redirect
+from django.urls import reverse
 from django.contrib.auth.decorators import login_required
 from django.db import models
-from .models import Document, Signature
+from .models import Document, Signature, DocumentRegistry, DocumentTemplate
 from .forms import DocumentCreateForm
 from django.utils import timezone
 from django.contrib import messages
 from core.models import User, AuditLog
+from django.conf import settings
 import mammoth
 import os
 from django.core.files.base import ContentFile
 
 def verify_document(request, uuid):
+    """
+    Public verification page for document authenticity.
+    Shows document details, signature chain, and validates integrity if hash provided.
+    """
     doc = get_object_or_404(Document, uuid=uuid)
+    signatures = doc.signatures.all().order_by('signed_at')
+    
+    # Check if hash parameter provided for integrity verification
+    url_hash = request.GET.get('h', '')
+    hash_valid = None
+    if url_hash and doc.document_hash:
+        # Compare first 16 chars of hash (as embedded in QR)
+        hash_valid = doc.document_hash.startswith(url_hash)
+    
+    # Determine document authenticity status
+    is_approved = doc.status in [Document.Status.APPROVED, Document.Status.ARCHIVED]
+    is_rejected = doc.status == Document.Status.REJECTED
+    is_pending = not is_approved and not is_rejected
+    
     return render(request, 'documents/verify_result.html', {
         'doc': doc,
-        'is_approved': doc.status in [Document.Status.APPROVED, Document.Status.ARCHIVED]
+        'signatures': signatures,
+        'is_approved': is_approved,
+        'is_rejected': is_rejected,
+        'is_pending': is_pending,
+        'hash_valid': hash_valid,
+        'url_hash': url_hash,
+        'doc_hash_short': doc.document_hash[:16] if doc.document_hash else None,
     })
+
 
 @login_required
 def archive_list(request):
@@ -59,7 +86,6 @@ def archive_list(request):
 
 @login_required
 def create_document(request):
-    from core.models import User
     # Permission check: ADMIN, Registrator or users with can_upload=True
     if not (request.user.role in [User.Role.ADMIN, User.Role.REGISTRATOR, User.Role.ENGINEER, User.Role.MANAGER] or request.user.can_upload or request.user.is_superuser):
         messages.error(request, 'Шумо ҳуқуқи ворид кардани ҳуҷҷатҳоро надоред.')
@@ -67,25 +93,72 @@ def create_document(request):
         
     if request.method == 'POST':
         form = DocumentCreateForm(request.POST, request.FILES)
+        is_new_empty = request.POST.get('is_new_empty') == 'true'
+        
         if form.is_valid():
             doc = form.save(commit=False)
+            
+            # Universal fallback for hidden fields
+            if not doc.registry:
+                doc.registry = DocumentRegistry.objects.first()
+            if not doc.priority or doc.priority == '':
+                doc.priority = Document.Priority.NORMAL
+            if not doc.description:
+                doc.description = "Ҳуҷҷати нав"
+            
+            # Auto-fill Title from Filename if missing
+            if not doc.title and request.FILES.get('file'):
+                import os
+                doc.title = os.path.splitext(request.FILES['file'].name)[0]
+            elif not doc.title:
+                doc.title = "Ҳуҷҷати нав"
+                
+            # Fast Create / Blank Doc Logic
+            if is_new_empty:
+                if not doc.doc_type or doc.doc_type == '':
+                    doc.doc_type = Document.DocType.INTERNAL
+            
             doc.creator = request.user
             doc.status = Document.Status.SINGLE_WINDOW
+            
+            # Handle Template/File/Generation
+            template = form.cleaned_data.get('template')
+            if template and not request.FILES.get('file'):
+                doc.file.save(os.path.basename(template.file.name), ContentFile(template.file.read()), save=False)
+            elif not request.FILES.get('file'):
+                # CREATE FROM SCRATCH
+                from .services import DocumentGenerator
+                content_file, filename = DocumentGenerator.generate_default_docx(
+                    title=doc.title,
+                    description=doc.description
+                )
+                doc.file.save(filename, content_file, save=False)
+            
             doc.save()
             
-            # Log action
-            from core.models import User
+            # Audit Log
             if not (request.user.is_superuser or request.user.role == User.Role.ADMIN):
-                AuditLog.objects.create(
-                    user=request.user,
-                    action=AuditLog.Action.ADD_DOC,
-                    document_title=doc.title,
-                    document_id=doc.id
-                )
+                AuditLog.objects.create(user=request.user, action=AuditLog.Action.ADD_DOC, document_title=doc.title, document_id=doc.id)
             
-            messages.success(request, 'Ҳуҷҷат бо муваффақият бор карда шуд.')
-            return redirect('document_list')
-    return redirect('document_list')
+            messages.success(request, 'Ҳуҷҷат бо муваффақият сохта шуд.')
+            
+            # Redirect to Editor
+            action = request.POST.get('action', 'save')
+            if action == 'edit' or is_new_empty or (doc.file and doc.file_extension.lower() == '.docx'):
+                return redirect('onlyoffice_editor', pk=doc.pk)
+            
+            return redirect('document_detail', pk=doc.pk)
+        else:
+            messages.error(request, "Лутфан хатогиҳоро ислоҳ кунед.")
+    else:
+        form = DocumentCreateForm()
+        
+    return render(request, 'documents/create_document.html', {
+        'form': form,
+        'registries': DocumentRegistry.objects.all(),
+        'templates': DocumentTemplate.objects.all(),
+        'new_empty': request.GET.get('new_empty') == 'true'
+    })
 
 @login_required
 def document_list(request):
@@ -106,30 +179,30 @@ def document_list(request):
     # [NEW] Visibility Rules: Admin/Superuser or can_view_all sees everything
     if not (request.user.is_superuser or request.user.role == User.Role.ADMIN or request.user.can_view_all):
         user = request.user
+        role_filter = models.Q()
         
         if user.role == User.Role.REGISTRATOR:
-            # Registrator sees their workspace + Finalized/Rejected docs
-            documents = documents.filter(status__in=[
+            role_filter = models.Q(status__in=[
                 Document.Status.SINGLE_WINDOW, 
                 Document.Status.APPROVED, 
                 Document.Status.ARCHIVED, 
                 Document.Status.REJECTED
             ])
         elif user.role == User.Role.ENGINEER:
-            documents = documents.filter(status=Document.Status.PENDING_ENGINEER)
+            role_filter = models.Q(status=Document.Status.PENDING_ENGINEER)
         elif user.role == User.Role.MANAGER:
-            documents = documents.filter(status=Document.Status.PENDING_MANAGER)
+            role_filter = models.Q(status=Document.Status.PENDING_MANAGER)
         elif user.role == User.Role.DEPUTY:
-            documents = documents.filter(status=Document.Status.PENDING_DEPUTY)
+            role_filter = models.Q(status=Document.Status.PENDING_DEPUTY)
         elif user.role == User.Role.DIRECTOR:
-            # Director sees pending + history of approved
-            documents = documents.filter(status__in=[
+            role_filter = models.Q(status__in=[
                 Document.Status.PENDING_DIRECTOR, 
                 Document.Status.APPROVED, 
                 Document.Status.ARCHIVED
             ])
-        else:
-            documents = documents.none()
+            
+        # [CRITICAL] Always allow user to see documents they created
+        documents = documents.filter(role_filter | models.Q(creator=user)).distinct()
 
     # 2. Search filter
     if search_query:
@@ -250,13 +323,7 @@ def sign_document(request, pk):
             doc.status = Document.Status.PENDING_DIRECTOR
         elif doc.status == Document.Status.PENDING_DIRECTOR:
             doc.status = Document.Status.APPROVED
-            # Apply Digital Signature (QR + Text) to PDF/DOCX
-            try:
-                doc.sign_file()
-            except Exception as e:
-                messages.error(request, f"Ҳатогӣ ҳангоми имзо гузоштан: {str(e)}")
-                # Depending on requirement, we might want to NOT save status if signing fails
-                # but for simplicity we keep status update if it reached this stage.
+            # doc.sign_file()  # Manual QR placement via OnlyOffice plugin
             
         doc.save()
         
@@ -271,11 +338,8 @@ def sign_document(request, pk):
             )
         
         if doc.status == Document.Status.APPROVED:
-            ext = doc.file_extension.lower()
-            if ext in ['.pdf', '.docx']:
-                messages.success(request, 'Ҳуҷҷат тасдиқ шуд ва имзои рақамӣ (QR) илова гардид.')
-            else:
-                messages.success(request, f'Ҳуҷҷат тасдиқ шуд. Диққат: барои тамғаи {ext} имзои графикии QR дар дохили файл дастгирӣ намешавад.')
+            messages.success(request, 'Ҳуҷҷат тасдиқ шуд. Лутфан рамзи QR-ро дар ҷои зарурӣ ҷойгир кунед.')
+            return redirect(f"{reverse('onlyoffice_editor', args=[doc.pk])}?sign=true")
         else:
             messages.success(request, 'Ҳуҷҷат ба марҳилаи навбатии тасдиқ фиристода шуд.')
         
@@ -305,16 +369,25 @@ def reject_document(request, pk):
 
 @login_required
 def delete_document(request, pk):
-    doc = get_object_or_404(Document, pk=pk)
+    from django.urls import reverse
+    from .models import Document
+    
+    # Try to find the document. If it's already gone (double click), just redirect.
+    doc = Document.objects.filter(pk=pk).first()
+    if not doc:
+        return redirect('document_list')
+        
     from core.models import User
     
-    # Permission check: ADMIN, DIRECTOR, DEPUTY or users with can_delete=True
+    # Permission check
     if not (request.user.role in [User.Role.ADMIN, User.Role.DIRECTOR, User.Role.DEPUTY] or request.user.can_delete or request.user.is_superuser):
         messages.error(request, 'Шумо ҳуқуқи нест кардани ҳуҷҷатҳоро надоред.')
         return redirect('document_list')
 
     if request.method == 'POST':
-        # Physically delete the file from storage (MinIO)
+        # Capture status for fallback redirection BEFORE deletion
+        was_archived = doc.status in [Document.Status.APPROVED, Document.Status.ARCHIVED]
+        
         if doc.file:
             doc.file.delete(save=False)
         doc.delete()
@@ -325,8 +398,16 @@ def delete_document(request, pk):
         if next_url:
             return redirect(next_url)
             
-        # Default: if it was archived/approved, go to archive, else document_list
-        if doc.status in [Document.Status.APPROVED, Document.Status.ARCHIVED]:
+        referer = request.META.get('HTTP_REFERER', '')
+        if referer and 'documents/' in referer:
+            from urllib.parse import urlparse, parse_qs
+            parsed = urlparse(referer)
+            qs = parse_qs(parsed.query)
+            doc_type = qs.get('type', [None])[0]
+            if doc_type:
+                return redirect(f"{reverse('document_list')}?type={doc_type}")
+
+        if was_archived:
             return redirect('archive_list')
         return redirect('document_list')
         

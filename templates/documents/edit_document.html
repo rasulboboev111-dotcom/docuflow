@@ -27,13 +27,14 @@
 
 <script type="text/javascript" src="{{ onlyoffice_url }}"></script>
 <script type="text/javascript">
-    const config = {{ config_json| safe }};
+    // Expose document ID for plugins
+    localStorage.setItem('onlyoffice_doc_id', '{{ document.pk }}');
+
+    // Parse config safely to avoid lint issues and injection
+    const config = JSON.parse('{{ config_json|escapejs }}');
 
     // Initialize OnlyOffice Editor
     const docEditor = new DocsAPI.DocEditor("editor-container", config);
-
-    // Track save status if needed
-    // The callbackUrl in config handles the actual saving on the server
 </script>
 
 <style>

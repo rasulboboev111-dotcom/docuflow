@@ -3,7 +3,7 @@ from django.core.management.base import BaseCommand
 from django.core.files import File
 from django.conf import settings
 from core.models import User
-from documents.models import Document
+from documents.models import Document, DocumentRegistry, DocumentTemplate
 
 class Command(BaseCommand):
     help = 'Seeds the database with test documents and files'
@@ -15,7 +15,27 @@ class Command(BaseCommand):
             self.stdout.write(self.style.ERROR('Registrator not found. Run seed_users first.'))
             return
 
+        # Seed Registries
+        registries = [
+            'Протоколӣ',
+            'Воридотӣ',
+            'Содиротӣ',
+            'Дохилӣ'
+        ]
+        for r_name in registries:
+            reg, created = DocumentRegistry.objects.get_or_create(name=r_name)
+            if created:
+                self.stdout.write(self.style.SUCCESS(f'Феҳрист сохта шуд: {r_name}'))
+
         test_files_dir = os.path.join(settings.BASE_DIR, 'test_files')
+
+        # Seed Templates
+        if os.path.exists(os.path.join(test_files_dir, 'equipment_report.docx')):
+            with open(os.path.join(test_files_dir, 'equipment_report.docx'), 'rb') as f:
+                template, created = DocumentTemplate.objects.get_or_create(name='БЛАНК.docx')
+                if created:
+                    template.file.save('БЛАНК.docx', File(f), save=True)
+                    self.stdout.write(self.style.SUCCESS('Шаблони БЛАНК.docx илова шуд.'))
         files = [
             {
                 'title': 'Лоиҳаи қарор оид ба воридот',
