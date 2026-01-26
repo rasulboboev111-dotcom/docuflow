@@ -157,6 +157,23 @@ def phone_create(request):
 
 
 @login_required
+def phone_update(request, pk):
+    if not (request.user.can_view_registry or request.user.role == 'ADMIN' or request.user.is_superuser):
+        return HttpResponseForbidden("Шумо ҳуқуқи иваз кардани таҷҳизотро надоред.")
+    phone = get_object_or_404(MobilePhone, pk=pk)
+    if request.method == 'POST':
+        form = MobilePhoneForm(request.POST, instance=phone)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Маълумот муваффақона навсозӣ шуд.')
+            return redirect('phone_list')
+    else:
+        form = MobilePhoneForm(instance=phone)
+    
+    return render(request, 'registry/phone_form.html', {'form': form, 'title': 'Иваз кардани таҷҳизот'})
+
+
+@login_required
 def import_phones(request):
     if not (request.user.can_view_registry or request.user.role == 'ADMIN' or request.user.is_superuser):
         return HttpResponseForbidden("Шумо ҳуқуқи боркунии таҷҳизотро надоред.")

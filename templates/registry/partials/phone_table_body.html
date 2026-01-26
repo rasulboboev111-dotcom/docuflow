@@ -1,76 +1,65 @@
 {% for phone in phones %}
 <tr class="hover:bg-gray-50/50 dark:hover:bg-gray-800/30 transition-colors">
-    <td class="px-6 py-4">
-        <div class="flex items-center gap-3">
-            <div
-                class="w-10 h-10 rounded-lg bg-gray-100 dark:bg-gray-800 flex items-center justify-center transition-colors">
-                <svg class="w-5 h-5 text-gray-400 dark:text-gray-500" fill="none" stroke="currentColor"
-                    viewBox="0 0 24 24">
-                    <path d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
-                </svg>
-            </div>
-            <div>
-                <p class="font-bold text-gray-700 dark:text-gray-200 transition-colors">
-                    {{ phone.device_name }}
-                </p>
-                <p class="text-[10px] text-gray-400 dark:text-gray-500 uppercase tracking-tighter transition-colors">
-                    SN: {{ phone.serial_number }}
-                </p>
-            </div>
-        </div>
+    <td class="px-3 py-4 border-r border-gray-100 dark:border-gray-800 font-bold text-gray-900 dark:text-gray-200">
+        {{ phone.protocol_number|default:"---" }}
     </td>
-    <td class="px-6 py-4">
-        {% if phone.user %}
-        <div class="flex items-center gap-2">
-            <div
-                class="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-[10px] font-bold text-blue-600 dark:text-blue-400 transition-colors">
-                {{ phone.user.username|first|upper }}
-            </div>
-            <span class="text-gray-600 dark:text-gray-300 transition-colors">
-                {{ phone.user.get_full_name|default:phone.user.username }}
-            </span>
-        </div>
-        {% else %}
-        <span class="text-gray-400 dark:text-gray-500 italic transition-colors">Тақсим нашудааст</span>
-        {% endif %}
+    <td class="px-3 py-4 border-r border-gray-100 dark:border-gray-800 text-gray-600 dark:text-gray-400">
+        {{ phone.conclusion_date|date:"d.m.Y"|default:"---" }}
     </td>
-    <td class="px-6 py-4 font-medium text-gray-500 dark:text-gray-400 transition-colors">
-        {{ phone.phone_number }}
+    <td class="px-3 py-4 border-r border-gray-100 dark:border-gray-800 font-medium text-gray-700 dark:text-gray-300">
+        {{ phone.company_name|default:"---" }}
     </td>
-    <td class="px-6 py-4">
-        {% if phone.status == 'ACTIVE' %}
-        <span
-            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-green-50 dark:bg-green-900/20 text-[10px] font-bold text-green-600 dark:text-green-400 uppercase tracking-wider transition-colors">
-            <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
-            Фаол
-        </span>
-        {% elif phone.status == 'REPAIR' %}
-        <span
-            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-orange-50 dark:bg-orange-900/20 text-[10px] font-bold text-orange-600 dark:text-orange-400 uppercase tracking-wider transition-colors">
-            <span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span>
-            Дар таъмир
-        </span>
-        {% else %}
-        <span
-            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gray-50 dark:bg-gray-800 text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider transition-colors">
-            <span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span>
-            Ғайрифаол
-        </span>
-        {% endif %}
+    <td class="px-3 py-4 border-r border-gray-100 dark:border-gray-800 text-gray-600 dark:text-gray-400">
+        {{ phone.product_names|truncatewords:10|default:"---" }}
     </td>
-    <td class="px-6 py-4">
-        <div class="flex gap-2 text-gray-400 dark:text-gray-500 transition-colors">
-            <button class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+    <td
+        class="px-3 py-4 border-r border-gray-100 dark:border-gray-800 text-center font-bold text-gray-900 dark:text-white">
+        {{ phone.quantity|default:"---" }}
+    </td>
+    <td class="px-3 py-4 border-r border-gray-100 dark:border-gray-800 text-gray-500 dark:text-gray-400">
+        {{ phone.basis_documents|truncatewords:10|default:"---" }}
+    </td>
+    <td class="px-3 py-4 border-r border-gray-100 dark:border-gray-800 text-gray-700 dark:text-gray-300">
+        {{ phone.manufacturer|default:"---" }}
+    </td>
+    <td class="px-3 py-4 border-r border-gray-100 dark:border-gray-800 font-bold text-blue-600 dark:text-blue-400">
+        {{ phone.lab_fee|default:"---" }}
+    </td>
+    <td class="px-3 py-4 border-r border-gray-100 dark:border-gray-800 text-gray-600 dark:text-gray-400">
+        {{ phone.lo_status|default:"---" }}
+    </td>
+    <td class="px-3 py-4 border-r border-gray-100 dark:border-gray-800 font-medium text-gray-800 dark:text-gray-200">
+        {{ phone.device_model|default:phone.device_name|default:"---" }}
+    </td>
+    <td class="px-3 py-4 border-r border-gray-100 dark:border-gray-800 text-gray-600 dark:text-gray-400">
+        {{ phone.gost_parameters|truncatewords:10|default:"---" }}
+    </td>
+    <td class="px-3 py-4 border-r border-gray-100 dark:border-gray-800 text-center font-medium">
+        {{ phone.brand_samsung|default:"---" }}
+    </td>
+    <td class="px-3 py-4 border-r border-gray-100 dark:border-gray-800 text-center font-medium">
+        {{ phone.brand_apple|default:"---" }}
+    </td>
+    <td class="px-3 py-4 border-r border-gray-100 dark:border-gray-800 text-center font-medium">
+        {{ phone.brand_china|default:"---" }}
+    </td>
+    <td class="px-3 py-4 border-r border-gray-100 dark:border-gray-800 text-gray-500 italic">
+        {{ phone.notes|truncatewords:5|default:"" }}
+    </td>
+    <td class="px-3 py-4 text-right">
+        <div class="flex justify-end gap-2 text-gray-400 dark:text-gray-500">
+            <a href="{% url 'phone_update' phone.pk %}" class="hover:text-blue-600 dark:hover:text-blue-400"
+                title="Edit">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                         d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z">
                     </path>
                 </svg>
-            </button>
-            <form action="{% url 'phone_delete' phone.pk %}" method="post"
-                onsubmit="return confirm('Шумо мутмаинед, ки мехоҳед ин таҷҳизотро нест кунед?');" class="inline">
+            </a>
+            <form action="{% url 'phone_delete' phone.pk %}" method="post" onsubmit="return confirm('Нест кардан?');"
+                class="inline">
                 {% csrf_token %}
-                <button type="submit" class="hover:text-red-600 dark:hover:text-red-400 transition-colors">
+                <button type="submit" class="hover:text-red-600 dark:hover:text-red-400">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
@@ -83,8 +72,8 @@
 </tr>
 {% empty %}
 <tr>
-    <td colspan="5" class="px-6 py-20 text-center text-gray-400 dark:text-gray-500 transition-colors">
-        Ягон таҷҳизот ёфт нашуд.
+    <td colspan="16" class="px-6 py-20 text-center text-gray-400 dark:text-gray-500 transition-colors">
+        Ягон сабт ёфт нашуд.
     </td>
 </tr>
 {% endfor %}

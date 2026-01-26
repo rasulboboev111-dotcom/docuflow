@@ -8,10 +8,10 @@ class MobilePhone(models.Model):
         REPAIR = 'REPAIR', _('Дар таъмир')
         INACTIVE = 'INACTIVE', _('Ғайрифаол')
 
-    device_name = models.CharField(max_length=255, verbose_name=_('Таҷҳизот'))
-    serial_number = models.CharField(max_length=100, unique=True, verbose_name=_('Рақами сериявӣ'))
+    device_name = models.CharField(max_length=255, null=True, blank=True, verbose_name=_('Таҷҳизот'))
+    serial_number = models.CharField(max_length=100, unique=True, null=True, blank=True, verbose_name=_('Рақами сериявӣ'))
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='phones', verbose_name=_('Корбар'))
-    phone_number = models.CharField(max_length=20, verbose_name=_('Рақами телефон'))
+    phone_number = models.CharField(max_length=20, null=True, blank=True, verbose_name=_('Рақами телефон'))
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.ACTIVE, verbose_name=_('Ҳолат'))
     
     # New Fields from Spreadsheet Image

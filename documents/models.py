@@ -102,8 +102,9 @@ class Document(models.Model):
         return None
 
     def get_preview_url(self):
+        from django.urls import reverse
         try:
-            return self.file.url
+            return reverse('document_proxy', args=[self.pk])
         except:
             return None
 

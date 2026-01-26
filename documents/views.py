@@ -1,6 +1,7 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.urls import reverse
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.csrf import csrf_exempt
 from django.db import models
 from .models import Document, Signature, DocumentRegistry, DocumentTemplate
 from .forms import DocumentCreateForm
@@ -10,6 +11,7 @@ from core.models import User, AuditLog
 from django.conf import settings
 import mammoth
 import os
+import io
 from django.core.files.base import ContentFile
 
 def verify_document(request, uuid):
@@ -306,6 +308,10 @@ def sign_document(request, pk):
             messages.error(request, 'Шумо ҳуқуқи тасдиқни дар ин марҳила надоред.')
             return redirect('document_detail', pk=pk)
 
+        # REDIRECT DIRECTOR to drag-and-drop page
+        if request.user.role == User.Role.DIRECTOR and doc.status == Document.Status.PENDING_DIRECTOR:
+            return redirect('document_sign_drag', pk=pk)
+
         Signature.objects.create(
             document=doc,
             user=request.user,
@@ -323,12 +329,10 @@ def sign_document(request, pk):
             doc.status = Document.Status.PENDING_DIRECTOR
         elif doc.status == Document.Status.PENDING_DIRECTOR:
             doc.status = Document.Status.APPROVED
-            # doc.sign_file()  # Manual QR placement via OnlyOffice plugin
             
         doc.save()
         
         # Log action
-        from core.models import User
         if not (request.user.is_superuser or request.user.role == User.Role.ADMIN):
             AuditLog.objects.create(
                 user=request.user,
@@ -338,12 +342,159 @@ def sign_document(request, pk):
             )
         
         if doc.status == Document.Status.APPROVED:
-            messages.success(request, 'Ҳуҷҷат тасдиқ шуд. Лутфан рамзи QR-ро дар ҷои зарурӣ ҷойгир кунед.')
-            return redirect(f"{reverse('onlyoffice_editor', args=[doc.pk])}?sign=true")
+            messages.success(request, 'Ҳуҷҷат тасдиқ шуд.')
+            return redirect('document_detail', pk=doc.pk)
         else:
             messages.success(request, 'Ҳуҷҷат ба марҳилаи навбатии тасдиқ фиристода шуд.')
         
     return redirect('document_detail', pk=pk)
+
+@login_required
+def document_sign_view(request, pk):
+    """View only for Director to drag-and-drop QR."""
+    doc = get_object_or_404(Document, pk=pk)
+    if request.user.role != User.Role.DIRECTOR and not request.user.is_superuser:
+        messages.error(request, 'Танҳо Директор метавонад ин амалро иҷро кунад.')
+        return redirect('document_detail', pk=pk)
+    
+    return render(request, 'documents/sign_document.html', {'doc': doc})
+
+@login_required
+def document_page_preview(request, pk):
+    """Returns an image of the first page of the document."""
+    from django.http import HttpResponse
+    from core.utils import get_pdf_page_image, onlyoffice_convert
+    import requests
+    import io
+    
+    doc = get_object_or_404(Document, pk=pk)
+    if not doc.file:
+        return HttpResponse("Файл не ёфт нашуд", status=404)
+        
+    ext = doc.file_extension.lower()
+    
+    try:
+        if ext == '.pdf':
+            # READ FILE DIRECTLY
+            with doc.file.open('rb') as f:
+                content = f.read()
+                if not content:
+                    print(f"DEBUG: PDF {doc.pk} content is EMPTY")
+                    return HttpResponse("Файл холӣ аст", status=404)
+                
+                img_buf = get_pdf_page_image(io.BytesIO(content))
+                if img_buf:
+                    return HttpResponse(img_buf.read(), content_type="image/png")
+        
+        elif ext in ['.docx', '.doc', '.xlsx']:
+            # Use OnlyOffice to convert to PDF first
+            # Construct internal MinIO URL using the bucket name from settings
+            bucket = getattr(settings, 'MINIO_STORAGE_MEDIA_BUCKET_NAME', 'media')
+            minio_internal_url = f"http://minio:9000/{bucket}/{doc.file.name}"
+            pdf_url = onlyoffice_convert(minio_internal_url, ext)
+            if pdf_url:
+                resp = requests.get(pdf_url)
+                if resp.status_code == 200:
+                    img_buf = get_pdf_page_image(io.BytesIO(resp.content))
+                    if img_buf:
+                        return HttpResponse(img_buf.read(), content_type="image/png")
+    except Exception as e:
+        print(f"DEBUG PREVIEW ERROR: {e}")
+    
+    return HttpResponse("Дарёфти пешнамоиш имконнопазир аст", status=404)
+
+@login_required
+def document_file_proxy(request, pk):
+    """Proxy view to serve MinIO files to the browser using a localhost-compatible way."""
+    from django.http import HttpResponse
+    doc = get_object_or_404(Document, pk=pk)
+    if not doc.file:
+        return HttpResponse(status=404)
+        
+    with doc.file.open('rb') as f:
+        response = HttpResponse(f.read(), content_type='application/pdf' if '.pdf' in doc.file_extension.lower() else 'application/octet-stream')
+        response['Content-Disposition'] = f'inline; filename="{os.path.basename(doc.file.name)}"'
+        return response
+
+@csrf_exempt
+@login_required
+def document_finalize_api(request, pk):
+    """API to burn QR into document and archive it."""
+    import json
+    from django.http import JsonResponse
+    from core.utils import insert_qr_pdf, insert_qr_docx
+    from django.core.files.base import ContentFile
+    
+    if request.method != 'POST':
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
+        
+    doc = get_object_or_404(Document, pk=pk)
+    if request.user.role != User.Role.DIRECTOR and not request.user.is_superuser:
+        return JsonResponse({'error': 'Unauthorized'}, status=403)
+        
+    print(f"DEBUG: Finalizing document {doc.pk} ({doc.title})")
+    try:
+        data = json.loads(request.body)
+        x = float(data.get('x', 0))
+        y = float(data.get('y', 0))
+        size = float(data.get('size', 100))
+        canvas_w = float(data.get('canvas_w', 595))
+        canvas_h = float(data.get('canvas_h', 842))
+        
+        ext = doc.file_extension.lower()
+        metadata = {'uuid': str(doc.uuid), 'hash': doc.document_hash or ''}
+        
+        # 1. Read file content into memory FIRST
+        with doc.file.open('rb') as f:
+            content = f.read()
+        
+        if not content:
+            return JsonResponse({'error': 'File is empty'}, status=400)
+            
+        print(f"DEBUG: Read {len(content)} bytes. Format: {ext}")
+        
+        # 2. Process in memory
+        if ext == '.pdf':
+            output = insert_qr_pdf(io.BytesIO(content), metadata, x, y, size, canvas_w, canvas_h)
+        elif ext in ['.docx', '.doc']:
+            output = insert_qr_docx(io.BytesIO(content), metadata, x, y, size, canvas_w, canvas_h)
+        else:
+            return JsonResponse({'error': f'Unsupported format: {ext}'}, status=400)
+            
+        print("DEBUG: QR inserted successfully. Saving...")
+        
+        # 3. Save final version (overwriting the old one)
+        new_data = output.read()
+        filename = os.path.basename(doc.file.name)
+        
+        # Avoid recursive calls or storage locks
+        doc.file.save(filename, ContentFile(new_data), save=False)
+            
+        # Update Status and extra info
+        doc.status = Document.Status.ARCHIVED
+        doc.save()
+        
+        # 4. Record signature
+        Signature.objects.create(
+            document=doc,
+            user=request.user,
+            comment='Тасдиқ ва финализатсия (QR ҷойгир карда шуд)'
+        )
+        
+        AuditLog.objects.create(
+            user=request.user,
+            action=AuditLog.Action.SIGN_DOC,
+            document_title=doc.title,
+            document_id=doc.id
+        )
+        
+        print("DEBUG: Finalization complete!")
+        return JsonResponse({'status': 'success', 'redirect_url': reverse('document_detail', args=[doc.pk])})
+    except Exception as e:
+        print(f"DEBUG FINALIZATION CRITICAL ERROR: {e}")
+        import traceback
+        traceback.print_exc()
+        return JsonResponse({'error': str(e)}, status=500)
 
 @login_required
 def reject_document(request, pk):

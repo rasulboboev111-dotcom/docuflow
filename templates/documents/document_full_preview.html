@@ -45,7 +45,7 @@
                 class="px-3 py-1 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 rounded-lg text-[10px] font-black uppercase tracking-wider">
                 {{ doc.file_extension|slice:"1:"|upper }}
             </span>
-            <a href="{{ doc.file.url }}" download
+            <a href="{% url 'document_proxy' doc.pk %}" download
                 class="px-5 py-2.5 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-xl text-xs font-bold hover:opacity-90 transition-all flex items-center gap-2">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -61,7 +61,7 @@
         class="flex-1 bg-white dark:bg-[#1a1a1a] rounded-[2rem] border border-gray-100 dark:border-gray-800 shadow-xl shadow-gray-200/50 dark:shadow-none overflow-hidden flex flex-col relative transition-all">
         {% if doc.file %}
         {% if '.pdf' in doc.file_extension %}
-        <iframe src="{{ preview_url }}#toolbar=0" class="w-full h-full border-none"></iframe>
+        <iframe src="{% url 'document_proxy' doc.pk %}#toolbar=0" class="w-full h-full border-none"></iframe>
         {% elif docx_html %}
         <div class="flex-1 overflow-y-auto bg-gray-50/30 dark:bg-gray-900/30 p-8 md:p-12 lg:p-20">
             <div
@@ -84,7 +84,7 @@
                 Microsoft Office Online Viewer файлҳоро аз суроғаҳои маҳаллӣ (localhost) хонда наметавонад. Ин хусусият
                 пас аз гузоштан дар сервер кор хоҳад кард.
             </p>
-            <a href="{{ doc.file.url }}"
+            <a href="{% url 'document_proxy' doc.pk %}"
                 class="px-8 py-3 bg-blue-600 text-white rounded-2xl font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/20">
                 Файлро зеркашӣ ва тамошо кунед
             </a>
@@ -97,7 +97,7 @@
                 Microsoft Office Online Viewer фаъол аст
             </div>
             <iframe
-                src="https://view.officeapps.live.com/op/embed.aspx?src={{ request.scheme }}://{{ request.get_host }}{{ doc.file.url|urlencode }}"
+                src="https://view.officeapps.live.com/op/embed.aspx?src={{ request.scheme }}://{{ request.get_host }}{% url 'document_proxy' doc.pk %}"
                 class="w-full h-full border-none"></iframe>
         </div>
         {% endif %}
@@ -113,7 +113,7 @@
             <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">Намоиш дастрас нест</h3>
             <p class="text-gray-400 dark:text-gray-500 mb-8 uppercase text-[10px] font-black tracking-widest">Формати
                 файл: {{ doc.file_extension|slice:"1:"|upper }}</p>
-            <a href="{{ doc.file.url }}"
+            <a href="{% url 'document_proxy' doc.pk %}"
                 class="px-10 py-4 bg-blue-600 text-white rounded-[2rem] font-bold hover:bg-blue-700 transition-all shadow-2xl shadow-blue-500/30">
                 Зеркашӣ барои дидан
             </a>

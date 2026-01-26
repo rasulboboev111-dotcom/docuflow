@@ -9,7 +9,7 @@
             Баргаштан ба рӯйхат
         </a>
         <div class="flex gap-3">
-            <a href="{{ doc.file.url }}" download
+            <a href="{% url 'document_proxy' doc.pk %}" download
                 class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 px-4 py-2 rounded-lg text-sm font-bold hover:bg-gray-50 dark:hover:bg-gray-700 shadow-sm transition-all flex items-center gap-2">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -154,7 +154,8 @@
                     {% if doc.file %}
                     {% if '.pdf' in doc.file_extension %}
                     <div class="relative group">
-                        <iframe src="{{ preview_url }}#toolbar=0" class="w-full h-[600px] border-none"></iframe>
+                        <iframe src="{% url 'document_proxy' doc.pk %}#toolbar=0"
+                            class="w-full h-[600px] border-none"></iframe>
                         <div
                             class="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
                         </div>
@@ -203,14 +204,14 @@
                         <div class="flex gap-4">
                             <a href="{% url 'document_preview' doc.pk %}" target="_blank"
                                 class="px-6 py-2.5 bg-blue-600 text-white rounded-xl text-xs font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-100 dark:shadow-none">Пешнамоиш</a>
-                            <a href="{{ doc.file.url }}" download
+                            <a href="{% url 'document_proxy' doc.pk %}" download
                                 class="px-6 py-2.5 bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-white rounded-xl text-xs font-bold hover:bg-gray-200 transition-all">Зеркашӣ</a>
                         </div>
                     </div>
                     {% else %}
                     <div class="relative group h-[600px]">
                         <iframe
-                            src="https://view.officeapps.live.com/op/embed.aspx?src={{ request.scheme }}://{{ request.get_host }}{{ doc.file.url|urlencode }}"
+                            src="https://view.officeapps.live.com/op/embed.aspx?src={{ request.scheme }}://{{ request.get_host }}{% url 'document_proxy' doc.pk %}"
                             class="w-full h-full border-none"></iframe>
                         <a href="{% url 'document_preview' doc.pk %}" target="_blank"
                             class="absolute top-4 right-4 p-3 bg-white/90 dark:bg-gray-800/90 text-blue-600 dark:text-blue-400 rounded-2xl shadow-xl border border-white dark:border-gray-700 opacity-0 group-hover:opacity-100 transition-all hover:scale-110 flex items-center gap-2 text-xs font-bold">
@@ -236,7 +237,7 @@
                         </div>
                         <p class="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Намоиш дастрас нест
                         </p>
-                        <a href="{{ doc.file.url }}"
+                        <a href="{% url 'document_proxy' doc.pk %}"
                             class="mt-6 px-6 py-2.5 bg-blue-600 text-white rounded-xl text-xs font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-100 dark:shadow-none">Зеркашӣ</a>
                     </div>
                     {% endif %}

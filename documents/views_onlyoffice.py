@@ -33,9 +33,14 @@ def editor_view(request, pk):
             "key": f"{document.uuid}_{int(document.updated_at.timestamp())}",
             "title": document.title + ext,
             "url": minio_url,
+            "permissions": {
+                "edit": True,
+                "fillForms": True,
+            }
         },
-        "documentType": "word" if ext == '.docx' else "cell" if ext == '.xlsx' else "pdf",
+        "documentType": "cell" if ext == '.xlsx' else "word",
         "editorConfig": {
+            "mode": "edit",
             "callbackUrl": f"http://web:8000{reverse('onlyoffice_callback', args=[document.pk])}",
             "lang": "ru",
             "user": {
@@ -46,15 +51,6 @@ def editor_view(request, pk):
             "customization": {
                 "forcesave": True,
             },
-            "plugins": {
-                "autostart": [
-                    "asc.{0616AE85-5DBE-4B6B-A0A9-455C4F1503AD}"
-                ] if request.GET.get('sign') == 'true' else [],
-                "pluginsData": [
-                    # Host the plugin on the Django side to bypass CORS and inject data
-                    f"{request.build_absolute_uri(reverse('onlyoffice_plugin_config', args=[document.pk]))}?t={__import__('time').time()}"
-                ]
-            }
         },
         "height": "100%",
         "width": "100%",
@@ -110,6 +106,27 @@ def callback_view(request, pk):
                     filename = os.path.basename(document.file.name)
                     # Use 'save=True' to update the model
                     document.file.save(filename, ContentFile(response.content), save=True)
+                    
+                    # Audit Log for Editing
+                    try:
+                        valid_users = data.get('users', [])
+                        if valid_users:
+                            from core.models import User, AuditLog
+                            for user_id_str in valid_users:
+                                try:
+                                    user = User.objects.get(pk=int(user_id_str))
+                                    # Avoid duplicate logs for the same edit session if possible, 
+                                    # or just log every save. For now, log every save.
+                                    AuditLog.objects.create(
+                                        user=user,
+                                        action=AuditLog.Action.EDIT_DOC,
+                                        document_title=document.title,
+                                        document_id=document.id
+                                    )
+                                except (ValueError, User.DoesNotExist):
+                                    print(f"Audit Log Error: User {user_id_str} not found.")
+                    except Exception as e:
+                        print(f"Audit Log Error: {e}")
                     
                     return JsonResponse({"error": 0})
                 else:

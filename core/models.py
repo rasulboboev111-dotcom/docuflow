@@ -44,6 +44,7 @@ class AuditLog(models.Model):
         LOGIN = 'LOGIN', _('Воридшавӣ')
         ADD_DOC = 'ADD_DOC', _('Иловаи ҳуҷҷат')
         SIGN_DOC = 'SIGN_DOC', _('Имзои ҳуҷҷат')
+        EDIT_DOC = 'EDIT_DOC', _('Таҳрири ҳуҷҷат')
 
     user = models.ForeignKey(User, on_delete=models.CASCADE, verbose_name=_('Корбар'))
     action = models.CharField(max_length=20, choices=Action.choices, verbose_name=_('Амал'))

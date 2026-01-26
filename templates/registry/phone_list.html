@@ -1,14 +1,13 @@
 {% extends 'base.html' %}
 {% block title %}Реестр - DocuFlow{% endblock %}
 {% block content %}
-<div class="space-y-8">
+<div class="space-y-6">
     <!-- Actions Bar -->
     <div
         class="flex flex-wrap items-center justify-between gap-4 bg-white dark:bg-[#1a1a1a] p-6 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm transition-colors">
         <div class="flex flex-wrap items-center gap-4 flex-1">
             <form method="get" class="relative group flex-1 max-w-md">
-                <input type="text" name="q" value="{{ search_query|default:'' }}"
-                    placeholder="Ҷустуҷӯи таҷҳизот ё корбар..."
+                <input type="text" name="q" value="{{ search_query|default:'' }}" placeholder="Ҷустуҷӯ..."
                     class="w-full bg-gray-50 dark:bg-gray-800 border-none rounded-xl pl-12 pr-4 py-3 text-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 transition-all font-medium">
                 <svg class="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-blue-500 transition-colors"
                     fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -32,21 +31,19 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
                     </svg>
-                    Импорт (Excel)
+                    Импорт
+                </a>
+                <a href="{% url 'export_phones' %}"
+                    class="bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-400 px-4 py-3 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex items-center gap-2 font-bold"
+                    title="Экспорт">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                        </path>
+                    </svg>
+                    Экспорт
                 </a>
             </div>
-        </div>
-
-        <div class="flex items-center gap-2">
-            <a href="{% url 'export_phones' %}"
-                class="bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-400 p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-                title="Export to Excel">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
-                    </path>
-                </svg>
-            </a>
         </div>
     </div>
 
@@ -54,18 +51,36 @@
     <div
         class="bg-white dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden transition-colors">
         <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+            <table class="w-full text-left border-collapse min-w-[2000px]">
                 <thead>
-                    <tr
-                        class="bg-gray-50 dark:bg-gray-800/50 text-[10px] uppercase tracking-widest text-gray-400 dark:text-gray-500 font-bold">
-                        <th class="px-6 py-4">Таҷҳизот</th>
-                        <th class="px-6 py-4">Истифодабаранда</th>
-                        <th class="px-6 py-4">Рақами телефон</th>
-                        <th class="px-6 py-4">Ҳолат</th>
-                        <th class="px-6 py-4 text-right">Амалҳо</th>
+                    <tr class="bg-blue-600 text-white text-[10px] uppercase font-black tracking-wider">
+                        <th class="px-3 py-4 border border-blue-500 whitespace-normal w-24">№ Рақами протокол</th>
+                        <th class="px-3 py-4 border border-blue-500 whitespace-normal w-32">санаи пешниҳод ва хулосаи
+                            Озмунгоҳ</th>
+                        <th class="px-3 py-4 border border-blue-500 whitespace-normal w-48">Номи корхона ва ташкилот
+                        </th>
+                        <th class="px-3 py-4 border border-blue-500 whitespace-normal w-48">Номгӯи маҳсулотҳои дар
+                            Озмунгоҳ пешниҳод шуда</th>
+                        <th class="px-3 py-4 border border-blue-500 whitespace-normal w-24">Миқдор ҷой-адад</th>
+                        <th class="px-3 py-4 border border-blue-500 whitespace-normal w-48">Дар асоси кадом ҳуҷҷат
+                            Пратакол пешниҳод шудааст</th>
+                        <th class="px-3 py-4 border border-blue-500 whitespace-normal w-32">Истеҳсолкунанда</th>
+                        <th class="px-3 py-4 border border-blue-500 whitespace-normal w-24">Маблағи Озмунгоҳ</th>
+                        <th class="px-3 py-4 border border-blue-500 whitespace-normal w-24">ЛО интихоб шуд агар</th>
+                        <th class="px-3 py-4 border border-blue-500 whitespace-normal w-48">Модели намуди таҷҳизот</th>
+                        <th class="px-3 py-4 border border-blue-500 whitespace-normal w-32">Миқдори параметри
+                            интихобшуда СБД (ГОСТ)</th>
+                        <th class="px-3 py-4 border border-blue-500 whitespace-normal w-24 text-center">БРЕНД: Самсунг
+                        </th>
+                        <th class="px-3 py-4 border border-blue-500 whitespace-normal w-24 text-center">БРЕНД: APPLE
+                        </th>
+                        <th class="px-3 py-4 border border-blue-500 whitespace-normal w-24 text-center">БРЕНД: Хитой
+                        </th>
+                        <th class="px-3 py-4 border border-blue-500 whitespace-normal w-32">Эзоҳ</th>
+                        <th class="px-3 py-4 border border-blue-500 text-right w-24">Амалҳо</th>
                     </tr>
                 </thead>
-                <tbody id="phone-table-body" class="divide-y divide-gray-50 dark:divide-gray-800 text-sm italic">
+                <tbody id="phone-table-body" class="divide-y divide-gray-100 dark:divide-gray-800 text-xs">
                     {% include 'registry/partials/phone_table_body.html' %}
                 </tbody>
             </table>
@@ -75,7 +90,7 @@
         {% if phones.has_other_pages %}
         <div class="p-6 border-t border-gray-50 dark:border-gray-800 flex items-center justify-between">
             <p class="text-xs text-gray-400 font-medium">
-                Намоиши {{ phones.start_index }} - {{ phones.end_index }} аз {{ total_count }} таҷҳизот
+                Намоиши {{ phones.start_index }} - {{ phones.end_index }} аз {{ total_count }} сабтҳо
             </p>
             <div class="flex gap-2">
                 {% if phones.has_previous %}

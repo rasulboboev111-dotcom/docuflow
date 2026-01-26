@@ -11,6 +11,7 @@ from reportlab.lib.utils import ImageReader
 from docx import Document as DocxDocument
 from docx.shared import Pt, RGBColor, Inches
 from docx.enum.text import WD_ALIGN_PARAGRAPH
+from django.conf import settings as django_settings
 
 # Register font for Tajik Cyrillic support
 FONT_PATH = os.path.join(os.environ.get('WINDIR', 'C:\\Windows'), 'Fonts', 'Arial.ttf')
@@ -50,6 +51,236 @@ def generate_qr_code_buffer(data):
     img.save(buf, format='PNG')
     buf.seek(0)
     return buf
+
+def onlyoffice_convert(file_url, from_ext, to_ext='pdf'):
+    """Converts a document using OnlyOffice Conversion Service."""
+    import requests
+    import json
+    
+    # Internal Docker URL for OnlyOffice
+    convert_url = "http://onlyoffice/ConvertService.ashx"
+    
+    # Payload for OnlyOffice
+    payload = {
+        "async": False,
+        "filetype": from_ext.replace('.', ''),
+        "outputtype": to_ext,
+        "key": str(__import__('uuid').uuid4())[:8], # Random key for conversion
+        "title": f"preview.{to_ext}",
+        "url": file_url,
+    }
+    
+    try:
+        response = requests.post(convert_url, json=payload, timeout=10)
+        if response.status_code == 200:
+            content_type = response.headers.get('Content-Type', '')
+            
+            # Try JSON first
+            if 'json' in content_type or response.text.strip().startswith('{'):
+                try:
+                    data = response.json()
+                    if 'fileUrl' in data:
+                        return data['fileUrl'].replace('localhost:8080', 'onlyoffice').replace('127.0.0.1:8080', 'onlyoffice')
+                except:
+                    pass
+            
+            # Fallback to XML parsing
+            if 'xml' in content_type or response.text.strip().startswith('<?xml') or '<FileUrl>' in response.text:
+                import re
+                match = re.search(r'<FileUrl>(.*?)</FileUrl>', response.text)
+                if match:
+                    url = match.group(1).replace('&amp;', '&')
+                    return url.replace('localhost:8080', 'onlyoffice').replace('127.0.0.1:8080', 'onlyoffice')
+                
+            print(f"OnlyOffice Convert Unknown Response: {response.text[:200]}")
+        else:
+            print(f"OnlyOffice Convert HTTP Error: {response.status_code}. Raw: {response.text[:200]}")
+    except Exception as e:
+        print(f"OnlyOffice Convert Request Error: {e}")
+    return None
+
+def get_pdf_page_image(file_stream, page_index=0):
+    """Converts a PDF page to a PNG image buffer using PyMuPDF."""
+    import fitz
+    try:
+        # Ensure we have bytes
+        if hasattr(file_stream, 'read'):
+            file_stream.seek(0)
+            content = file_stream.read()
+        else:
+            content = file_stream
+            
+        if not content:
+            print("Error: PDF content is empty")
+            return None
+            
+        doc = fitz.open(stream=content, filetype="pdf")
+        if len(doc) == 0:
+            print("Error: PDF has no pages")
+            return None
+            
+        if page_index >= len(doc):
+            page_index = 0 # Fallback to first page
+            
+        page = doc.load_page(page_index)
+        # Higher resolution for clarity
+        pix = page.get_pixmap(matrix=fitz.Matrix(2, 2))
+        buf = BytesIO()
+        buf.write(pix.tobytes("png"))
+        buf.seek(0)
+        return buf
+    except Exception as e:
+        print(f"CRITICAL Error generating PDF preview: {e}")
+        import traceback
+        traceback.print_exc()
+        return None
+
+def insert_qr_pdf(file_stream, metadata, x_px, y_px, size_px, canvas_width, canvas_height):
+    """
+    Inserts QR into PDF at precise coordinates.
+    x_px, y_px are relative to the UI canvas (e.g. 595x842).
+    """
+    from django.conf import settings as django_settings
+    print(f"DEBUG: insert_qr_pdf starting. Canvas: {canvas_width}x{canvas_height}")
+    
+    doc_uuid = metadata.get('uuid', 'unknown')
+    doc_hash = metadata.get('hash', '')
+    verification_domain = getattr(django_settings, 'VERIFICATION_DOMAIN', 'https://docuflow.tj')
+    
+    verify_url = f"{verification_domain}/verify/{doc_uuid}/"
+    if doc_hash:
+        verify_url += f"?h={doc_hash[:16]}"
+    
+    try:
+        file_stream.seek(0)
+        reader = PdfReader(file_stream)
+        writer = PdfWriter()
+        
+        qr_buffer = generate_qr_code_buffer(verify_url)
+        print("DEBUG: QR code buffer generated")
+        
+        for i, page in enumerate(reader.pages):
+            page_width = float(page.mediabox.width)
+            page_height = float(page.mediabox.height)
+            
+            if i == 0:
+                print(f"DEBUG: Processing page 0 ({page_width}x{page_height})")
+                overlay_buffer = BytesIO()
+                c = canvas.Canvas(overlay_buffer, pagesize=(page_width, page_height))
+                
+                pdf_x = (x_px / canvas_width) * page_width
+                pdf_y = page_height - ((y_px + size_px) / canvas_height) * page_height
+                pdf_size = (size_px / canvas_width) * page_width
+                
+                c.drawImage(ImageReader(qr_buffer), pdf_x, pdf_y, width=pdf_size, height=pdf_size)
+                c.save()
+                overlay_buffer.seek(0)
+                
+                overlay_reader = PdfReader(overlay_buffer)
+                page.merge_page(overlay_reader.pages[0])
+                print("DEBUG: Page 0 merged successfully")
+                
+            writer.add_page(page)
+        
+        output = BytesIO()
+        writer.write(output)
+        output.seek(0)
+        print("DEBUG: Final PDF written to buffer")
+        return output
+    except Exception as e:
+        print(f"DEBUG insert_qr_pdf ERROR: {e}")
+        raise
+
+def insert_qr_docx(file_stream, metadata, x_px, y_px, size_px, canvas_width, canvas_height):
+    """
+    Inserts a floating QR image into DOCX using OOXML.
+    """
+    from docx.oxml import parse_xml
+    from docx.oxml.ns import nsdecls
+    import uuid
+    
+    print("DEBUG: insert_qr_docx starting")
+    try:
+        file_stream.seek(0)
+        doc = DocxDocument(file_stream)
+        doc_uuid = metadata.get('uuid', 'unknown')
+        doc_hash = metadata.get('hash', '')
+        verification_domain = getattr(django_settings, 'VERIFICATION_DOMAIN', 'https://docuflow.tj')
+        
+        verify_url = f"{verification_domain}/verify/{doc_uuid}/"
+        if doc_hash:
+            verify_url += f"?h={doc_hash[:16]}"
+            
+        qr_buffer = generate_qr_code_buffer(verify_url)
+        print("DEBUG: QR buffer generated for DOCX")
+        
+        # 1. Add image to document package by temporarily adding it to a paragraph
+        # This is the most compatible way to create the image part and relationship ID
+        temp_p = doc.add_paragraph()
+        run = temp_p.add_run()
+        picture = run.add_picture(qr_buffer)
+        r_id = picture._inline.graphic.graphicData.pic.blipFill.blip.embed
+        print(f"DEBUG: Image related to document. r_id: {r_id}")
+        
+        # Remove the temporary paragraph from the document XML
+        p_element = temp_p._p
+        p_element.getparent().remove(p_element)
+        
+        # 2. Coordinate conversion: px -> EMU
+        PAGE_WIDTH_EMU = 210 * 36000
+        PAGE_HEIGHT_EMU = 297 * 36000
+        
+        emu_x = int((x_px / canvas_width) * PAGE_WIDTH_EMU)
+        emu_y = int((y_px / canvas_height) * PAGE_HEIGHT_EMU)
+        emu_size = int((size_px / canvas_width) * PAGE_WIDTH_EMU)
+
+        # 3. Create Floating Image XML (Anchored)
+        xml = f"""
+        <w:drawing {nsdecls('w', 'wp', 'a', 'pic', 'r')}>
+          <wp:anchor behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1" distT="0" distB="0" distL="0" distR="0">
+            <wp:simplePos x="0" y="0"/>
+            <wp:positionH relativeFrom="page">
+              <wp:posOffset>{emu_x}</wp:posOffset>
+            </wp:positionH>
+            <wp:positionV relativeFrom="page">
+              <wp:posOffset>{emu_y}</wp:posOffset>
+            </wp:positionV>
+            <wp:extent cx="{emu_size}" cy="{emu_size}"/>
+            <wp:wrapNone/>
+            <wp:docPr id="1" name="QR Code"/>
+            <a:graphic>
+              <a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">
+                <pic:pic>
+                  <pic:blipFill>
+                    <a:blip r:embed="{r_id}"/>
+                    <a:stretch><a:fillRect/></a:stretch>
+                  </pic:blipFill>
+                  <pic:spPr>
+                    <a:xfrm><a:off x="0" y="0"/><a:ext cx="{emu_size}" cy="{emu_size}"/></a:xfrm>
+                    <a:prstGeom prst="rect"/><a:ln><a:noFill/></a:ln>
+                  </pic:spPr>
+                </pic:pic>
+              </a:graphicData>
+            </a:graphic>
+          </wp:anchor>
+        </w:drawing>
+        """
+        
+        if doc.paragraphs:
+            p = doc.paragraphs[0]
+        else:
+            p = doc.add_paragraph()
+        run = p.add_run()
+        run._r.append(parse_xml(xml))
+        
+        output = BytesIO()
+        doc.save(output)
+        output.seek(0)
+        print("DEBUG: Final DOCX saved to buffer")
+        return output
+    except Exception as e:
+        print(f"DEBUG insert_qr_docx ERROR: {e}")
+        raise
 
 def apply_signature_pdf(file_stream, metadata):
     """Applies signature to a PDF file with page-size awareness."""

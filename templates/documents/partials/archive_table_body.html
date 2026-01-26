@@ -40,9 +40,7 @@
         {% elif doc.doc_type == 'INTERNAL' %}
         <span class="text-purple-600 dark:text-purple-400 font-bold text-xs transition-colors">Дохилӣ</span>
         {% else %}
-        <span class="text-gray-600 dark:text-gray-400 font-bold text-xs transition-colors">
-            {{ doc.get_doc_type_display }}
-        </span>
+        <span class="text-gray-600 dark:text-gray-400 font-bold text-xs transition-colors">{{ doc.get_doc_type_display }}</span>
         {% endif %}
     </td>
     <td class="px-6 py-4 text-gray-500 dark:text-gray-400 font-medium transition-colors">
@@ -59,7 +57,7 @@
                         d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                 </svg>
             </a>
-            <a href="{{ doc.file.url }}" download
+            <a href="{% url 'document_proxy' doc.pk %}" download
                 class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"

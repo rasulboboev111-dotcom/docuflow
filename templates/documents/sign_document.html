@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Имзо кардан: {{ doc.title }}{% endblock %}
+
+{% block content %}
+<div class="h-screen flex flex-col -m-6 bg-gray-100">
+    <div class="bg-white border-b px-6 py-4 flex justify-between items-center shadow-sm">
+        <div class="flex items-center space-x-4">
+            <a href="{% url 'document_detail' doc.pk %}" class="text-gray-500 hover:text-gray-700 transition-colors">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <div>
+                <h1 class="text-xl font-bold text-gray-800">Тасдиқи ҳуҷҷат (Имзо)</h1>
+                <p class="text-sm text-gray-500">{{ doc.title }}</p>
+            </div>
+        </div>
+
+        <div class="flex items-center space-x-3">
+            <button onclick="zoomOut()" class="p-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+                <i class="fas fa-search-minus"></i>
+            </button>
+            <span id="zoom-level" class="text-sm font-medium text-gray-600 w-12 text-center">100%</span>
+            <button onclick="zoomIn()" class="p-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+                <i class="fas fa-search-plus"></i>
+            </button>
+
+            <div class="h-8 w-px bg-gray-200 mx-2"></div>
+
+            <button id="submit-btn" onclick="finalizeSigning()"
+                class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-xl font-semibold shadow-md transition-all flex items-center">
+                <i class="fas fa-file-signature mr-2"></i> Тасдиқ ва финализатсия
+            </button>
+        </div>
+    </div>
+
+    <div class="flex-grow overflow-auto p-8 flex justify-center">
+        <!-- The Canvas -->
+        <div id="pdf-container"
+            class="relative bg-white shadow-2xl border border-gray-300 origin-top transition-transform duration-200"
+            style="width: 595px; height: 842px;">
+
+            <!-- Document Preview Image -->
+            <img src="{% url 'document_page_preview' doc.pk %}" class="w-full h-full select-none pointer-events-none"
+                alt="Document Preview">
+
+            <!-- Draggable QR Code -->
+            <div id="qr-draggable" class="absolute cursor-move border-2 border-blue-500 bg-white p-1 shadow-lg"
+                style="left: 460px; top: 710px; width: 80px; height: 80px;">
+
+                <img src="{% url 'document_qr_image' doc.pk %}" class="w-full h-full" alt="QR Code">
+
+                <!-- Position Indicator -->
+                <div
+                    class="absolute -top-6 left-0 bg-blue-600 text-white text-[10px] px-1.5 py-0.5 rounded whitespace-nowrap">
+                    X: <span id="pos-x">460</span>, Y: <span id="pos-y">710</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Overlay -->
+<div id="loading-overlay"
+    class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex flex-col items-center justify-center text-white">
+    <div class="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-blue-500 mb-4"></div>
+    <p class="text-lg font-semibold">Лутфан мунтазир бошед...</p>
+    <p class="text-sm text-gray-300">Ҳуҷҷат финализатсия шуда истодааст</p>
+</div>
+
+<script>
+    const qr = document.getElementById('qr-draggable');
+    const container = document.getElementById('pdf-container');
+    const posXDisplay = document.getElementById('pos-x');
+    const posYDisplay = document.getElementById('pos-y');
+    const zoomDisplay = document.getElementById('zoom-level');
+
+    let dragging = false;
+    let offset = { x: 0, y: 0 };
+    let zoom = 1.0;
+
+    // Zoom Logic
+    function updateZoom() {
+        container.style.transform = `scale(${zoom})`;
+        zoomDisplay.innerText = `${Math.round(zoom * 100)}%`;
+    }
+
+    function zoomIn() { if (zoom < 2) { zoom += 0.1; updateZoom(); } }
+    function zoomOut() { if (zoom > 0.5) { zoom -= 0.1; updateZoom(); } }
+
+    // Drag Logic
+    qr.addEventListener('mousedown', (e) => {
+        dragging = true;
+        qr.classList.add('shadow-xl', 'scale-105', 'z-10');
+        offset.x = e.clientX - qr.getBoundingClientRect().left;
+        offset.y = e.clientY - qr.getBoundingClientRect().top;
+        e.preventDefault();
+    });
+
+    document.addEventListener('mousemove', (e) => {
+        if (!dragging) return;
+
+        const containerRect = container.getBoundingClientRect();
+
+        // Calculate position relative to the SCALED container
+        let x = (e.clientX - containerRect.left - offset.x) / zoom;
+        let y = (e.clientY - containerRect.top - offset.y) / zoom;
+
+        // Boundaries
+        const maxW = container.clientWidth - qr.offsetWidth;
+        const maxH = container.clientHeight - qr.offsetHeight;
+
+        x = Math.max(0, Math.min(x, maxW));
+        y = Math.max(0, Math.min(y, maxH));
+
+        qr.style.left = x + 'px';
+        qr.style.top = y + 'px';
+
+        posXDisplay.innerText = Math.round(x);
+        posYDisplay.innerText = Math.round(y);
+    });
+
+    document.addEventListener('mouseup', () => {
+        if (dragging) {
+            dragging = false;
+            qr.classList.remove('shadow-xl', 'scale-105', 'z-10');
+        }
+    });
+
+    // Finalize Logic
+    function finalizeSigning() {
+        const x = parseFloat(qr.style.left);
+        const y = parseFloat(qr.style.top);
+        const size = qr.offsetWidth;
+        const canvasW = container.clientWidth;
+        const canvasH = container.clientHeight;
+
+        if (!confirm('Шумо мутмаин ҳастед, ки мехоҳед ҳуҷҷатро бо ин ҷойгиршавӣ тасдиқ кунед? Ин амалро ба ақиб баргардонида намешавад.')) {
+            return;
+        }
+
+        document.getElementById('loading-overlay').classList.remove('hidden');
+        document.getElementById('submit-btn').disabled = true;
+
+        fetch("{% url 'document_finalize_api' doc.pk %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({
+                x: x,
+                y: y,
+                size: size,
+                canvas_w: canvasW,
+                canvas_h: canvasH
+            })
+        })
+            .then(async response => {
+                const data = await response.json();
+                if (response.ok && data.status === 'success') {
+                    window.location.href = data.redirect_url;
+                } else {
+                    console.error("Server Error:", data);
+                    alert('Хатогии сервер: ' + (data.error || 'Номаълум'));
+                    document.getElementById('loading-overlay').classList.add('hidden');
+                    document.getElementById('submit-btn').disabled = false;
+                }
+            })
+            .catch(err => {
+                console.error("Network/JS Error:", err);
+                alert('Хатогии шабака ё JS: ' + err.message);
+                document.getElementById('loading-overlay').classList.add('hidden');
+                document.getElementById('submit-btn').disabled = false;
+            });
+    }
+</script>
+
+<style>
+    /* Prevent text selection during drag */
+    .select-none {
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        user-select: none;
+    }
+</style>
+{% endblock %}
