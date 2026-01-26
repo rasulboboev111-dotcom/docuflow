@@ -199,8 +199,7 @@
                 {% for num in documents.paginator.page_range %}
                 {% if documents.number == num %}
                 <span
-                    class="w-8 h-8 flex items-center justify-center rounded-xl bg-blue-600 text-white text-[11px] font-black shadow-lg shadow-blue-500/20">{{
-                    num }}</span>
+                    class="w-8 h-8 flex items-center justify-center rounded-xl bg-blue-600 text-white text-[11px] font-black shadow-lg shadow-blue-500/20">{{ num }}</span>
                 {% elif num > documents.number|add:'-3' and num < documents.number|add:'3' %} <a
                     href="?page={{ num }}&type={{ current_type }}&date={{ current_date }}&q={{ search_query }}"
                     class="w-8 h-8 flex items-center justify-center rounded-xl bg-white dark:bg-gray-800 text-gray-400 text-[11px] font-bold hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
