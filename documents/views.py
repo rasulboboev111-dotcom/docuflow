@@ -1,4 +1,5 @@
 from django.shortcuts import render, get_object_or_404, redirect
+from django.http import HttpResponseForbidden
 from django.urls import reverse
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.csrf import csrf_exempt
@@ -184,12 +185,8 @@ def document_list(request):
         role_filter = models.Q()
         
         if user.role == User.Role.REGISTRATOR:
-            role_filter = models.Q(status__in=[
-                Document.Status.SINGLE_WINDOW, 
-                Document.Status.APPROVED, 
-                Document.Status.ARCHIVED, 
-                Document.Status.REJECTED
-            ])
+            # Registrator only sees their initial stage
+            role_filter = models.Q(status=Document.Status.SINGLE_WINDOW)
         elif user.role == User.Role.ENGINEER:
             role_filter = models.Q(status=Document.Status.PENDING_ENGINEER)
         elif user.role == User.Role.MANAGER:
@@ -197,14 +194,11 @@ def document_list(request):
         elif user.role == User.Role.DEPUTY:
             role_filter = models.Q(status=Document.Status.PENDING_DEPUTY)
         elif user.role == User.Role.DIRECTOR:
-            role_filter = models.Q(status__in=[
-                Document.Status.PENDING_DIRECTOR, 
-                Document.Status.APPROVED, 
-                Document.Status.ARCHIVED
-            ])
+            # Director only sees their stage
+            role_filter = models.Q(status=Document.Status.PENDING_DIRECTOR)
             
-        # [CRITICAL] Always allow user to see documents they created
-        documents = documents.filter(role_filter | models.Q(creator=user)).distinct()
+        # Limit documents to current stage only
+        documents = documents.filter(role_filter).distinct()
 
     # 2. Search filter
     if search_query:
@@ -257,6 +251,27 @@ def document_list(request):
 @login_required
 def document_detail(request, pk):
     doc = get_object_or_404(Document, pk=pk)
+    
+    # [NEW] Visibility Check for Detail View (Sequential)
+    if not (request.user.is_superuser or request.user.role == User.Role.ADMIN or request.user.can_view_all):
+        has_access = False
+        user = request.user
+        
+        # Check if current status matches user role
+        if user.role == User.Role.REGISTRATOR and doc.status == Document.Status.SINGLE_WINDOW:
+            has_access = True
+        elif user.role == User.Role.ENGINEER and doc.status == Document.Status.PENDING_ENGINEER:
+            has_access = True
+        elif user.role == User.Role.MANAGER and doc.status == Document.Status.PENDING_MANAGER:
+            has_access = True
+        elif user.role == User.Role.DEPUTY and doc.status == Document.Status.PENDING_DEPUTY:
+            has_access = True
+        elif user.role == User.Role.DIRECTOR and doc.status == Document.Status.PENDING_DIRECTOR:
+            has_access = True
+            
+        if not has_access:
+            return HttpResponseForbidden("Шумо ҳуқуқи дидани ин ҳуҷҷатро дар ин марҳила надоред.")
+
     signatures = doc.signatures.all()
     can_sign = doc.can_user_sign(request.user)
     
@@ -343,11 +358,12 @@ def sign_document(request, pk):
         
         if doc.status == Document.Status.APPROVED:
             messages.success(request, 'Ҳуҷҷат тасдиқ шуд.')
-            return redirect('document_detail', pk=doc.pk)
+            return redirect('document_list')
         else:
             messages.success(request, 'Ҳуҷҷат ба марҳилаи навбатии тасдиқ фиристода шуд.')
+            return redirect('document_list')
         
-    return redirect('document_detail', pk=pk)
+    return redirect('document_list')
 
 @login_required
 def document_sign_view(request, pk):
@@ -489,7 +505,7 @@ def document_finalize_api(request, pk):
         )
         
         print("DEBUG: Finalization complete!")
-        return JsonResponse({'status': 'success', 'redirect_url': reverse('document_detail', args=[doc.pk])})
+        return JsonResponse({'status': 'success', 'redirect_url': reverse('document_list')})
     except Exception as e:
         print(f"DEBUG FINALIZATION CRITICAL ERROR: {e}")
         import traceback
@@ -516,7 +532,7 @@ def reject_document(request, pk):
         
         messages.error(request, 'Ҳуҷҷат рад карда шуд.')
         
-    return redirect('document_detail', pk=pk)
+    return redirect('document_list')
 
 @login_required
 def delete_document(request, pk):
