@@ -61,8 +61,9 @@
                 class="w-full h-full select-none pointer-events-none" alt="Document Preview">
 
             <!-- Draggable Signature Image (QR or Stamp) -->
-            <div id="qr-draggable" class="absolute cursor-move border-2 border-blue-500 bg-white p-0.5 shadow-lg group"
-                style="left: 450px; top: 730px; {% if user.role == 'DIRECTOR' %}width: 60px; height: 60px;{% else %}width: 120px; height: 60px;{% endif %}">
+            <div id="qr-draggable"
+                class="absolute cursor-move border-2 border-blue-500 bg-white p-0.5 shadow-lg group {% if user.role == 'DIRECTOR' %}sig-director{% else %}sig-stamp{% endif %}"
+                style="left: 450px; top: 730px;">
 
                 <img src="{{ signature_image_url }}" class="w-full h-full object-contain" alt="Signature">
 
@@ -220,6 +221,16 @@
         -moz-user-select: none;
         -ms-user-select: none;
         user-select: none;
+    }
+
+    .sig-director {
+        width: 60px;
+        height: 60px;
+    }
+
+    .sig-stamp {
+        width: 120px;
+        height: 60px;
     }
 </style>
 {% endblock %}
