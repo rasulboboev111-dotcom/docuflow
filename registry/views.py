@@ -113,7 +113,7 @@ def export_phones(request):
         ws.column_dimensions[openpyxl.utils.get_column_letter(col_num)].width = 20
 
     # Data
-    phones = MobilePhone.objects.all()
+    phones = MobilePhone.objects.all().select_related('user')
     for row_num, phone in enumerate(phones, 2):
         data = [
             phone.protocol_number,

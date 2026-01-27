@@ -20,8 +20,8 @@ def verify_document(request, uuid):
     Public verification page for document authenticity.
     Shows document details, signature chain, and validates integrity if hash provided.
     """
-    doc = get_object_or_404(Document, uuid=uuid)
-    signatures = doc.signatures.all().order_by('signed_at')
+    doc = get_object_or_404(Document.objects.select_related('creator', 'registry'), uuid=uuid)
+    signatures = doc.signatures.select_related('user').all().order_by('signed_at')
     
     # Check if hash parameter provided for integrity verification
     url_hash = request.GET.get('h', '')
@@ -49,7 +49,9 @@ def verify_document(request, uuid):
 
 @login_required
 def archive_list(request):
-    documents = Document.objects.filter(status=Document.Status.ARCHIVED) | Document.objects.filter(status=Document.Status.APPROVED)
+    documents = Document.objects.select_related('creator', 'registry', 'current_handler').filter(
+        models.Q(status=Document.Status.ARCHIVED) | models.Q(status=Document.Status.APPROVED)
+    )
     
     # Type Filter
     doc_type = request.GET.get('type')
@@ -175,7 +177,7 @@ def document_list(request):
     else:
         # Exclude Approved and Archived docs from main tabs (Incoming, Outgoing, etc.)
         # They will only be visible in the "Archive" section.
-        documents = Document.objects.filter(doc_type=doc_type).exclude(
+        documents = Document.objects.select_related('creator', 'registry', 'current_handler').filter(doc_type=doc_type).exclude(
             status__in=[Document.Status.APPROVED, Document.Status.ARCHIVED]
         )
 
@@ -250,7 +252,7 @@ def document_list(request):
 
 @login_required
 def document_detail(request, pk):
-    doc = get_object_or_404(Document, pk=pk)
+    doc = get_object_or_404(Document.objects.select_related('creator', 'registry', 'current_handler'), pk=pk)
     
     # [NEW] Visibility Check for Detail View (Sequential)
     if not (request.user.is_superuser or request.user.role == User.Role.ADMIN or request.user.can_view_all):
@@ -272,7 +274,7 @@ def document_detail(request, pk):
         if not has_access:
             return HttpResponseForbidden("Шумо ҳуқуқи дидани ин ҳуҷҷатро дар ин марҳила надоред.")
 
-    signatures = doc.signatures.all()
+    signatures = doc.signatures.select_related('user').all()
     can_sign = doc.can_user_sign(request.user)
     
     docx_html = None
@@ -368,21 +370,47 @@ def sign_document(request, pk):
 @login_required
 def document_sign_view(request, pk):
     """View only for Director to drag-and-drop QR."""
+    from core.utils import get_pdf_page_count, onlyoffice_convert
+    import requests
+    import io
+    
     doc = get_object_or_404(Document, pk=pk)
     if request.user.role != User.Role.DIRECTOR and not request.user.is_superuser:
         messages.error(request, 'Танҳо Директор метавонад ин амалро иҷро кунад.')
         return redirect('document_detail', pk=pk)
     
-    return render(request, 'documents/sign_document.html', {'doc': doc})
+    # Calculate Page Count
+    total_pages = 1
+    ext = doc.file_extension.lower()
+    try:
+        if ext == '.pdf':
+            with doc.file.open('rb') as f:
+                total_pages = get_pdf_page_count(io.BytesIO(f.read()))
+        elif ext in ['.docx', '.doc', '.xlsx']:
+            bucket = getattr(settings, 'MINIO_STORAGE_MEDIA_BUCKET_NAME', 'media')
+            minio_internal_url = f"http://minio:9000/{bucket}/{doc.file.name}"
+            pdf_url = onlyoffice_convert(minio_internal_url, ext)
+            if pdf_url:
+                resp = requests.get(pdf_url)
+                if resp.status_code == 200:
+                    total_pages = get_pdf_page_count(io.BytesIO(resp.content))
+    except Exception as e:
+        print(f"DEBUG PAGE COUNT ERROR: {e}")
+
+    return render(request, 'documents/sign_document.html', {
+        'doc': doc,
+        'total_pages': total_pages
+    })
 
 @login_required
 def document_page_preview(request, pk):
-    """Returns an image of the first page of the document."""
+    """Returns an image of a specific page of the document."""
     from django.http import HttpResponse
     from core.utils import get_pdf_page_image, onlyoffice_convert
     import requests
     import io
     
+    page_index = int(request.GET.get('page', 0))
     doc = get_object_or_404(Document, pk=pk)
     if not doc.file:
         return HttpResponse("Файл не ёфт нашуд", status=404)
@@ -398,7 +426,7 @@ def document_page_preview(request, pk):
                     print(f"DEBUG: PDF {doc.pk} content is EMPTY")
                     return HttpResponse("Файл холӣ аст", status=404)
                 
-                img_buf = get_pdf_page_image(io.BytesIO(content))
+                img_buf = get_pdf_page_image(io.BytesIO(content), page_index=page_index)
                 if img_buf:
                     return HttpResponse(img_buf.read(), content_type="image/png")
         
@@ -411,7 +439,7 @@ def document_page_preview(request, pk):
             if pdf_url:
                 resp = requests.get(pdf_url)
                 if resp.status_code == 200:
-                    img_buf = get_pdf_page_image(io.BytesIO(resp.content))
+                    img_buf = get_pdf_page_image(io.BytesIO(resp.content), page_index=page_index)
                     if img_buf:
                         return HttpResponse(img_buf.read(), content_type="image/png")
     except Exception as e:
@@ -421,15 +449,24 @@ def document_page_preview(request, pk):
 
 @login_required
 def document_file_proxy(request, pk):
-    """Proxy view to serve MinIO files to the browser using a localhost-compatible way."""
+    """Proxy view to serve MinIO files to the browser with correct mimetypes."""
+    import mimetypes
     from django.http import HttpResponse
+    
     doc = get_object_or_404(Document, pk=pk)
     if not doc.file:
         return HttpResponse(status=404)
         
+    ext = doc.file_extension.lower()
+    content_type, _ = mimetypes.guess_type(doc.file.name)
+    if not content_type:
+        content_type = 'application/octet-stream'
+        
     with doc.file.open('rb') as f:
-        response = HttpResponse(f.read(), content_type='application/pdf' if '.pdf' in doc.file_extension.lower() else 'application/octet-stream')
-        response['Content-Disposition'] = f'inline; filename="{os.path.basename(doc.file.name)}"'
+        response = HttpResponse(f.read(), content_type=content_type)
+        # Suggest filename for download
+        filename = os.path.basename(doc.file.name)
+        response['Content-Disposition'] = f'inline; filename="{filename}"'
         return response
 
 @csrf_exempt
@@ -453,9 +490,10 @@ def document_finalize_api(request, pk):
         data = json.loads(request.body)
         x = float(data.get('x', 0))
         y = float(data.get('y', 0))
-        size = float(data.get('size', 100))
+        size = float(data.get('size', 60))
         canvas_w = float(data.get('canvas_w', 595))
         canvas_h = float(data.get('canvas_h', 842))
+        page_index = int(data.get('page_index', 0))
         
         ext = doc.file_extension.lower()
         metadata = {'uuid': str(doc.uuid), 'hash': doc.document_hash or ''}
@@ -471,9 +509,9 @@ def document_finalize_api(request, pk):
         
         # 2. Process in memory
         if ext == '.pdf':
-            output = insert_qr_pdf(io.BytesIO(content), metadata, x, y, size, canvas_w, canvas_h)
+            output = insert_qr_pdf(io.BytesIO(content), metadata, x, y, size, canvas_w, canvas_h, page_index=page_index)
         elif ext in ['.docx', '.doc']:
-            output = insert_qr_docx(io.BytesIO(content), metadata, x, y, size, canvas_w, canvas_h)
+            output = insert_qr_docx(io.BytesIO(content), metadata, x, y, size, canvas_w, canvas_h, page_index=page_index)
         else:
             return JsonResponse({'error': f'Unsupported format: {ext}'}, status=400)
             
@@ -510,7 +548,11 @@ def document_finalize_api(request, pk):
         print(f"DEBUG FINALIZATION CRITICAL ERROR: {e}")
         import traceback
         traceback.print_exc()
-        return JsonResponse({'error': str(e)}, status=500)
+        import traceback
+        tb = traceback.format_exc()
+        print(f"DEBUG FINALIZATION CRITICAL ERROR: {e}")
+        print(tb)
+        return JsonResponse({'error': str(e), 'traceback': tb}, status=500)
 
 @login_required
 def reject_document(request, pk):

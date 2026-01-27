@@ -268,15 +268,17 @@ def plugin_index_view(request, pk):
                         
                         var oDrawing = Api.CreateImage("{qr_data_uri}", nSize, nSize);
                         
-                        // 'square' wrapping makes it movable
-                        oDrawing.SetWrappingStyle("square");
+                        // 'inline' wrapping makes it static and follows text flow (standard request)
+                        oDrawing.SetWrappingStyle("inline");
                         
-                        // Set standard initial position: Top Right
-                        oDrawing.SetHorAlign("right");
-                        oDrawing.SetVerAlign("top");
+                        // Apply LOCKS to prevent manipulation
+                        oDrawing.SetLock("noMove", true);
+                        oDrawing.SetLock("noResize", true);
+                        oDrawing.SetLock("noSelect", true);
                         
                         var oParagraph = Api.CreateParagraph();
                         oParagraph.AddDrawing(oDrawing);
+                        oParagraph.SetJc("right"); // Align paragraph to right for nice look
                         oDocument.InsertContent([oParagraph]);
                     }}, true, false, function(res) {{
                         console.log("QR Plugin: movable QR inserted");

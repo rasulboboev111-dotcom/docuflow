@@ -16,6 +16,21 @@
             </div>
         </div>
 
+        <!-- Page Navigation -->
+        <div class="flex items-center bg-gray-50 px-4 py-1.5 rounded-xl border border-gray-200">
+            <button onclick="prevPage()" class="p-2 text-blue-600 hover:bg-gray-100 rounded-lg disabled:opacity-30"
+                id="prev-btn">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <div class="px-6 text-sm font-bold text-gray-700 border-x border-gray-200">
+                Саҳифаи <span id="current-page">1</span> аз {{ total_pages }}
+            </div>
+            <button onclick="nextPage()" class="p-2 text-blue-600 hover:bg-gray-100 rounded-lg disabled:opacity-30"
+                id="next-btn">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+
         <div class="flex items-center space-x-3">
             <button onclick="zoomOut()" class="p-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
                 <i class="fas fa-search-minus"></i>
@@ -41,19 +56,19 @@
             style="width: 595px; height: 842px;">
 
             <!-- Document Preview Image -->
-            <img src="{% url 'document_page_preview' doc.pk %}" class="w-full h-full select-none pointer-events-none"
-                alt="Document Preview">
+            <img id="page-preview" src="{% url 'document_page_preview' doc.pk %}?page=0"
+                class="w-full h-full select-none pointer-events-none" alt="Document Preview">
 
             <!-- Draggable QR Code -->
-            <div id="qr-draggable" class="absolute cursor-move border-2 border-blue-500 bg-white p-1 shadow-lg"
-                style="left: 460px; top: 710px; width: 80px; height: 80px;">
+            <div id="qr-draggable" class="absolute cursor-move border-2 border-blue-500 bg-white p-0.5 shadow-lg"
+                style="left: 480px; top: 730px; width: 60px; height: 60px;">
 
                 <img src="{% url 'document_qr_image' doc.pk %}" class="w-full h-full" alt="QR Code">
 
                 <!-- Position Indicator -->
                 <div
                     class="absolute -top-6 left-0 bg-blue-600 text-white text-[10px] px-1.5 py-0.5 rounded whitespace-nowrap">
-                    X: <span id="pos-x">460</span>, Y: <span id="pos-y">710</span>
+                    X: <span id="pos-x">480</span>, Y: <span id="pos-y">730</span>
                 </div>
             </div>
         </div>
@@ -74,10 +89,29 @@
     const posXDisplay = document.getElementById('pos-x');
     const posYDisplay = document.getElementById('pos-y');
     const zoomDisplay = document.getElementById('zoom-level');
+    const pagePreview = document.getElementById('page-preview');
+    const currentPageDisplay = document.getElementById('current-page');
 
     let dragging = false;
     let offset = { x: 0, y: 0 };
     let zoom = 1.0;
+
+    // Multi-page state
+    let currentPage = 0;
+    const totalPages = parseInt("{{ total_pages }}");
+
+    function updatePageUI() {
+        pagePreview.src = `{% url 'document_page_preview' doc.pk %}?page=${currentPage}`;
+        currentPageDisplay.innerText = currentPage + 1;
+        document.getElementById('prev-btn').disabled = (currentPage === 0);
+        document.getElementById('next-btn').disabled = (currentPage === totalPages - 1);
+    }
+
+    function nextPage() { if (currentPage < totalPages - 1) { currentPage++; updatePageUI(); } }
+    function prevPage() { if (currentPage > 0) { currentPage--; updatePageUI(); } }
+
+    // Initial UI Setup
+    updatePageUI();
 
     // Zoom Logic
     function updateZoom() {
@@ -153,7 +187,8 @@
                 y: y,
                 size: size,
                 canvas_w: canvasW,
-                canvas_h: canvasH
+                canvas_h: canvasH,
+                page_index: currentPage
             })
         })
             .then(async response => {

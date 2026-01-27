@@ -107,7 +107,7 @@ def dashboard(request):
 
     # Recent Activities
     recent_activities = []
-    latest_docs = Document.objects.order_by('-created_at')[:3]
+    latest_docs = Document.objects.select_related('creator').order_by('-created_at')[:3]
     for doc in latest_docs:
         recent_activities.append({
             'title': f'Ҳуҷҷат: {doc.title}',
@@ -148,7 +148,9 @@ def monitoring_list(request):
     from documents.models import Document
     from django.db import models
     # Documents that are pending at some stage
-    pending_docs = Document.objects.exclude(status__in=[Document.Status.APPROVED, Document.Status.ARCHIVED, Document.Status.REJECTED])
+    pending_docs = Document.objects.select_related('creator', 'registry', 'current_handler').exclude(
+        status__in=[Document.Status.APPROVED, Document.Status.ARCHIVED, Document.Status.REJECTED]
+    )
 
     # [NEW] Visibility Rules: Admin/Superuser or can_view_all sees everything
     if not (request.user.is_superuser or request.user.role == User.Role.ADMIN or request.user.can_view_all):

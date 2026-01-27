@@ -40,7 +40,7 @@ def generate_qr_code_buffer(data):
     qr = qrcode.QRCode(
         version=1,
         error_correction=qrcode.constants.ERROR_CORRECT_H,
-        box_size=10,
+        box_size=6,
         border=1, 
     )
     qr.add_data(data)
@@ -135,7 +135,22 @@ def get_pdf_page_image(file_stream, page_index=0):
         traceback.print_exc()
         return None
 
-def insert_qr_pdf(file_stream, metadata, x_px, y_px, size_px, canvas_width, canvas_height):
+def get_pdf_page_count(file_stream):
+    """Returns the total number of pages in a PDF."""
+    import fitz
+    try:
+        if hasattr(file_stream, 'read'):
+            file_stream.seek(0)
+            content = file_stream.read()
+        else:
+            content = file_stream
+        if not content: return 0
+        doc = fitz.open(stream=content, filetype="pdf")
+        return len(doc)
+    except:
+        return 0
+
+def insert_qr_pdf(file_stream, metadata, x_px, y_px, size_px, canvas_width, canvas_height, page_index=0):
     """
     Inserts QR into PDF at precise coordinates.
     x_px, y_px are relative to the UI canvas (e.g. 595x842).
@@ -163,8 +178,8 @@ def insert_qr_pdf(file_stream, metadata, x_px, y_px, size_px, canvas_width, canv
             page_width = float(page.mediabox.width)
             page_height = float(page.mediabox.height)
             
-            if i == 0:
-                print(f"DEBUG: Processing page 0 ({page_width}x{page_height})")
+            if i == page_index:
+                print(f"DEBUG: Processing page {i} ({page_width}x{page_height})")
                 overlay_buffer = BytesIO()
                 c = canvas.Canvas(overlay_buffer, pagesize=(page_width, page_height))
                 
@@ -178,7 +193,7 @@ def insert_qr_pdf(file_stream, metadata, x_px, y_px, size_px, canvas_width, canv
                 
                 overlay_reader = PdfReader(overlay_buffer)
                 page.merge_page(overlay_reader.pages[0])
-                print("DEBUG: Page 0 merged successfully")
+                print(f"DEBUG: Page {i} merged successfully")
                 
             writer.add_page(page)
         
@@ -191,7 +206,7 @@ def insert_qr_pdf(file_stream, metadata, x_px, y_px, size_px, canvas_width, canv
         print(f"DEBUG insert_qr_pdf ERROR: {e}")
         raise
 
-def insert_qr_docx(file_stream, metadata, x_px, y_px, size_px, canvas_width, canvas_height):
+def insert_qr_docx(file_stream, metadata, x_px, y_px, size_px, canvas_width, canvas_height, page_index=0):
     """
     Inserts a floating QR image into DOCX using OOXML.
     """
@@ -227,6 +242,8 @@ def insert_qr_docx(file_stream, metadata, x_px, y_px, size_px, canvas_width, can
         p_element.getparent().remove(p_element)
         
         # 2. Coordinate conversion: px -> EMU
+        # Standard A4 is 210x297mm. 1mm = 36000 EMU.
+        # But canvas might be different. We scale based on user canvas size.
         PAGE_WIDTH_EMU = 210 * 36000
         PAGE_HEIGHT_EMU = 297 * 36000
         
@@ -235,9 +252,13 @@ def insert_qr_docx(file_stream, metadata, x_px, y_px, size_px, canvas_width, can
         emu_size = int((size_px / canvas_width) * PAGE_WIDTH_EMU)
 
         # 3. Create Floating Image XML (Anchored)
+        # We need mandatory elements like nvPicPr for Word compatibility
+        import random
+        unique_id = random.randint(1000, 9999)
+        
         xml = f"""
         <w:drawing {nsdecls('w', 'wp', 'a', 'pic', 'r')}>
-          <wp:anchor behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1" distT="0" distB="0" distL="0" distR="0">
+          <wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="251658240" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1">
             <wp:simplePos x="0" y="0"/>
             <wp:positionH relativeFrom="page">
               <wp:posOffset>{emu_x}</wp:posOffset>
@@ -247,17 +268,29 @@ def insert_qr_docx(file_stream, metadata, x_px, y_px, size_px, canvas_width, can
             </wp:positionV>
             <wp:extent cx="{emu_size}" cy="{emu_size}"/>
             <wp:wrapNone/>
-            <wp:docPr id="1" name="QR Code"/>
+            <wp:docPr id="{unique_id}" name="QR Code"/>
+            <wp:cNvGraphicFramePr>
+              <a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" 
+                noMove="1" noResize="1" noRot="1" noChangeAspect="1" noEditPoints="1" noSelect="1"/>
+            </wp:cNvGraphicFramePr>
             <a:graphic>
               <a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">
                 <pic:pic>
+                  <pic:nvPicPr>
+                    <pic:cNvPr id="{unique_id + 1}" name="QR Code Image"/>
+                    <pic:cNvPicPr/>
+                  </pic:nvPicPr>
                   <pic:blipFill>
                     <a:blip r:embed="{r_id}"/>
                     <a:stretch><a:fillRect/></a:stretch>
                   </pic:blipFill>
                   <pic:spPr>
-                    <a:xfrm><a:off x="0" y="0"/><a:ext cx="{emu_size}" cy="{emu_size}"/></a:xfrm>
-                    <a:prstGeom prst="rect"/><a:ln><a:noFill/></a:ln>
+                    <a:xfrm>
+                      <a:off x="0" y="0"/>
+                      <a:ext cx="{emu_size}" cy="{emu_size}"/>
+                    </a:xfrm>
+                    <a:prstGeom prst="rect"><a:avLst/></a:prstGeom>
+                    <a:ln><a:noFill/></a:ln>
                   </pic:spPr>
                 </pic:pic>
               </a:graphicData>
@@ -267,7 +300,13 @@ def insert_qr_docx(file_stream, metadata, x_px, y_px, size_px, canvas_width, can
         """
         
         if doc.paragraphs:
-            p = doc.paragraphs[0]
+            # For DOCX, we try to anchor to a paragraph based on page_index (heuristic)
+            # If page_index is 0, we use paragraph 0.
+            # If page_index > 0, we try to use a later paragraph or just the first with a large Y.
+            # But OOXML 'relativeFrom="page"' usually refers to the CURRENT page of the anchor.
+            # We'll try to find a paragraph approximately at that page or just use the first.
+            p_idx = min(len(doc.paragraphs) - 1, page_index * 20) # Rough estimate: 20 paras per page
+            p = doc.paragraphs[p_idx]
         else:
             p = doc.add_paragraph()
         run = p.add_run()
@@ -324,8 +363,8 @@ def apply_signature_pdf(file_stream, metadata):
             c.drawString(50, page_height - 40, header_text)
             
             # 2. QR Code (Bottom Center)
-            qr_size = 70
-            c.drawImage(ImageReader(qr_buffer), (page_width / 2) - (qr_size / 2), 70, width=qr_size, height=qr_size)
+            qr_size = 50
+            c.drawImage(ImageReader(qr_buffer), (page_width / 2) - (qr_size / 2), 60, width=qr_size, height=qr_size)
             
             # 3. Footer Line and Text
             c.setStrokeColorRGB(0.1, 0.1, 0.1)
@@ -395,7 +434,7 @@ def apply_signature(file_stream, file_type, metadata):
                 p_f.alignment = WD_ALIGN_PARAGRAPH.RIGHT
                 run_f = p_f.add_run()
                 qr_buffer.seek(0)
-                run_f.add_picture(qr_buffer, width=Pt(70))
+                run_f.add_picture(qr_buffer, width=Pt(50))
                 
                 p_info = footer.add_paragraph()
                 p_info.alignment = WD_ALIGN_PARAGRAPH.RIGHT
