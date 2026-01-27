@@ -325,10 +325,13 @@ def sign_document(request, pk):
             messages.error(request, 'Шумо ҳуқуқи тасдиқни дар ин марҳила надоред.')
             return redirect('document_detail', pk=pk)
 
-        # REDIRECT DIRECTOR to drag-and-drop page
-        if request.user.role == User.Role.DIRECTOR and doc.status == Document.Status.PENDING_DIRECTOR:
+        # REDIRECT ALL SIGNING ROLES to drag-and-drop page (Visual Signature)
+        # This includes Engineer, Manager, Deputy, and Director
+        signing_roles = [User.Role.ENGINEER, User.Role.MANAGER, User.Role.DEPUTY, User.Role.DIRECTOR]
+        if request.user.role in signing_roles:
             return redirect('document_sign_drag', pk=pk)
 
+        # Registrator just records a text signature
         Signature.objects.create(
             document=doc,
             user=request.user,
@@ -369,14 +372,17 @@ def sign_document(request, pk):
 
 @login_required
 def document_sign_view(request, pk):
-    """View only for Director to drag-and-drop QR."""
+    """View for users to drag-and-drop their signature image (QR or Stamp)."""
     from core.utils import get_pdf_page_count, onlyoffice_convert
     import requests
     import io
     
     doc = get_object_or_404(Document, pk=pk)
-    if request.user.role != User.Role.DIRECTOR and not request.user.is_superuser:
-        messages.error(request, 'Танҳо Директор метавонад ин амалро иҷро кунад.')
+    
+    # Permission check: All professional roles can sign visually
+    signing_roles = [User.Role.ENGINEER, User.Role.MANAGER, User.Role.DEPUTY, User.Role.DIRECTOR]
+    if request.user.role not in signing_roles and not request.user.is_superuser:
+        messages.error(request, 'Шумо ҳуқуқи тасдиқи визуалӣ надоред.')
         return redirect('document_detail', pk=pk)
     
     # Calculate Page Count
@@ -397,9 +403,16 @@ def document_sign_view(request, pk):
     except Exception as e:
         print(f"DEBUG PAGE COUNT ERROR: {e}")
 
+    # Determine signature image URL
+    if request.user.role == User.Role.DIRECTOR:
+        signature_image_url = reverse('document_qr_image', args=[doc.pk])
+    else:
+        signature_image_url = reverse('user_signature_image')
+
     return render(request, 'documents/sign_document.html', {
         'doc': doc,
-        'total_pages': total_pages
+        'total_pages': total_pages,
+        'signature_image_url': signature_image_url,
     })
 
 @login_required
@@ -472,20 +485,21 @@ def document_file_proxy(request, pk):
 @csrf_exempt
 @login_required
 def document_finalize_api(request, pk):
-    """API to burn QR into document and archive it."""
+    """API to burn Signature Image (QR or Stamp) into document and advance its status."""
     import json
     from django.http import JsonResponse
-    from core.utils import insert_qr_pdf, insert_qr_docx
+    from core.utils import insert_qr_pdf, insert_qr_docx, generate_qr_code_buffer, generate_signature_stamp_buffer
     from django.core.files.base import ContentFile
     
     if request.method != 'POST':
         return JsonResponse({'error': 'Method not allowed'}, status=405)
         
     doc = get_object_or_404(Document, pk=pk)
-    if request.user.role != User.Role.DIRECTOR and not request.user.is_superuser:
+    signing_roles = [User.Role.ENGINEER, User.Role.MANAGER, User.Role.DEPUTY, User.Role.DIRECTOR]
+    if request.user.role not in signing_roles and not request.user.is_superuser:
         return JsonResponse({'error': 'Unauthorized'}, status=403)
         
-    print(f"DEBUG: Finalizing document {doc.pk} ({doc.title})")
+    print(f"DEBUG: Finalizing/Signing document {doc.pk} by {request.user}")
     try:
         data = json.loads(request.body)
         x = float(data.get('x', 0))
@@ -495,44 +509,61 @@ def document_finalize_api(request, pk):
         canvas_h = float(data.get('canvas_h', 842))
         page_index = int(data.get('page_index', 0))
         
+        # 1. Prepare the Signature Image Buffer
+        if request.user.role == User.Role.DIRECTOR:
+            # Director uses QR
+            verification_domain = getattr(settings, 'VERIFICATION_DOMAIN', 'https://docuflow.tj')
+            verify_url = f"{verification_domain}/verify/{doc.uuid}/"
+            if doc.document_hash:
+                verify_url += f"?h={doc.document_hash[:16]}"
+            image_buffer = generate_qr_code_buffer(verify_url)
+            log_msg = 'Тасдиқ ва финализатсия (QR ҷойгир карда шуд)'
+        else:
+            # Others use Personal Stamp
+            name = f"{request.user.first_name} {request.user.last_name}" if request.user.first_name else request.user.username
+            role = request.user.get_role_display()
+            image_buffer = generate_signature_stamp_buffer(name, role)
+            log_msg = f'Имзои визуалӣ гузошта шуд ({role})'
+
         ext = doc.file_extension.lower()
-        metadata = {'uuid': str(doc.uuid), 'hash': doc.document_hash or ''}
         
-        # 1. Read file content into memory FIRST
+        # 2. Read file content into memory
         with doc.file.open('rb') as f:
             content = f.read()
         
         if not content:
             return JsonResponse({'error': 'File is empty'}, status=400)
             
-        print(f"DEBUG: Read {len(content)} bytes. Format: {ext}")
-        
-        # 2. Process in memory
+        # 3. Process image insertion
         if ext == '.pdf':
-            output = insert_qr_pdf(io.BytesIO(content), metadata, x, y, size, canvas_w, canvas_h, page_index=page_index)
+            output = insert_qr_pdf(io.BytesIO(content), image_buffer, x, y, size, canvas_w, canvas_h, page_index=page_index)
         elif ext in ['.docx', '.doc']:
-            output = insert_qr_docx(io.BytesIO(content), metadata, x, y, size, canvas_w, canvas_h, page_index=page_index)
+            output = insert_qr_docx(io.BytesIO(content), image_buffer, x, y, size, canvas_w, canvas_h, page_index=page_index)
         else:
             return JsonResponse({'error': f'Unsupported format: {ext}'}, status=400)
             
-        print("DEBUG: QR inserted successfully. Saving...")
-        
-        # 3. Save final version (overwriting the old one)
+        # 4. Save final version
         new_data = output.read()
         filename = os.path.basename(doc.file.name)
-        
-        # Avoid recursive calls or storage locks
         doc.file.save(filename, ContentFile(new_data), save=False)
             
-        # Update Status and extra info
-        doc.status = Document.Status.ARCHIVED
+        # 5. Advanced Workflow Logic
+        if doc.status == Document.Status.PENDING_ENGINEER:
+            doc.status = Document.Status.PENDING_MANAGER
+        elif doc.status == Document.Status.PENDING_MANAGER:
+            doc.status = Document.Status.PENDING_DEPUTY
+        elif doc.status == Document.Status.PENDING_DEPUTY:
+            doc.status = Document.Status.PENDING_DIRECTOR
+        elif doc.status == Document.Status.PENDING_DIRECTOR:
+            doc.status = Document.Status.ARCHIVED
+            
         doc.save()
         
-        # 4. Record signature
+        # 6. Record signature and audit log
         Signature.objects.create(
             document=doc,
             user=request.user,
-            comment='Тасдиқ ва финализатсия (QR ҷойгир карда шуд)'
+            comment=log_msg
         )
         
         AuditLog.objects.create(
@@ -542,7 +573,6 @@ def document_finalize_api(request, pk):
             document_id=doc.id
         )
         
-        print("DEBUG: Finalization complete!")
         return JsonResponse({'status': 'success', 'redirect_url': reverse('document_list')})
     except Exception as e:
         print(f"DEBUG FINALIZATION CRITICAL ERROR: {e}")

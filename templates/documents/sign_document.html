@@ -44,7 +44,8 @@
 
             <button id="submit-btn" onclick="finalizeSigning()"
                 class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-xl font-semibold shadow-md transition-all flex items-center">
-                <i class="fas fa-file-signature mr-2"></i> Тасдиқ ва финализатсия
+                <i class="fas fa-file-signature mr-2"></i>
+                {% if user.role == "DIRECTOR" %}Тасдиқ ва финализатсия{% else %}Имзо ва идома{% endif %}
             </button>
         </div>
     </div>
@@ -59,16 +60,17 @@
             <img id="page-preview" src="{% url 'document_page_preview' doc.pk %}?page=0"
                 class="w-full h-full select-none pointer-events-none" alt="Document Preview">
 
-            <!-- Draggable QR Code -->
-            <div id="qr-draggable" class="absolute cursor-move border-2 border-blue-500 bg-white p-0.5 shadow-lg"
-                style="left: 480px; top: 730px; width: 60px; height: 60px;">
+            <!-- Draggable Signature Image (QR or Stamp) -->
+            <div id="qr-draggable" class="absolute cursor-move border-2 border-blue-500 bg-white p-0.5 shadow-lg group"
+                style="left: 450px; top: 730px; {% if user.role == 'DIRECTOR' %}width: 60px; height: 60px;{% else %}width: 120px; height: 60px;{% endif %}">
 
-                <img src="{% url 'document_qr_image' doc.pk %}" class="w-full h-full" alt="QR Code">
+                <img src="{{ signature_image_url }}" class="w-full h-full object-contain" alt="Signature">
 
                 <!-- Position Indicator -->
                 <div
-                    class="absolute -top-6 left-0 bg-blue-600 text-white text-[10px] px-1.5 py-0.5 rounded whitespace-nowrap">
-                    X: <span id="pos-x">480</span>, Y: <span id="pos-y">730</span>
+                    class="absolute -top-6 left-0 bg-blue-600 text-white text-[10px] px-1.5 py-0.5 rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">
+                    X: <span id="pos-x">{% if user.role == 'DIRECTOR' %}480{% else %}450{% endif %}</span>, Y: <span
+                        id="pos-y">730</span>
                 </div>
             </div>
         </div>
@@ -80,7 +82,7 @@
     class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex flex-col items-center justify-center text-white">
     <div class="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-blue-500 mb-4"></div>
     <p class="text-lg font-semibold">Лутфан мунтазир бошед...</p>
-    <p class="text-sm text-gray-300">Ҳуҷҷат финализатсия шуда истодааст</p>
+    <p class="text-sm text-gray-300">Ҳуҷҷат имзо шуда истодааст</p>
 </div>
 
 <script>

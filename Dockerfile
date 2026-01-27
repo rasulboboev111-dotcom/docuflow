@@ -19,6 +19,8 @@ RUN apt-get update --fix-missing || apt-get update --fix-missing || apt-get upda
     gettext \
     postgresql-client \
     ca-certificates \
+    fonts-liberation \
+    fonts-dejavu-core \
     && rm -rf /var/lib/apt/lists/*
 
 # Install dependencies

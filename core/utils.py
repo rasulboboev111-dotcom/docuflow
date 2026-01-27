@@ -52,6 +52,77 @@ def generate_qr_code_buffer(data):
     buf.seek(0)
     return buf
 
+def generate_signature_stamp_buffer(user_name, role_name):
+    """Generates a professional blue ink signature stamp for a user."""
+    from PIL import Image, ImageDraw, ImageFont
+    import datetime
+    
+    # Canvas size for the stamp
+    width, height = 300, 150
+    # Professional blue ink color
+    ink_color = (0, 32, 128) # Dark blue
+    
+    img = Image.new('RGBA', (width, height), (255, 255, 255, 0))
+    draw = ImageDraw.Draw(img)
+    
+    # Draw double border
+    draw.rectangle([5, 5, width-5, height-5], outline=ink_color, width=3)
+    draw.rectangle([10, 10, width-10, height-10], outline=ink_color, width=1)
+    
+    # Load fonts (fallback to default if necessary)
+    font = None
+    
+    # Potential font paths for Windows and Linux
+    font_paths = [
+        # Windows
+        os.path.join(os.environ.get('WINDIR', 'C:\\Windows'), 'Fonts', 'arialbd.ttf'),
+        os.path.join(os.environ.get('WINDIR', 'C:\\Windows'), 'Fonts', 'arial.ttf'),
+        # Linux (Docker)
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "LiberationSans-Bold.ttf", # Might be in current path or system
+    ]
+
+    title_font = None
+    name_font = None
+    detail_font = None
+
+    for path in font_paths:
+        try:
+            if os.path.exists(path) or not path.startswith(("/", "C:")):
+                title_font = ImageFont.truetype(path, 20)
+                name_font = ImageFont.truetype(path, 24)
+                detail_font = ImageFont.truetype(path, 16)
+                print(f"DEBUG: Successfully loaded font from {path}")
+                break
+        except Exception as e:
+            continue
+
+    if not title_font:
+        print("DEBUG: Using default font (Warning: Cyrillic might not display correctly)")
+        title_font = ImageFont.load_default()
+        name_font = ImageFont.load_default()
+        detail_font = ImageFont.load_default()
+    
+    # Draw Text
+    draw.text((width/2, 30), "ИМЗОИ ЭЛЕКТРОНИ", font=title_font, fill=ink_color, anchor="mm")
+    draw.text((width/2, 65), user_name.upper(), font=name_font, fill=ink_color, anchor="mm")
+    draw.text((width/2, 95), role_name, font=detail_font, fill=ink_color, anchor="mm")
+    
+    date_str = datetime.datetime.now().strftime("%d.%m.%Y %H:%M")
+    draw.text((width/2, 125), f"Сана: {date_str}", font=detail_font, fill=ink_color, anchor="mm")
+    
+    # Optional: Add small verification pattern/seal
+    draw.ellipse([width-40, 20, width-15, 45], outline=ink_color, width=1)
+    draw.text((width-27, 32), "D", font=detail_font, fill=ink_color, anchor="mm")
+
+    buf = BytesIO()
+    img.save(buf, format='PNG')
+    buf.seek(0)
+    return buf
+
 def onlyoffice_convert(file_url, from_ext, to_ext='pdf'):
     """Converts a document using OnlyOffice Conversion Service."""
     import requests
@@ -150,109 +221,94 @@ def get_pdf_page_count(file_stream):
     except:
         return 0
 
-def insert_qr_pdf(file_stream, metadata, x_px, y_px, size_px, canvas_width, canvas_height, page_index=0):
+def insert_qr_pdf(file_stream, image_buffer, x_px, y_px, size_px, canvas_width, canvas_height, page_index=0):
     """
-    Inserts QR into PDF at precise coordinates.
+    Inserts an image (QR or Stamp) into PDF at precise coordinates.
     x_px, y_px are relative to the UI canvas (e.g. 595x842).
     """
-    from django.conf import settings as django_settings
-    print(f"DEBUG: insert_qr_pdf starting. Canvas: {canvas_width}x{canvas_height}")
-    
-    doc_uuid = metadata.get('uuid', 'unknown')
-    doc_hash = metadata.get('hash', '')
-    verification_domain = getattr(django_settings, 'VERIFICATION_DOMAIN', 'https://docuflow.tj')
-    
-    verify_url = f"{verification_domain}/verify/{doc_uuid}/"
-    if doc_hash:
-        verify_url += f"?h={doc_hash[:16]}"
-    
     try:
         file_stream.seek(0)
         reader = PdfReader(file_stream)
         writer = PdfWriter()
-        
-        qr_buffer = generate_qr_code_buffer(verify_url)
-        print("DEBUG: QR code buffer generated")
         
         for i, page in enumerate(reader.pages):
             page_width = float(page.mediabox.width)
             page_height = float(page.mediabox.height)
             
             if i == page_index:
-                print(f"DEBUG: Processing page {i} ({page_width}x{page_height})")
                 overlay_buffer = BytesIO()
                 c = canvas.Canvas(overlay_buffer, pagesize=(page_width, page_height))
                 
                 pdf_x = (x_px / canvas_width) * page_width
                 pdf_y = page_height - ((y_px + size_px) / canvas_height) * page_height
-                pdf_size = (size_px / canvas_width) * page_width
+                pdf_size_w = (size_px / canvas_width) * page_width
+                # Calculate height proportional to original image if needed, or just use square for QR
+                # For stamp we might want different aspect ratio, but size_px is the bounding box
+                pdf_size_h = (size_px / canvas_width) * page_width 
                 
-                c.drawImage(ImageReader(qr_buffer), pdf_x, pdf_y, width=pdf_size, height=pdf_size)
+                # Check image ratio
+                from PIL import Image
+                image_buffer.seek(0)
+                img = Image.open(image_buffer)
+                ratio = img.height / img.width
+                pdf_size_h = pdf_size_w * ratio
+                image_buffer.seek(0)
+                
+                c.drawImage(ImageReader(image_buffer), pdf_x, pdf_y, width=pdf_size_w, height=pdf_size_h)
                 c.save()
                 overlay_buffer.seek(0)
                 
                 overlay_reader = PdfReader(overlay_buffer)
                 page.merge_page(overlay_reader.pages[0])
-                print(f"DEBUG: Page {i} merged successfully")
                 
             writer.add_page(page)
         
         output = BytesIO()
         writer.write(output)
         output.seek(0)
-        print("DEBUG: Final PDF written to buffer")
         return output
     except Exception as e:
         print(f"DEBUG insert_qr_pdf ERROR: {e}")
         raise
 
-def insert_qr_docx(file_stream, metadata, x_px, y_px, size_px, canvas_width, canvas_height, page_index=0):
+def insert_qr_docx(file_stream, image_buffer, x_px, y_px, size_px, canvas_width, canvas_height, page_index=0):
     """
-    Inserts a floating QR image into DOCX using OOXML.
+    Inserts a floating image (Stamp or QR) into DOCX using OOXML.
     """
     from docx.oxml import parse_xml
     from docx.oxml.ns import nsdecls
-    import uuid
+    from docx.shared import Inches
+    from PIL import Image
     
-    print("DEBUG: insert_qr_docx starting")
     try:
         file_stream.seek(0)
         doc = DocxDocument(file_stream)
-        doc_uuid = metadata.get('uuid', 'unknown')
-        doc_hash = metadata.get('hash', '')
-        verification_domain = getattr(django_settings, 'VERIFICATION_DOMAIN', 'https://docuflow.tj')
         
-        verify_url = f"{verification_domain}/verify/{doc_uuid}/"
-        if doc_hash:
-            verify_url += f"?h={doc_hash[:16]}"
-            
-        qr_buffer = generate_qr_code_buffer(verify_url)
-        print("DEBUG: QR buffer generated for DOCX")
-        
-        # 1. Add image to document package by temporarily adding it to a paragraph
-        # This is the most compatible way to create the image part and relationship ID
+        # 1. Add image to document package
         temp_p = doc.add_paragraph()
         run = temp_p.add_run()
-        picture = run.add_picture(qr_buffer)
+        picture = run.add_picture(image_buffer)
         r_id = picture._inline.graphic.graphicData.pic.blipFill.blip.embed
-        print(f"DEBUG: Image related to document. r_id: {r_id}")
         
-        # Remove the temporary paragraph from the document XML
+        # Remove the temporary paragraph
         p_element = temp_p._p
         p_element.getparent().remove(p_element)
         
-        # 2. Coordinate conversion: px -> EMU
-        # Standard A4 is 210x297mm. 1mm = 36000 EMU.
-        # But canvas might be different. We scale based on user canvas size.
+        # 2. Coordinate conversion
         PAGE_WIDTH_EMU = 210 * 36000
         PAGE_HEIGHT_EMU = 297 * 36000
         
         emu_x = int((x_px / canvas_width) * PAGE_WIDTH_EMU)
         emu_y = int((y_px / canvas_height) * PAGE_HEIGHT_EMU)
-        emu_size = int((size_px / canvas_width) * PAGE_WIDTH_EMU)
+        emu_w = int((size_px / canvas_width) * PAGE_WIDTH_EMU)
+        
+        # Aspect ratio aware height
+        image_buffer.seek(0)
+        img = Image.open(image_buffer)
+        ratio = img.height / img.width
+        emu_h = int(emu_w * ratio)
 
-        # 3. Create Floating Image XML (Anchored)
-        # We need mandatory elements like nvPicPr for Word compatibility
+        # 3. Create Floating Image XML
         import random
         unique_id = random.randint(1000, 9999)
         
@@ -260,38 +316,18 @@ def insert_qr_docx(file_stream, metadata, x_px, y_px, size_px, canvas_width, can
         <w:drawing {nsdecls('w', 'wp', 'a', 'pic', 'r')}>
           <wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="251658240" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1">
             <wp:simplePos x="0" y="0"/>
-            <wp:positionH relativeFrom="page">
-              <wp:posOffset>{emu_x}</wp:posOffset>
-            </wp:positionH>
-            <wp:positionV relativeFrom="page">
-              <wp:posOffset>{emu_y}</wp:posOffset>
-            </wp:positionV>
-            <wp:extent cx="{emu_size}" cy="{emu_size}"/>
+            <wp:positionH relativeFrom="page"><wp:posOffset>{emu_x}</wp:posOffset></wp:positionH>
+            <wp:positionV relativeFrom="page"><wp:posOffset>{emu_y}</wp:posOffset></wp:positionV>
+            <wp:extent cx="{emu_w}" cy="{emu_h}"/>
             <wp:wrapNone/>
-            <wp:docPr id="{unique_id}" name="QR Code"/>
-            <wp:cNvGraphicFramePr>
-              <a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" 
-                noMove="1" noResize="1" noRot="1" noChangeAspect="1" noEditPoints="1" noSelect="1"/>
-            </wp:cNvGraphicFramePr>
+            <wp:docPr id="{unique_id}" name="Signature Image"/>
+            <wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noMove="1" noResize="1" noRot="1" noChangeAspect="1" noSelect="1"/></wp:cNvGraphicFramePr>
             <a:graphic>
               <a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">
                 <pic:pic>
-                  <pic:nvPicPr>
-                    <pic:cNvPr id="{unique_id + 1}" name="QR Code Image"/>
-                    <pic:cNvPicPr/>
-                  </pic:nvPicPr>
-                  <pic:blipFill>
-                    <a:blip r:embed="{r_id}"/>
-                    <a:stretch><a:fillRect/></a:stretch>
-                  </pic:blipFill>
-                  <pic:spPr>
-                    <a:xfrm>
-                      <a:off x="0" y="0"/>
-                      <a:ext cx="{emu_size}" cy="{emu_size}"/>
-                    </a:xfrm>
-                    <a:prstGeom prst="rect"><a:avLst/></a:prstGeom>
-                    <a:ln><a:noFill/></a:ln>
-                  </pic:spPr>
+                  <pic:nvPicPr><pic:cNvPr id="{unique_id + 1}" name="SigImg"/><pic:cNvPicPr/></pic:nvPicPr>
+                  <pic:blipFill><a:blip r:embed="{r_id}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>
+                  <pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="{emu_w}" cy="{emu_h}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:ln><a:noFill/></a:ln></pic:spPr>
                 </pic:pic>
               </a:graphicData>
             </a:graphic>
@@ -299,23 +335,13 @@ def insert_qr_docx(file_stream, metadata, x_px, y_px, size_px, canvas_width, can
         </w:drawing>
         """
         
-        if doc.paragraphs:
-            # For DOCX, we try to anchor to a paragraph based on page_index (heuristic)
-            # If page_index is 0, we use paragraph 0.
-            # If page_index > 0, we try to use a later paragraph or just the first with a large Y.
-            # But OOXML 'relativeFrom="page"' usually refers to the CURRENT page of the anchor.
-            # We'll try to find a paragraph approximately at that page or just use the first.
-            p_idx = min(len(doc.paragraphs) - 1, page_index * 20) # Rough estimate: 20 paras per page
-            p = doc.paragraphs[p_idx]
-        else:
-            p = doc.add_paragraph()
+        p = doc.paragraphs[min(len(doc.paragraphs)-1, page_index * 20)] if doc.paragraphs else doc.add_paragraph()
         run = p.add_run()
         run._r.append(parse_xml(xml))
         
         output = BytesIO()
         doc.save(output)
         output.seek(0)
-        print("DEBUG: Final DOCX saved to buffer")
         return output
     except Exception as e:
         print(f"DEBUG insert_qr_docx ERROR: {e}")

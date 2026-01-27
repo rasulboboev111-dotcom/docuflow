@@ -166,7 +166,26 @@ def document_qr_image(request, pk):
         verify_url = f"{verification_domain}/verify/{document.uuid}/"
     
     buffer = generate_qr_code_buffer(verify_url)
-    response = HttpResponse(buffer.read(), content_type="image/png")
+    response = HttpResponse(buffer.getvalue(), content_type="image/png")
+    response["Access-Control-Allow-Origin"] = "*"
+    return response
+
+@csrf_exempt
+def user_signature_image(request):
+    """
+    Generates and returns a personal signature stamp for the current user.
+    """
+    if not request.user.is_authenticated:
+        return HttpResponse("Unauthorized", status=403)
+        
+    from core.utils import generate_signature_stamp_buffer
+    
+    # Use real names if available
+    name = f"{request.user.first_name} {request.user.last_name}" if request.user.first_name else request.user.username
+    role = request.user.get_role_display()
+    
+    buffer = generate_signature_stamp_buffer(name, role)
+    response = HttpResponse(buffer.getvalue(), content_type="image/png")
     response["Access-Control-Allow-Origin"] = "*"
     return response
 

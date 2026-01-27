@@ -22,4 +22,5 @@ urlpatterns = [
     path('<int:pk>/plugin/config.json', views_onlyoffice.plugin_config_view, name='onlyoffice_plugin_config'),
     path('<int:pk>/plugin/index.html', views_onlyoffice.plugin_index_view, name='onlyoffice_plugin_index'),
     path('<int:pk>/plugin/translations/langs.json', views_onlyoffice.plugin_langs_view, name='onlyoffice_plugin_langs'),
+    path('user-signature-image/', views_onlyoffice.user_signature_image, name='user_signature_image'),
 ]
