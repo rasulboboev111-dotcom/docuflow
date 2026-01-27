@@ -4,6 +4,16 @@ import io
 from django.db import models
 from django.conf import settings
 from django.utils.translation import gettext_lazy as _
+from django.utils import timezone
+
+def document_upload_to(instance, filename):
+    """Dynamic path: archive/ for archived docs, documents/Y/m/d/ for others."""
+    if instance.status == 'ARCHIVED' or instance.status == 'APPROVED':
+        return f'archive/{filename}'
+    
+    # Default path for active documents
+    now = timezone.now()
+    return f"documents/{now.year}/{now.month:02d}/{now.day:02d}/{filename}"
 
 class DocumentRegistry(models.Model):
     name = models.CharField(max_length=255, verbose_name=_('Номи феҳрист'))
@@ -58,7 +68,7 @@ class Document(models.Model):
     priority = models.CharField(max_length=10, choices=Priority.choices, default=Priority.NORMAL, verbose_name=_('Приоритет'))
     doc_type = models.CharField(max_length=20, choices=DocType.choices, default=DocType.INTERNAL, verbose_name=_('Намуди ҳуҷҷат'))
     status = models.CharField(max_length=40, choices=Status.choices, default=Status.SINGLE_WINDOW, verbose_name=_('Ҳолат'))
-    file = models.FileField(upload_to='documents/%Y/%m/%d/', verbose_name=_('Файл'), blank=True, null=True)
+    file = models.FileField(upload_to=document_upload_to, verbose_name=_('Файл'), blank=True, null=True)
     
     registry = models.ForeignKey(DocumentRegistry, on_delete=models.SET_NULL, null=True, blank=True, related_name='documents', verbose_name=_('Феҳристи бақайдгирӣ'))
     description = models.TextField(blank=True, null=True, verbose_name=_('Маълумоти мухтасар'))
@@ -107,6 +117,40 @@ class Document(models.Model):
             return reverse('document_proxy', args=[self.pk])
         except:
             return None
+
+    def save(self, *args, **kwargs):
+        # 1. Check if status is changing to ARCHIVED or APPROVED
+        is_archiving = False
+        if self.pk:
+            old_instance = Document.objects.filter(pk=self.pk).only('status', 'file').first()
+            if old_instance and old_instance.status not in [self.Status.ARCHIVED, self.Status.APPROVED] and self.status in [self.Status.ARCHIVED, self.Status.APPROVED]:
+                is_archiving = True
+
+        # 2. Save normally first to update status (if needed)
+        super().save(*args, **kwargs)
+
+        # 3. Move file to archive folder if it was archiving
+        if is_archiving and self.file:
+            current_path = self.file.name
+            new_path = f"archive/{os.path.basename(current_path)}"
+            
+            if current_path != new_path:
+                from django.core.files.storage import default_storage
+                if default_storage.exists(current_path):
+                    # In MinIO/S3, rename is essentially copy + delete
+                    try:
+                        # Move file in storage
+                        with default_storage.open(current_path, 'rb') as f:
+                            # We use save(save=False) to avoid recursion, but we need to update the instance
+                            self.file.save(os.path.basename(current_path), f, save=False)
+                        
+                        # Delete old file
+                        default_storage.delete(current_path)
+                        
+                        # Final save to record new path
+                        super().save(update_fields=['file'])
+                    except Exception as e:
+                        print(f"DEBUG STORAGE MOVE ERROR: {e}")
 
     def sign_file(self):
         """Applies digital signature to the document file."""

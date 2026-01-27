@@ -348,7 +348,7 @@ def sign_document(request, pk):
         elif doc.status == Document.Status.PENDING_DEPUTY:
             doc.status = Document.Status.PENDING_DIRECTOR
         elif doc.status == Document.Status.PENDING_DIRECTOR:
-            doc.status = Document.Status.APPROVED
+            doc.status = Document.Status.ARCHIVED
             
         doc.save()
         
@@ -543,21 +543,22 @@ def document_finalize_api(request, pk):
         else:
             return JsonResponse({'error': f'Unsupported format: {ext}'}, status=400)
             
-        # 4. Save final version
-        new_data = output.read()
-        filename = os.path.basename(doc.file.name)
-        doc.file.save(filename, ContentFile(new_data), save=False)
-            
-        # 5. Advanced Workflow Logic
-        if doc.status == Document.Status.PENDING_ENGINEER:
+        # 4. Advanced Workflow Logic
+        # Update status BEFORE saving the file so document_upload_to knows it's an archive file
+        if doc.status == Document.Status.PENDING_DIRECTOR:
+            doc.status = Document.Status.ARCHIVED
+        elif doc.status == Document.Status.PENDING_ENGINEER:
             doc.status = Document.Status.PENDING_MANAGER
         elif doc.status == Document.Status.PENDING_MANAGER:
             doc.status = Document.Status.PENDING_DEPUTY
         elif doc.status == Document.Status.PENDING_DEPUTY:
             doc.status = Document.Status.PENDING_DIRECTOR
-        elif doc.status == Document.Status.PENDING_DIRECTOR:
-            doc.status = Document.Status.ARCHIVED
             
+        # 5. Save final version
+        new_data = output.read()
+        filename = os.path.basename(doc.file.name)
+        # Using save(save=False) then doc.save() as before
+        doc.file.save(filename, ContentFile(new_data), save=False)
         doc.save()
         
         # 6. Record signature and audit log
