@@ -41,7 +41,7 @@ def generate_qr_code_buffer(data):
         version=1,
         error_correction=qrcode.constants.ERROR_CORRECT_H,
         box_size=6,
-        border=1, 
+        border=4, 
     )
     qr.add_data(data)
     qr.make(fit=True)
@@ -221,7 +221,7 @@ def get_pdf_page_count(file_stream):
     except:
         return 0
 
-def insert_qr_pdf(file_stream, image_buffer, x_px, y_px, size_px, canvas_width, canvas_height, page_index=0):
+def insert_qr_pdf(file_stream, image_buffer, x_px, y_px, w_px, h_px, canvas_width, canvas_height, page_index=0):
     """
     Inserts an image (QR or Stamp) into PDF at precise coordinates.
     x_px, y_px are relative to the UI canvas (e.g. 595x842).
@@ -240,19 +240,9 @@ def insert_qr_pdf(file_stream, image_buffer, x_px, y_px, size_px, canvas_width, 
                 c = canvas.Canvas(overlay_buffer, pagesize=(page_width, page_height))
                 
                 pdf_x = (x_px / canvas_width) * page_width
-                pdf_y = page_height - ((y_px + size_px) / canvas_height) * page_height
-                pdf_size_w = (size_px / canvas_width) * page_width
-                # Calculate height proportional to original image if needed, or just use square for QR
-                # For stamp we might want different aspect ratio, but size_px is the bounding box
-                pdf_size_h = (size_px / canvas_width) * page_width 
-                
-                # Check image ratio
-                from PIL import Image
-                image_buffer.seek(0)
-                img = Image.open(image_buffer)
-                ratio = img.height / img.width
-                pdf_size_h = pdf_size_w * ratio
-                image_buffer.seek(0)
+                pdf_y = page_height - ((y_px + h_px) / canvas_height) * page_height
+                pdf_size_w = (w_px / canvas_width) * page_width
+                pdf_size_h = (h_px / canvas_height) * page_height
                 
                 c.drawImage(ImageReader(image_buffer), pdf_x, pdf_y, width=pdf_size_w, height=pdf_size_h)
                 c.save()
@@ -271,7 +261,7 @@ def insert_qr_pdf(file_stream, image_buffer, x_px, y_px, size_px, canvas_width, 
         print(f"DEBUG insert_qr_pdf ERROR: {e}")
         raise
 
-def insert_qr_docx(file_stream, image_buffer, x_px, y_px, size_px, canvas_width, canvas_height, page_index=0):
+def insert_qr_docx(file_stream, image_buffer, x_px, y_px, w_px, h_px, canvas_width, canvas_height, page_index=0):
     """
     Inserts a floating image (Stamp or QR) into DOCX using OOXML.
     """
@@ -300,13 +290,8 @@ def insert_qr_docx(file_stream, image_buffer, x_px, y_px, size_px, canvas_width,
         
         emu_x = int((x_px / canvas_width) * PAGE_WIDTH_EMU)
         emu_y = int((y_px / canvas_height) * PAGE_HEIGHT_EMU)
-        emu_w = int((size_px / canvas_width) * PAGE_WIDTH_EMU)
-        
-        # Aspect ratio aware height
-        image_buffer.seek(0)
-        img = Image.open(image_buffer)
-        ratio = img.height / img.width
-        emu_h = int(emu_w * ratio)
+        emu_w = int((w_px / canvas_width) * PAGE_WIDTH_EMU)
+        emu_h = int((h_px / canvas_height) * PAGE_HEIGHT_EMU)
 
         # 3. Create Floating Image XML
         import random

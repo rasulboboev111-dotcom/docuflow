@@ -504,7 +504,8 @@ def document_finalize_api(request, pk):
         data = json.loads(request.body)
         x = float(data.get('x', 0))
         y = float(data.get('y', 0))
-        size = float(data.get('size', 60))
+        w = float(data.get('w', 60))
+        h = float(data.get('h', 60))
         canvas_w = float(data.get('canvas_w', 595))
         canvas_h = float(data.get('canvas_h', 842))
         page_index = int(data.get('page_index', 0))
@@ -536,9 +537,9 @@ def document_finalize_api(request, pk):
             
         # 3. Process image insertion
         if ext == '.pdf':
-            output = insert_qr_pdf(io.BytesIO(content), image_buffer, x, y, size, canvas_w, canvas_h, page_index=page_index)
+            output = insert_qr_pdf(io.BytesIO(content), image_buffer, x, y, w, h, canvas_w, canvas_h, page_index=page_index)
         elif ext in ['.docx', '.doc']:
-            output = insert_qr_docx(io.BytesIO(content), image_buffer, x, y, size, canvas_w, canvas_h, page_index=page_index)
+            output = insert_qr_docx(io.BytesIO(content), image_buffer, x, y, w, h, canvas_w, canvas_h, page_index=page_index)
         else:
             return JsonResponse({'error': f'Unsupported format: {ext}'}, status=400)
             

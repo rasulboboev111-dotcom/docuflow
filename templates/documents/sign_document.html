@@ -168,7 +168,8 @@
     function finalizeSigning() {
         const x = parseFloat(qr.style.left);
         const y = parseFloat(qr.style.top);
-        const size = qr.offsetWidth;
+        const w = qr.offsetWidth;
+        const h = qr.offsetHeight;
         const canvasW = container.clientWidth;
         const canvasH = container.clientHeight;
 
@@ -188,7 +189,8 @@
             body: JSON.stringify({
                 x: x,
                 y: y,
-                size: size,
+                w: w,
+                h: h,
                 canvas_w: canvasW,
                 canvas_h: canvasH,
                 page_index: currentPage
